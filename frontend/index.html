@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>船舶多系统数字孪生控制与故障监测报警平台</title>
+  <link rel="stylesheet" href="styles.css?v=6" />
+</head>
+<body>
+  <!-- ===== 顶部栏 ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot" id="systemHealthDot"></div>
+      <svg class="brand-emblem" viewBox="0 0 28 28" aria-hidden="true">
+        <circle cx="14" cy="14" r="11.5" fill="none" stroke="#38bdf8" stroke-width="1.4" opacity="0.7"/>
+        <polygon points="14,4 17,14 14,11.5 11,14" fill="#38bdf8"/>
+        <polygon points="14,24 16.5,14 14,16.5 11.5,14" fill="#475569"/>
+      </svg>
+      <div>
+        <h1>船舶多系统数字孪生控制与故障监测报警平台</h1>
+        <p class="subtitle">三路 PID 闭环 · 7 大多系统故障状态机 · 3D 实时孪生 · 仿真 / Wi-Fi / 串口三模接入</p>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <span class="mode-badge" id="modeBadge">内置仿真模式</span>
+      <span class="link-badge" id="linkBadge" title="SSE 数据流状态">● 连接中</span>
+      <button class="btn btn-primary btn-sm" id="wifiToggleBtn" title="开启 UDP 8888 监听接收 ESP32 无线数据">📡 开启 Wi-Fi 接收</button>
+      <span class="wifi-info" id="wifiInfoText">UDP:8888</span>
+      <select id="serialPortSelect" title="选择单片机串口"></select>
+      <button class="btn btn-secondary btn-sm" id="refreshPortsBtn" title="刷新串口列表">⟳</button>
+      <button class="btn btn-secondary btn-sm" id="connectSerialBtn">连接串口</button>
+      <button class="btn btn-warning btn-sm" id="topRandomEventBtn" title="随机触发一次航行故障或事故">🎲 随机事件</button>
+      <button class="btn btn-secondary btn-sm" id="soundToggleBtn">🔔 报警音: 开</button>
+    </div>
+
+    <nav class="section-nav">
+      <a href="#sec-overview">总览</a>
+      <a href="#sec-twin">数字孪生</a>
+      <a href="#sec-subsystem">多系统监测</a>
+      <a href="#sec-wave">波形</a>
+      <a href="#sec-control">控制整定</a>
+      <a href="#sec-alarm">报警日志</a>
+    </nav>
+  </header>
+
+  <!-- ===== 实时报警横幅 ===== -->
+  <div class="alarm-banner hidden" id="alarmBanner">
+    <span class="alarm-banner-icon">⚠</span>
+    <span class="alarm-banner-text" id="alarmBannerText">--</span>
+    <button class="btn btn-warning btn-sm" id="ackAllBtn">确认全部报警 (<span id="unackedCount">0</span>)</button>
+  </div>
+
+  <main class="dashboard">
+    <!-- ===== 1. KPI 总览 ===== -->
+    <section class="kpi-strip" id="sec-overview">
+      <div class="kpi-card" id="kpiOverall">
+        <span class="kpi-label">全船健康状态</span>
+        <strong class="kpi-value" id="kpiOverallVal">正常</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">激活报警 / 未确认</span>
+        <strong class="kpi-value"><span id="kpiActive">0</span> / <span id="kpiUnacked">0</span></strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">当前注入场景</span>
+        <strong class="kpi-value kpi-small" id="kpiScenario">正常运行</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">注入 → 首次报警响应</span>
+        <strong class="kpi-value" id="kpiResponse">--</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">遥测刷新率</span>
+        <strong class="kpi-value"><span id="kpiFps">0.0</span> <small>Hz</small></strong>
+      </div>
+    </section>
+
+    <!-- ===== 2. 7 路传感器卡片 ===== -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2>多路传感器实时监测</h2>
+        <span class="panel-meta">采样 100 ms · 断线 / 越限 / 卡死 / 突变 / 漂移 五类诊断</span>
+      </div>
+      <div class="sensor-grid" id="sensorGrid"></div>
+    </section>
+
+    <!-- ===== 3. 3D 数字孪生 + 姿态执行器 ===== -->
+    <section class="twin-row" id="sec-twin">
+      <div class="panel twin-3d-panel">
+        <div class="panel-header">
+          <h2>3D 船体实时数字孪生</h2>
+          <div class="twin-actions">
+            <div class="seg-group" id="camPresetGroup">
+              <button class="seg active" data-cam="iso">3D 全景</button>
+              <button class="seg" data-cam="beam">舷侧观鳍</button>
+              <button class="seg" data-cam="stern">船艉舵桨</button>
+              <button class="seg" data-cam="top">俯视罗经</button>
+              <button class="seg" data-cam="underwater">水下观鳍</button>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="resetCamBtn">重置视角</button>
+          </div>
+        </div>
+        <div class="scene-toolbar">
+          <div class="toolbar-cluster">
+            <span class="toolbar-label">场景环境</span>
+            <div class="seg-group" id="sceneThemeGroup">
+              <button class="seg active" data-scene="channel">近海航道</button>
+              <button class="seg" data-scene="harbor">港口水域</button>
+              <button class="seg" data-scene="storm">远洋风暴</button>
+              <button class="seg" data-scene="night">夜间雷达</button>
+            </div>
+          </div>
+          <div class="toolbar-cluster">
+            <span class="toolbar-label">航行任务</span>
+            <div class="seg-group" id="voyageModeGroup">
+              <button class="seg active" data-voyage="manual">定航保持</button>
+              <button class="seg" data-voyage="patrol">S型巡航</button>
+              <button class="seg" data-voyage="zigzag">Z形操纵</button>
+              <button class="seg" data-voyage="circle">回转盘旋</button>
+            </div>
+          </div>
+        </div>
+        <canvas id="boat3dCanvas" width="760" height="360"></canvas>
+      </div>
+
+      <div class="panel attitude-panel">
+        <div class="panel-header">
+          <h2>姿态仪表与执行器跟踪</h2>
+        </div>
+        <div class="attitude-widgets">
+          <div class="widget-box">
+            <svg id="compassSvg" viewBox="0 0 180 180" class="gauge-svg">
+              <defs>
+                <filter id="glowCyan" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="2" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <circle cx="90" cy="90" r="78" fill="#071120" stroke="#1e3a5f" stroke-width="2"/>
+              <circle cx="90" cy="90" r="70" fill="none" stroke="#1b3250" stroke-width="1" stroke-dasharray="2 4.3"/>
+              <circle cx="90" cy="90" r="56" fill="none" stroke="#14263f" stroke-width="1"/>
+              <text x="90" y="21" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">N 0°</text>
+              <text x="160" y="94" text-anchor="middle" fill="#8fb3d9" font-size="10">E 90°</text>
+              <text x="90" y="168" text-anchor="middle" fill="#8fb3d9" font-size="10">S 180°</text>
+              <text x="20" y="94" text-anchor="middle" fill="#8fb3d9" font-size="10">W 270°</text>
+              <g id="targetHeadingNeedle" filter="url(#glowCyan)">
+                <line x1="90" y1="90" x2="90" y2="27" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/>
+                <circle cx="90" cy="27" r="3" fill="#38bdf8"/>
+              </g>
+              <g id="actualHeadingNeedle">
+                <polygon points="90,22 96,90 90,80 84,90" fill="#22c55e"/>
+                <polygon points="90,154 95,90 90,99 85,90" fill="#475569"/>
+              </g>
+              <circle cx="90" cy="90" r="5" fill="#e2e8f0"/>
+            </svg>
+            <div class="widget-caption">航向 <strong id="compassVal">--°</strong> · 目标 <span id="compassTarget">--°</span></div>
+          </div>
+
+          <div class="widget-box">
+            <svg id="hullRollSvg" viewBox="0 0 180 180" class="gauge-svg">
+              <rect x="8" y="96" width="164" height="74" rx="8" fill="#061d34" opacity="0.85"/>
+              <path d="M 32 52 A 64 64 0 0 1 148 52" fill="none" stroke="#1e3a5f" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <text x="28" y="48" text-anchor="middle" fill="#64748b" font-size="8">-30°</text>
+              <text x="58" y="34" text-anchor="middle" fill="#64748b" font-size="8">-15°</text>
+              <text x="90" y="28" text-anchor="middle" fill="#38bdf8" font-size="9" font-weight="700">0°</text>
+              <text x="122" y="34" text-anchor="middle" fill="#64748b" font-size="8">+15°</text>
+              <text x="152" y="48" text-anchor="middle" fill="#64748b" font-size="8">+30°</text>
+              <line x1="10" y1="96" x2="170" y2="96" stroke="#38bdf8" stroke-width="1.4" stroke-dasharray="5 3"/>
+              <g id="hullShape" transform="rotate(0 90 96)">
+                <!-- 深 V 船壳与折角水线 -->
+                <polygon points="32,80 148,80 137,98 90,115 43,98" fill="#1d436b" stroke="#60a5fa" stroke-width="1.6"/>
+                <polygon points="43,98 137,98 90,115" fill="#0b2844" stroke="#38bdf8" stroke-width="1.2"/>
+                <line x1="39" y1="92" x2="141" y2="92" stroke="#38bdf8" stroke-width="1.8"/>
+                <line x1="31" y1="80" x2="149" y2="80" stroke="#94a3b8" stroke-width="2.2"/>
+                <!-- 机舱罩 + 流线型驾驶室 + 三联舷窗 -->
+                <rect x="54" y="72" width="72" height="8" rx="2" fill="#28384d" stroke="#475569" stroke-width="1"/>
+                <polygon points="62,72 118,72 112,53 68,53" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.2"/>
+                <rect x="70" y="57" width="40" height="9" rx="1.5" fill="#0ea5e9" stroke="#bae6fd" stroke-width="0.9"/>
+                <rect x="85" y="49" width="10" height="4" rx="1.5" fill="#f1f5f9"/>
+                <!-- 双支柱桅杆 + 雷达 + 信标 -->
+                <line x1="81" y1="53" x2="83" y2="36" stroke="#cbd5e1" stroke-width="1.5"/>
+                <line x1="99" y1="53" x2="97" y2="36" stroke="#cbd5e1" stroke-width="1.5"/>
+                <line x1="78" y1="42" x2="102" y2="42" stroke="#e2e8f0" stroke-width="2"/>
+                <circle cx="90" cy="34" r="3" fill="#ef4444"/>
+                <!-- 左右流线型减摇鳍叶片 -->
+                <g id="finBladeL" transform="rotate(0 45 104)">
+                  <polygon points="45,102 22,103 22,106 45,107" fill="#10b981" stroke="#6ee7b7" stroke-width="0.9"/>
+                </g>
+                <g id="finBladeR" transform="rotate(0 135 104)">
+                  <polygon points="135,102 158,103 158,106 135,107" fill="#10b981" stroke="#6ee7b7" stroke-width="0.9"/>
+                </g>
+              </g>
+            </svg>
+            <div class="widget-caption">横摇 <strong id="rollWidgetVal">--°</strong> (目标 <span id="rollTargetVal">0.0°</span>) · 纵摇 <strong id="pitchWidgetVal">--°</strong></div>
+          </div>
+        </div>
+
+        <div class="actuator-bars">
+          <div class="bar-item">
+            <div class="bar-label">
+              <span>转向舵 指令 / 实际 (±35°)</span>
+              <strong><span id="rudderVal">0.0°</span> / <span id="rudderActualVal">0.0°</span></strong>
+            </div>
+            <div class="center-bar-track">
+              <div class="center-bar-fill" id="rudderBar"></div>
+              <div class="center-bar-marker" id="rudderActualMarker"></div>
+            </div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label">
+              <span>减摇鳍 指令 / 实际 (±30°)</span>
+              <strong><span id="finVal">0.0°</span> / <span id="finActualVal">0.0°</span></strong>
+            </div>
+            <div class="center-bar-track">
+              <div class="center-bar-fill fin" id="finBar"></div>
+              <div class="center-bar-marker" id="finActualMarker"></div>
+            </div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-label">
+              <span>主机推进 PWM (0 ~ 100%)</span>
+              <strong id="pwmVal">0.0%</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="pwmBar"></div>
+            </div>
+          </div>
+          <p class="bar-hint">实心条 = 控制器指令，白色刻线 = 执行器实际位置；两者持续分离即为卡滞/跟踪异常。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 4. 多系统联合监测 + 场景实验台 ===== -->
+    <section class="subsystem-row" id="sec-subsystem">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>多系统联合监测（闭环状态机）</h2>
+          <span class="panel-meta">先看运行条件，再看指令、反馈与结果</span>
+        </div>
+        <div class="subsystem-grid" id="subsystemGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>故障场景实验台</h2>
+          <div class="twin-actions">
+            <button class="btn btn-primary btn-sm" id="randomEventBtn">🎲 随机突发事件</button>
+            <button class="btn btn-secondary btn-sm" id="autoRandomBtn">▶ 自动演练</button>
+            <label class="blind-toggle" title="盲测模式：隐藏事件名称，由监测系统自行诊断后点击揭晓">
+              <input type="checkbox" id="blindTestCheck" /> 盲测
+            </label>
+            <button class="btn btn-warning btn-sm hidden" id="revealBlindBtn">👁 揭晓答案</button>
+            <button class="btn btn-success btn-sm" data-scenario="normal">✔ 恢复全船正常</button>
+          </div>
+        </div>
+        <div class="scenario-groups" id="scenarioGroups"></div>
+        <div class="scenario-log-wrap">
+          <div class="scenario-log-title">注入记录 · 注入时刻 vs 首次报警时刻</div>
+          <table class="mini-table">
+            <thead><tr><th>注入时刻</th><th>场景</th><th>首次报警</th><th>响应</th></tr></thead>
+            <tbody id="scenarioLogBody"><tr><td colspan="4" class="empty-row">暂无注入记录</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 5. 波形示波器 ===== -->
+    <section class="panel chart-panel" id="sec-wave">
+      <div class="panel-header">
+        <h2>多路实时波形示波器 <small class="panel-meta">（归一化显示，最近 15 s）</small></h2>
+        <div class="twin-actions">
+          <span class="wave-readout" id="waveHoverReadout">悬停波形查看时刻读数</span>
+          <button class="btn btn-secondary btn-sm" id="pauseWaveBtn">⏸ 暂停</button>
+        </div>
+      </div>
+      <div class="chart-channel-toggles" id="chartToggles"></div>
+      <canvas id="waveCanvas" width="1200" height="260"></canvas>
+    </section>
+
+    <!-- ===== 6. 控制整定 + 传感器故障注入 ===== -->
+    <section class="control-row" id="sec-control">
+      <div class="panel pid-panel">
+        <div class="panel-header">
+          <h2>三路 PID 闭环控制与在线整定</h2>
+          <div class="twin-actions">
+            <button class="btn btn-success btn-sm" id="finToggleBtn">🛡️ 减摇鳍: 开启</button>
+            <button class="btn btn-secondary btn-sm" id="waveDisturbBtn">🌊 注入风浪扰动</button>
+          </div>
+        </div>
+        <div class="pid-grid">
+          <div class="pid-card">
+            <h3>航向 (Yaw → 转向舵)</h3>
+            <div class="form-row">
+              <label>目标 (°)</label>
+              <input type="number" id="targetHeadingInput" value="90" min="0" max="359" step="5" />
+              <button class="btn btn-primary btn-sm" id="applyTargetsBtn">下发</button>
+            </div>
+            <div class="pid-inputs">
+              <label>Kp <input type="number" id="hKp" value="1.6" step="0.1" /></label>
+              <label>Ki <input type="number" id="hKi" value="0.14" step="0.02" /></label>
+              <label>Kd <input type="number" id="hKd" value="0.45" step="0.05" /></label>
+              <button class="btn btn-secondary btn-sm" data-pid="heading">更新 PID</button>
+            </div>
+          </div>
+
+          <div class="pid-card">
+            <h3>横摇 (Roll → 减摇鳍)</h3>
+            <div class="form-row">
+              <label>目标 (°)</label>
+              <input type="number" id="targetRollInput" value="0" min="-20" max="20" step="1" />
+              <button class="btn btn-primary btn-sm" id="applyRollTargetBtn">下发</button>
+            </div>
+            <div class="pid-inputs">
+              <label>Kp <input type="number" id="rollKp" value="2.0" step="0.1" /></label>
+              <label>Ki <input type="number" id="rollKi" value="0.60" step="0.05" /></label>
+              <label>Kd <input type="number" id="rollKd" value="0.35" step="0.05" /></label>
+              <button class="btn btn-secondary btn-sm" data-pid="roll">更新 PID</button>
+            </div>
+          </div>
+
+          <div class="pid-card">
+            <h3>转速 (RPM → 推进 PWM)</h3>
+            <div class="form-row">
+              <label>目标 (RPM)</label>
+              <input type="number" id="targetRpmInput" value="1400" min="0" max="3000" step="100" />
+              <button class="btn btn-primary btn-sm" id="applyRpmTargetBtn">下发</button>
+            </div>
+            <div class="pid-inputs">
+              <label>Kp <input type="number" id="rKp" value="0.045" step="0.005" /></label>
+              <label>Ki <input type="number" id="rKi" value="0.025" step="0.005" /></label>
+              <label>Kd <input type="number" id="rKd" value="0.002" step="0.001" /></label>
+              <button class="btn btn-secondary btn-sm" data-pid="rpm">更新 PID</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel fault-panel">
+        <div class="panel-header">
+          <h2>单路传感器故障注入</h2>
+          <button class="btn btn-success btn-sm" id="clearFaultsBtn">一键恢复正常</button>
+        </div>
+        <div class="fault-controls">
+          <div class="form-row">
+            <label>目标通道</label>
+            <select id="faultChannelSelect"></select>
+          </div>
+          <div class="fault-buttons">
+            <button class="btn btn-danger btn-sm" data-fault="disconnect">断线</button>
+            <button class="btn btn-danger btn-sm" data-fault="stuck">数值卡死</button>
+            <button class="btn btn-warning btn-sm" data-fault="drift">零点漂移</button>
+            <button class="btn btn-warning btn-sm" data-fault="spike">毛刺突变</button>
+            <button class="btn btn-danger btn-sm" data-fault="over_limit">严重越限</button>
+            <button class="btn btn-secondary btn-sm" data-fault="none">清除该路</button>
+          </div>
+          <p class="fault-hint">提示：传感器层故障与多系统场景可叠加注入，3D 船顶报警灯与声光报警同步响应。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 7. 报警日志 ===== -->
+    <section class="panel alarm-panel" id="sec-alarm">
+      <div class="panel-header">
+        <h2>故障报警监控与历史日志</h2>
+        <div class="alarm-actions">
+          <div class="seg-group" id="alarmFilter">
+            <button class="seg active" data-filter="all">全部</button>
+            <button class="seg" data-filter="active">激活中</button>
+            <button class="seg" data-filter="unacked">未确认</button>
+            <button class="seg" data-filter="critical">严重</button>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="exportLogBtn">导出 CSV</button>
+          <button class="btn btn-secondary btn-sm" id="clearLogBtn">清空历史</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="alarm-table">
+          <thead>
+            <tr>
+              <th>报警 ID</th><th>时间</th><th>通道 / 子系统</th><th>故障类型</th><th>级别</th><th>报警详情</th><th>状态 / 操作</th>
+            </tr>
+          </thead>
+          <tbody id="alarmTableBody">
+            <tr><td colspan="7" class="empty-row">当前系统运行正常，暂无报警记录</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="boat3d.js?v=6"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+import json
+import socket
+import time
+import unittest
+
+from backend.app import app, manager
+from backend.fault_detector import FaultDetector
+from backend.protocol import encode_command, parse_telemetry_line
+from backend.simulator import ShipSimulator
+
+
+class TestShipControlPlatform(unittest.TestCase):
+    def test_protocol_roundtrip(self) -> None:
+        cmd_bytes = encode_command("set_targets", heading=135.0, rpm=1600.0)
+        decoded = json.loads(cmd_bytes.decode("utf-8"))
+        self.assertEqual(decoded["cmd"], "set_targets")
+        self.assertEqual(decoded["heading"], 135.0)
+
+        line = '{"type":"telemetry","ts":100,"sensors":{"heading":90.0,"roll":1.2}}'
+        parsed = parse_telemetry_line(line)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["sensors"]["heading"], 90.0)
+        self.assertIsNone(parse_telemetry_line("invalid json"))
+
+    def test_simulator_pid_convergence(self) -> None:
+        sim = ShipSimulator()
+        sim.set_targets(heading=150.0, rpm=1800.0, roll=8.0, fin_enabled=True)
+        for _ in range(120):
+            frame = sim.step(dt=0.1)
+        self.assertAlmostEqual(frame["sensors"]["heading"], 150.0, delta=8.0)
+        self.assertAlmostEqual(frame["sensors"]["rpm"], 1800.0, delta=120.0)
+        self.assertAlmostEqual(frame["sensors"]["roll"], 8.0, delta=2.5)
+        self.assertTrue(frame["actuators"]["fin_enabled"])
+
+    def test_fin_stabilizer_toggle(self) -> None:
+        sim = ShipSimulator()
+        sim.set_targets(roll=0.0, fin_enabled=False)
+        for _ in range(40):
+            frame_off = sim.step(dt=0.1)
+        self.assertEqual(frame_off["actuators"]["fin_angle"], 0.0)
+        self.assertFalse(frame_off["actuators"]["fin_enabled"])
+
+        sim.set_targets(roll=0.0, fin_enabled=True)
+        sim.trigger_wave_disturbance(20.0)
+        for _ in range(60):
+            frame_on = sim.step(dt=0.1)
+        self.assertAlmostEqual(frame_on["sensors"]["roll"], 0.0, delta=2.5)
+
+    def test_fault_detector_all_modes(self) -> None:
+        det = FaultDetector(stuck_window=5, drift_window=10)
+        base = {
+            "heading": 90.0,
+            "roll": 1.0,
+            "pitch": 0.5,
+            "rpm": 1400.0,
+            "temp": 35.0,
+            "water_level": 2.0,
+            "voltage": 12.0,
+        }
+
+        # 1. 断线检测
+        s_disc = dict(base, temp=None)
+        res = det.evaluate(s_disc)
+        self.assertEqual(res["channel_status"]["temp"], "critical")
+        self.assertTrue(any(a["fault_type"] == "DISCONNECT" for a in res["active_alarms"]))
+
+        # 2. 越限报警
+        s_over = dict(base, water_level=75.0)
+        res = det.evaluate(s_over)
+        self.assertEqual(res["channel_status"]["water_level"], "critical")
+        self.assertTrue(any(a["fault_type"] == "CRIT_HIGH" for a in res["active_alarms"]))
+
+        # 3. 卡死检测
+        for _ in range(6):
+            res = det.evaluate(dict(base, temp=42.0))
+        self.assertEqual(res["channel_status"]["temp"], "critical")
+        self.assertTrue(any(a["fault_type"] == "STUCK" for a in res["active_alarms"]))
+
+        # 4. 漂移检测
+        det2 = FaultDetector(stuck_window=10, drift_window=12)
+        for i in range(14):
+            res = det2.evaluate(dict(base, temp=35.0 + i * 0.8))
+        self.assertTrue(any(a["fault_type"] == "DRIFT" and a["channel"] == "temp" for a in res["active_alarms"]))
+
+    def test_flask_endpoints(self) -> None:
+        client = app.test_client()
+        self.assertEqual(client.get("/").status_code, 200)
+        self.assertEqual(client.get("/api/ports").status_code, 200)
+        res = client.post("/api/targets", json={"heading": 120.0, "rpm": 1500.0, "roll": 5.0, "fin_enabled": True})
+        self.assertEqual(res.status_code, 200)
+        res = client.post("/api/fault/inject", json={"channel": "temp", "fault": "over_limit"})
+        self.assertEqual(res.status_code, 200)
+        res = client.post("/api/fault/clear")
+        self.assertEqual(res.status_code, 200)
+
+    def test_wifi_udp_mode(self) -> None:
+        client = app.test_client()
+        # 使用随机高端口避免冲突
+        res = client.post("/api/wifi/start", json={"port": 18888})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(manager.mode, "wifi")
+
+        # 模拟 ESP32 发送一帧 UDP 遥测包
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        payload = json.dumps({
+            "type": "telemetry",
+            "ts": 1024,
+            "sensors": {
+                "heading": 115.5,
+                "roll": 3.2,
+                "pitch": -1.1,
+                "rpm": 1650.0,
+                "temp": 38.0,
+                "water_level": 2.0,
+                "voltage": 11.9,
+            },
+            "actuators": {"rudder_angle": -5.0, "motor_pwm": 62.0},
+            "targets": {"heading": 120.0, "rpm": 1700.0},
+            "alarm_active": False,
+        }).encode("utf-8") + b"\n"
+        sock.sendto(payload, ("127.0.0.1", 18888))
+        sock.close()
+
+        time.sleep(0.05)
+        parsed = manager._drain_udp_packets()
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["sensors"]["heading"], 115.5)
+        self.assertIsNotNone(manager.wifi_remote_addr)
+
+        res_stop = client.post("/api/wifi/stop")
+        self.assertEqual(res_stop.status_code, 200)
+        self.assertEqual(manager.mode, "sim")
+
+    def test_multi_system_scenarios(self) -> None:
+        def run_scenario(name: str, steps: int = 30, target_heading: float = 90.0):
+            sim = ShipSimulator()
+            det = FaultDetector()
+            sim.set_targets(heading=target_heading, rpm=1800.0, roll=0.0, fin_enabled=True)
+            sim.inject_scenario(name)
+            diag = {}
+            for _ in range(steps):
+                frame = sim.step(dt=0.1)
+                diag = det.evaluate(frame["sensors"], frame=frame, dt=0.1)
+                sim.apply_detector_commands(diag["commands"])
+            return frame, diag
+
+        # 1. 主机冷却不足
+        _, diag = run_scenario("cooling_low_flow", steps=25)
+        self.assertTrue(any(a["fault_type"] == "COOLING_LOW_FLOW" for a in diag["active_alarms"]))
+
+        # 2. 机舱进水：泵未启动 vs 正常排水
+        _, diag_no_pump = run_scenario("bilge_pump_no_start", steps=20)
+        self.assertIn("排水泵未启动", diag_no_pump["subsystem_states"]["bilge"])
+
+        _, diag_drain = run_scenario("bilge_normal_drain", steps=55)
+        self.assertEqual(diag_drain["subsystem_states"]["bilge"], "正常")
+
+        # 3. 减摇鳍卡滞
+        _, diag_jam = run_scenario("fin_jam", steps=25)
+        self.assertTrue(any(a["fault_type"] == "FIN_JAM" for a in diag_jam["active_alarms"]))
+
+        # 4. 主电源失电 -> 备用供电恢复 vs 启动失败
+        _, diag_pwr_ok = run_scenario("power_loss_ok", steps=30)
+        self.assertEqual(diag_pwr_ok["subsystem_states"]["power"], "备用供电已恢复")
+
+        _, diag_pwr_fail = run_scenario("power_backup_start_fail", steps=20)
+        self.assertEqual(diag_pwr_fail["subsystem_states"]["power"], "备用发电机启动失败")
+
+        # 5. 离合器意外脱开 vs 主动空挡
+        _, diag_clutch = run_scenario("clutch_slip", steps=25)
+        self.assertTrue(any(a["fault_type"] == "CLUTCH_DISENGAGED" for a in diag_clutch["active_alarms"]))
+
+        _, diag_neutral = run_scenario("neutral_gear", steps=25)
+        self.assertEqual(diag_neutral["subsystem_states"]["propulsion"], "主动空挡")
+        self.assertFalse(any(a["fault_type"] == "CLUTCH_DISENGAGED" for a in diag_neutral["active_alarms"]))
+
+        # 6. 舵机高负载旁通开启跟踪异常
+        _, diag_rudder = run_scenario("rudder_bypass_open", steps=25, target_heading=150.0)
+        self.assertTrue(any(a["fault_type"] == "RUDDER_HYD_WEAK" for a in diag_rudder["active_alarms"]))
+
+    def test_random_event_endpoint(self) -> None:
+        client = app.test_client()
+        r1 = client.post("/api/scenario/random")
+        self.assertEqual(r1.status_code, 200)
+        d1 = r1.get_json()
+        self.assertTrue(d1["ok"])
+        self.assertIn("id", d1["event"])
+        self.assertIn("name", d1["event"])
+
+        r2 = client.post("/api/scenario/random")
+        self.assertEqual(r2.status_code, 200)
+        d2 = r2.get_json()
+        self.assertTrue(d2["ok"])
+        self.assertNotEqual(d1["event"]["id"], d2["event"]["id"])
+        self.assertGreaterEqual(len(manager.simulator.scenario_log), 2)
+        self.assertTrue(manager.simulator.scenario_log[0]["is_random"])
+
+        res_norm = client.post("/api/scenario/inject", json={"scenario": "normal"})
+        self.assertEqual(res_norm.status_code, 200)
+
+    def test_voyage_modes(self) -> None:
+        client = app.test_client()
+        for mode in ("patrol", "zigzag", "circle"):
+            res = client.post("/api/voyage/mode", json={"mode": mode})
+            self.assertEqual(res.status_code, 200)
+            self.assertEqual(res.get_json()["mode"], mode)
+
+        sim = ShipSimulator()
+        sim.set_voyage_mode("circle")
+        h0 = sim.target_heading
+        for _ in range(20):
+            sim.step(dt=0.1)
+        self.assertNotAlmostEqual(sim.target_heading, h0, delta=1.0)
+
+        sim.set_voyage_mode("zigzag")
+        f1 = sim.step(dt=0.1)
+        self.assertIn(f1["targets"]["heading"], (55.0, 125.0))
+
+        sim.set_targets(heading=90.0)
+        self.assertEqual(sim.voyage_mode, "manual")
+
+        res_man = client.post("/api/voyage/mode", json={"mode": "manual"})
+        self.assertEqual(res_man.status_code, 200)
+
+
+if __name__ == "__main__":
+    unittest.main()
