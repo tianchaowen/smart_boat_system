@@ -16,10 +16,13 @@ from .simulator import ShipSimulator
 
 
 class TelemetryManager:
-    """统一管理内置仿真、USB 串口硬件与 Wi-Fi UDP 无线硬件三种接入模式。"""
+    """统一管理内置仿真、USB 串口硬件与 Wi-Fi UDP 无线硬件三种接入模式，支持硬件-仿真双向联动。"""
+
+    VALID_LINKAGE_MODES = ("off", "hybrid", "sim_master")
 
     def __init__(self) -> None:
         self.mode: str = "sim"  # "sim" | "serial" | "wifi"
+        self.linkage_mode: str = "off"  # "off" | "hybrid" (方案A半物理混合) | "sim_master" (方案B仿真主控硬件)
         self.serial_port: Optional[serial.Serial] = None
         self.port_name: str = ""
         self.baudrate: int = 115200
@@ -40,6 +43,10 @@ class TelemetryManager:
         self._latest_frame: Dict[str, Any] = {}
         self._listeners: List[Callable[[Dict[str, Any]], None]] = []
         self._last_serial_rx_time: float = 0.0
+        self._last_synced_alarm: Optional[bool] = None
+        self._last_synced_targets: Optional[Tuple[float, float, float, bool]] = None
+        self._last_alarm_sync_time: float = 0.0
+        self._last_target_sync_time: float = 0.0
 
     @staticmethod
     def list_serial_ports() -> List[Dict[str, str]]:
@@ -93,6 +100,7 @@ class TelemetryManager:
             self.baudrate = baudrate
             self.mode = "serial"
             self._last_serial_rx_time = time.time()
+            self._reset_hw_sync_state()
 
     def start_wifi(self, listen_port: int = 8888) -> None:
         with self._lock:
@@ -108,12 +116,14 @@ class TelemetryManager:
             self._latest_wifi_frame = None
             self._last_wifi_rx_time = time.time()
             self.mode = "wifi"
+            self._reset_hw_sync_state()
 
     def disconnect_all(self) -> None:
         with self._lock:
             self._close_serial_unlocked()
             self._close_wifi_unlocked()
             self.mode = "sim"
+            self._reset_hw_sync_state()
 
     def _close_serial_unlocked(self) -> None:
         if self.serial_port is not None:
@@ -134,6 +144,23 @@ class TelemetryManager:
             self.wifi_remote_addr = None
             self._latest_wifi_frame = None
 
+    def _reset_hw_sync_state(self) -> None:
+        self._last_synced_alarm = None
+        self._last_synced_targets = None
+        self._last_alarm_sync_time = 0.0
+        self._last_target_sync_time = 0.0
+
+    def _is_sim_active(self) -> bool:
+        return self.mode == "sim" or self.linkage_mode in ("hybrid", "sim_master")
+
+    def set_linkage_mode(self, linkage_mode: str) -> str:
+        if linkage_mode not in self.VALID_LINKAGE_MODES:
+            raise ValueError(f"不支持的联动模式: {linkage_mode}")
+        with self._lock:
+            self.linkage_mode = linkage_mode
+            self._reset_hw_sync_state()
+            return self.linkage_mode
+
     def _send_hardware_cmd(self, raw_bytes: bytes) -> None:
         if self.mode == "serial" and self.serial_port and self.serial_port.is_open:
             self.serial_port.write(raw_bytes)
@@ -149,9 +176,9 @@ class TelemetryManager:
         fin_enabled: Optional[bool] = None,
     ) -> None:
         with self._lock:
-            if self.mode == "sim":
+            if self._is_sim_active():
                 self.simulator.set_targets(heading=heading, rpm=rpm, roll=roll, fin_enabled=fin_enabled)
-            else:
+            if self.mode != "sim":
                 payload: Dict[str, Any] = {}
                 if heading is not None:
                     payload["heading"] = float(heading)
@@ -161,20 +188,22 @@ class TelemetryManager:
                     payload["roll"] = float(roll)
                 if fin_enabled is not None:
                     payload["fin_enabled"] = bool(fin_enabled)
-                self._send_hardware_cmd(encode_command("set_targets", **payload))
+                if payload:
+                    self._send_hardware_cmd(encode_command("set_targets", **payload))
+                    self._last_synced_targets = None
 
     def send_pid(self, loop: str, kp: float, ki: float, kd: float) -> None:
         with self._lock:
-            if self.mode == "sim":
+            if self._is_sim_active():
                 self.simulator.set_pid(loop, kp, ki, kd)
-            else:
+            if self.mode != "sim":
                 self._send_hardware_cmd(
                     encode_command("set_pid", loop=loop, kp=float(kp), ki=float(ki), kd=float(kd))
                 )
 
     def inject_fault(self, channel: str, fault_type: str) -> None:
         with self._lock:
-            if self.mode == "sim":
+            if self._is_sim_active():
                 self.simulator.inject_fault(channel, fault_type)
             else:
                 self._send_hardware_cmd(
@@ -183,31 +212,32 @@ class TelemetryManager:
 
     def clear_faults(self) -> None:
         with self._lock:
-            if self.mode == "sim":
+            if self._is_sim_active():
                 self.simulator.clear_all_faults()
-            else:
+            if self.mode != "sim":
                 self._send_hardware_cmd(encode_command("inject_fault", channel="all", fault="none"))
 
     def inject_scenario(self, scenario: str) -> None:
         with self._lock:
-            if self.mode == "sim":
-                self.simulator.inject_scenario(scenario)
+            if not self._is_sim_active():
+                raise ValueError("场景注入需在仿真模式或开启硬件-仿真联动后使用")
+            self.simulator.inject_scenario(scenario)
 
     def trigger_random_event(self) -> Dict[str, Any]:
         with self._lock:
-            if self.mode != "sim":
-                raise ValueError("随机事件演练仅在内置仿真模式下可用")
+            if not self._is_sim_active():
+                raise ValueError("随机事件演练需在仿真模式或开启硬件-仿真联动后使用")
             return self.simulator.trigger_random_event()
 
     def set_voyage_mode(self, mode: str) -> None:
         with self._lock:
-            if self.mode != "sim":
-                raise ValueError("自主航行任务模式仅在内置仿真模式下可用")
+            if not self._is_sim_active():
+                raise ValueError("自主航行任务模式需在仿真模式或开启硬件-仿真联动后使用")
             self.simulator.set_voyage_mode(mode)
 
     def trigger_wave(self, magnitude: float = 18.0) -> None:
         with self._lock:
-            if self.mode == "sim":
+            if self._is_sim_active():
                 self.simulator.trigger_wave_disturbance(magnitude)
 
     def add_listener(self, cb: Callable[[Dict[str, Any]], None]) -> None:
@@ -221,6 +251,7 @@ class TelemetryManager:
         with self._lock:
             return {
                 "mode": self.mode,
+                "linkage_mode": self.linkage_mode,
                 "port": self.port_name,
                 "wifi_port": self.udp_listen_port,
                 "wifi_remote": self.wifi_remote_addr[0] if self.wifi_remote_addr else None,
@@ -260,49 +291,178 @@ class TelemetryManager:
                     self._last_wifi_rx_time = time.time()
         return latest_parsed
 
+    def _fuse_hybrid_frame(self, hw_frame: Dict[str, Any], sim_frame: Dict[str, Any]) -> Dict[str, Any]:
+        """方案 A（半物理混合）：融合 MPU6050 实测姿态与仿真器多系统/未接通道数据。"""
+        hw_sensors = hw_frame.get("sensors", {})
+        sim_sensors = sim_frame.get("sensors", {})
+        sim_targets = sim_frame.get("targets", {})
+
+        merged_sensors: Dict[str, Any] = dict(sim_sensors)
+        wave_active = (
+            abs(self.simulator.wave_disturbance) > 0.05
+            or self.simulator.active_scenario == "wave_large"
+        )
+        for ch in ("heading", "roll", "pitch"):
+            hw_val = hw_sensors.get(ch)
+            if hw_val is None:
+                # 真实硬件断线（如拔掉 MPU6050 PB7）始终最高优先级
+                merged_sensors[ch] = None
+            elif ch not in self.simulator.faults:
+                val = float(hw_val)
+                if ch == "roll" and wave_active and sim_sensors.get("roll") is not None:
+                    val += float(sim_sensors["roll"]) - float(sim_targets.get("roll", 0.0))
+                merged_sensors[ch] = round(val, 2)
+
+        if (
+            "rpm" not in self.simulator.faults
+            and self.simulator.active_scenario not in ("clutch_slip", "neutral_gear")
+            and hw_sensors.get("rpm") is not None
+        ):
+            merged_sensors["rpm"] = round(float(hw_sensors["rpm"]), 1)
+
+        hw_act = hw_frame.get("actuators", {})
+        sim_act = sim_frame.get("actuators", {})
+        merged_act = dict(sim_act)
+        for k, v in hw_act.items():
+            if v is not None:
+                merged_act[k] = v
+
+        subsystems = dict(sim_frame.get("subsystems", {}))
+        if self.simulator.active_scenario == "fin_jam":
+            merged_act["fin_angle"] = sim_act.get("fin_angle", merged_act.get("fin_angle", 0.0))
+        else:
+            subsystems["fin_actual"] = merged_act.get("fin_angle", subsystems.get("fin_actual", 0.0))
+
+        if self.simulator.active_scenario == "rudder_bypass_open":
+            merged_act["rudder_angle"] = sim_act.get("rudder_angle", merged_act.get("rudder_angle", 0.0))
+        else:
+            subsystems["rudder_actual"] = merged_act.get("rudder_angle", subsystems.get("rudder_actual", 0.0))
+
+        return {
+            **sim_frame,
+            "ts": hw_frame.get("ts", sim_frame.get("ts")),
+            "sensors": merged_sensors,
+            "actuators": merged_act,
+            "subsystems": subsystems,
+            "hw_alarm_active": bool(hw_frame.get("alarm_active", False)),
+        }
+
+    def _sync_hardware_outputs(
+        self,
+        alarm_active: bool,
+        sim_frame: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        """将上位机诊断报警与联动目标同步下发至 STM32/ESP32 硬件。"""
+        now = time.time()
+        try:
+            if (
+                self._last_synced_alarm is None
+                or alarm_active != self._last_synced_alarm
+                or (now - self._last_alarm_sync_time) >= 1.0
+            ):
+                self._send_hardware_cmd(encode_command("set_alarm", active=bool(alarm_active)))
+                self._last_synced_alarm = bool(alarm_active)
+                self._last_alarm_sync_time = now
+
+            if sim_frame is not None and self.linkage_mode in ("hybrid", "sim_master"):
+                targets = sim_frame.get("targets", {})
+                act = sim_frame.get("actuators", {})
+                sim_sensors = sim_frame.get("sensors", {})
+
+                tgt_heading = round(float(targets.get("heading", 90.0)), 1)
+                tgt_rpm = round(float(targets.get("rpm", 1400.0)), 1)
+                fin_en = bool(act.get("fin_enabled", True))
+                if self.linkage_mode == "sim_master":
+                    # 仿真主控模式：将仿真横摇反向映射为目标角，使平放台架上的 SG90 随仿真波浪实时纠偏摆动
+                    sim_roll = float(sim_sensors.get("roll") or 0.0)
+                    tgt_roll = round(max(-25.0, min(25.0, float(targets.get("roll", 0.0)) - sim_roll)), 1)
+                else:
+                    tgt_roll = round(float(targets.get("roll", 0.0)), 1)
+
+                sig = (tgt_heading, tgt_rpm, tgt_roll, fin_en)
+                if sig != self._last_synced_targets and (now - self._last_target_sync_time) >= 0.15:
+                    self._send_hardware_cmd(
+                        encode_command(
+                            "set_targets",
+                            heading=tgt_heading,
+                            rpm=tgt_rpm,
+                            roll=tgt_roll,
+                            fin_enabled=fin_en,
+                        )
+                    )
+                    self._last_synced_targets = sig
+                    self._last_target_sync_time = now
+        except Exception:
+            pass
+
     def _loop(self) -> None:
         while self._running:
             frame: Optional[Dict[str, Any]] = None
+            sim_frame: Optional[Dict[str, Any]] = None
             with self._lock:
                 if self.mode == "sim":
                     frame = self.simulator.step()
+                    sim_frame = frame
                 elif self.mode == "serial" and self.serial_port and self.serial_port.is_open:
+                    hw_frame: Optional[Dict[str, Any]] = None
                     try:
                         raw = self.serial_port.readline().decode("utf-8", errors="ignore")
                         parsed = parse_telemetry_line(raw)
                         if parsed:
-                            frame = parsed
+                            hw_frame = parsed
                             self._last_serial_rx_time = time.time()
                         elif time.time() - self._last_serial_rx_time > 2.0:
-                            frame = self._disconnect_frame()
+                            hw_frame = self._disconnect_frame()
                     except Exception:
                         self.mode = "sim"
                         self._close_serial_unlocked()
+                        self._reset_hw_sync_state()
+
+                    if self.mode == "serial":
+                        if self.linkage_mode == "sim_master":
+                            sim_frame = self.simulator.step()
+                            frame = sim_frame
+                        elif self.linkage_mode == "hybrid":
+                            if hw_frame is not None:
+                                sim_frame = self.simulator.step()
+                                frame = self._fuse_hybrid_frame(hw_frame, sim_frame)
+                        else:
+                            frame = hw_frame
                 elif self.mode == "wifi" and self.udp_socket:
+                    hw_frame = None
                     parsed = self._drain_udp_packets()
                     if parsed:
                         self._latest_wifi_frame = parsed
-                        frame = parsed
+                        hw_frame = parsed
                     elif self._latest_wifi_frame and time.time() - self._last_wifi_rx_time <= 2.5:
-                        frame = self._latest_wifi_frame
+                        hw_frame = self._latest_wifi_frame
                     elif time.time() - self._last_wifi_rx_time > 2.5:
-                        frame = self._disconnect_frame()
+                        hw_frame = self._disconnect_frame()
+
+                    if self.linkage_mode == "sim_master":
+                        sim_frame = self.simulator.step()
+                        frame = sim_frame
+                    elif self.linkage_mode == "hybrid":
+                        if hw_frame is not None:
+                            sim_frame = self.simulator.step()
+                            frame = self._fuse_hybrid_frame(hw_frame, sim_frame)
+                    else:
+                        frame = hw_frame
 
                 if frame:
                     diag = self.detector.evaluate(frame.get("sensors", {}), frame=frame, dt=0.1)
                     alarm_active = diag["summary"]["overall"] != "normal"
-                    if self.mode == "sim":
+                    if self._is_sim_active():
                         self.simulator.alarm_active = alarm_active
                         self.simulator.apply_detector_commands(diag.get("commands", {}))
-                    else:
-                        try:
-                            self._send_hardware_cmd(encode_command("set_alarm", active=alarm_active))
-                        except Exception:
-                            pass
+                    if self.mode != "sim":
+                        hw_alarm = bool(alarm_active or frame.get("hw_alarm_active", False))
+                        self._sync_hardware_outputs(hw_alarm, sim_frame=sim_frame)
 
                     enriched = {
                         **frame,
                         "mode": self.mode,
+                        "linkage_mode": self.linkage_mode,
                         "port": self.port_name,
                         "wifi_port": self.udp_listen_port,
                         "wifi_remote": self.wifi_remote_addr[0] if self.wifi_remote_addr else None,

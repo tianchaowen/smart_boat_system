@@ -77,9 +77,14 @@ body {
   white-space: nowrap;
 }
 .mode-badge.serial { background: rgba(34, 197, 94, 0.15); color: var(--ok); border-color: rgba(34, 197, 94, 0.45); }
+.mode-badge.hybrid { background: rgba(20, 184, 166, 0.18); color: #2dd4bf; border-color: rgba(45, 212, 191, 0.55); }
+.mode-badge.sim-master { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(251, 191, 36, 0.55); }
 .mode-badge.wifi { background: rgba(168, 85, 247, 0.16); color: #c084fc; border-color: rgba(168, 85, 247, 0.45); }
 .link-badge.ok { background: rgba(34, 197, 94, 0.12); color: var(--ok); border-color: rgba(34, 197, 94, 0.4); }
 .link-badge.lost { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+
+.linkage-group { display: inline-flex; align-items: center; }
+.linkage-group .seg { padding: 4px 8px; font-size: 12px; }
 
 .wifi-info { font-size: 12px; color: var(--muted); background: rgba(8, 18, 32, 0.8); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--panel-border); }
 

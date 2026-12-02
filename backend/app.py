@@ -64,9 +64,21 @@ def list_ports() -> Any:
         "ports": manager.list_serial_ports(),
         "local_ips": manager.get_local_ips(),
         "mode": manager.mode,
+        "linkage_mode": manager.linkage_mode,
         "port": manager.port_name,
         "wifi_port": manager.udp_listen_port,
     })
+
+
+@app.route("/api/linkage", methods=["POST"])
+def set_linkage_mode() -> Any:
+    body = request.get_json(force=True, silent=True) or {}
+    linkage_mode = body.get("mode", "off")
+    try:
+        applied = manager.set_linkage_mode(linkage_mode)
+        return jsonify({"ok": True, "linkage_mode": applied, "mode": manager.mode})
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
 
 
 @app.route("/api/serial/connect", methods=["POST"])
@@ -160,8 +172,11 @@ def clear_faults() -> Any:
 def inject_scenario() -> Any:
     body = request.get_json(force=True, silent=True) or {}
     scenario = body.get("scenario", "normal")
-    manager.inject_scenario(scenario)
-    return jsonify({"ok": True, "scenario": scenario})
+    try:
+        manager.inject_scenario(scenario)
+        return jsonify({"ok": True, "scenario": scenario})
+    except ValueError as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
 
 
 @app.route("/api/scenario/random", methods=["POST"])

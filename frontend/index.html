@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>船舶多系统数字孪生控制与故障监测报警平台</title>
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- ===== 顶部栏 ===== -->
@@ -30,6 +30,11 @@
       <select id="serialPortSelect" title="选择单片机串口"></select>
       <button class="btn btn-secondary btn-sm" id="refreshPortsBtn" title="刷新串口列表">⟳</button>
       <button class="btn btn-secondary btn-sm" id="connectSerialBtn">连接串口</button>
+      <div class="seg-group linkage-group" id="linkageModeGroup" title="串口/Wi-Fi 接入时的硬件-仿真联动模式">
+        <button class="seg active" data-linkage="off" title="纯硬件模式：完全显示单片机实测数据">纯硬件</button>
+        <button class="seg" data-linkage="hybrid" title="方案 A 半物理混合：MPU6050 实测姿态 + 仿真故障/任务 + 实物声光执行器联动">A·半物理混合</button>
+        <button class="seg" data-linkage="sim_master" title="方案 B 仿真主控硬件：全仿真演练驱动实物声光报警与舵机/马达">B·仿真主控</button>
+      </div>
       <button class="btn btn-warning btn-sm" id="topRandomEventBtn" title="随机触发一次航行故障或事故">🎲 随机事件</button>
       <button class="btn btn-secondary btn-sm" id="soundToggleBtn">🔔 报警音: 开</button>
     </div>
@@ -392,6 +397,6 @@
   <div class="toast" id="toast"></div>
 
   <script src="boat3d.js?v=6"></script>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

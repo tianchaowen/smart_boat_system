@@ -222,6 +222,100 @@ class TestShipControlPlatform(unittest.TestCase):
         res_man = client.post("/api/voyage/mode", json={"mode": "manual"})
         self.assertEqual(res_man.status_code, 200)
 
+    def test_hardware_sim_linkage_modes(self) -> None:
+        class DummySerial:
+            def __init__(self) -> None:
+                self.is_open = True
+                self.written: list[bytes] = []
+
+            def write(self, data: bytes) -> int:
+                self.written.append(data)
+                return len(data)
+
+            def close(self) -> None:
+                self.is_open = False
+
+        client = app.test_client()
+        # 1. API 校验：合法与非法联动模式
+        self.assertEqual(client.post("/api/linkage", json={"mode": "invalid"}).status_code, 400)
+        r_hyb = client.post("/api/linkage", json={"mode": "hybrid"})
+        self.assertEqual(r_hyb.status_code, 200)
+        self.assertEqual(r_hyb.get_json()["linkage_mode"], "hybrid")
+
+        # 模拟连接串口
+        dummy = DummySerial()
+        with manager._lock:
+            manager.serial_port = dummy
+            manager.port_name = "COM8"
+            manager.mode = "serial"
+            manager._reset_hw_sync_state()
+
+        try:
+            # 2. 方案 A（半物理混合）：串口模式下允许触发场景、随机事件与航行任务
+            self.assertEqual(client.post("/api/scenario/inject", json={"scenario": "bilge_pump_no_start"}).status_code, 200)
+            self.assertEqual(client.post("/api/voyage/mode", json={"mode": "patrol"}).status_code, 200)
+            self.assertEqual(client.post("/api/scenario/random").status_code, 200)
+            self.assertEqual(client.post("/api/scenario/inject", json={"scenario": "normal"}).status_code, 200)
+
+            sim_frame = manager.simulator.step(dt=0.1)
+            hw_frame = {
+                "type": "telemetry",
+                "ts": 12345,
+                "sensors": {
+                    "heading": 101.25,
+                    "roll": -12.34,
+                    "pitch": 3.45,
+                    "rpm": 1410.0,
+                    "temp": 32.0,
+                    "water_level": 0.0,
+                    "voltage": 12.0,
+                },
+                "actuators": {"rudder_angle": 1.5, "fin_angle": 18.0, "fin_enabled": True, "motor_pwm": 47.0},
+                "targets": {"heading": 90.0, "rpm": 1400.0, "roll": 0.0},
+                "alarm_active": False,
+            }
+            fused = manager._fuse_hybrid_frame(hw_frame, sim_frame)
+            self.assertEqual(fused["sensors"]["roll"], -12.34)
+            self.assertEqual(fused["sensors"]["pitch"], 3.45)
+            self.assertEqual(fused["sensors"]["heading"], 101.25)
+            self.assertEqual(fused["sensors"]["water_level"], sim_frame["sensors"]["water_level"])
+
+            # MPU6050 真实断线（null）必须最高优先级保留
+            hw_disc = {**hw_frame, "sensors": {**hw_frame["sensors"], "roll": None, "pitch": None}}
+            fused_disc = manager._fuse_hybrid_frame(hw_disc, sim_frame)
+            self.assertIsNone(fused_disc["sensors"]["roll"])
+            self.assertIsNone(fused_disc["sensors"]["pitch"])
+
+            # 下发报警与目标到串口
+            manager._sync_hardware_outputs(True, sim_frame=sim_frame)
+            cmds = [json.loads(b.decode("utf-8")) for b in dummy.written]
+            self.assertTrue(any(c["cmd"] == "set_alarm" and c["active"] is True for c in cmds))
+            self.assertTrue(any(c["cmd"] == "set_targets" for c in cmds))
+
+            # 3. 方案 B（仿真主控硬件）：将仿真横摇反向映射为 roll 目标以驱动台架 SG90
+            dummy.written.clear()
+            r_sim = client.post("/api/linkage", json={"mode": "sim_master"})
+            self.assertEqual(r_sim.status_code, 200)
+            sim_wave_frame = {
+                **sim_frame,
+                "sensors": {**sim_frame["sensors"], "roll": 14.5},
+                "targets": {"heading": 120.0, "rpm": 1800.0, "roll": 0.0},
+            }
+            manager._sync_hardware_outputs(False, sim_frame=sim_wave_frame)
+            cmds_b = [json.loads(b.decode("utf-8")) for b in dummy.written]
+            tgt_cmds = [c for c in cmds_b if c["cmd"] == "set_targets"]
+            self.assertEqual(len(tgt_cmds), 1)
+            self.assertEqual(tgt_cmds[0]["roll"], -14.5)
+            self.assertEqual(tgt_cmds[0]["rpm"], 1800.0)
+
+            # 4. 纯硬件模式（off）下拒绝仿真场景/随机事件
+            self.assertEqual(client.post("/api/linkage", json={"mode": "off"}).status_code, 200)
+            self.assertEqual(client.post("/api/scenario/inject", json={"scenario": "fin_jam"}).status_code, 400)
+            self.assertEqual(client.post("/api/scenario/random").status_code, 400)
+        finally:
+            manager.disconnect_all()
+            manager.set_linkage_mode("off")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -87,6 +87,7 @@ let lastBeepTime = 0;
 let latestAlarmLog = [];
 let latestScenarioLog = [];
 let currentMode = "sim";
+let currentLinkage = "off";
 let finEnabledState = true;
 let wavePaused = false;
 let waveHoverRatio = null;
@@ -98,6 +99,8 @@ let lastFrameTs = 0;
 let autoRandomTimer = null;
 let blindHiddenTs = null;
 let latestRandomEvent = null;
+
+const isSimInteractive = () => currentMode === "sim" || currentLinkage !== "off";
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v, d = 1) => (v === null || v === undefined || Number.isNaN(Number(v)) ? "--" : Number(v).toFixed(d));
@@ -271,21 +274,47 @@ function updateDashboard(frame) {
 
 function renderModeAndHealth(frame, summary, activeAlarms) {
   currentMode = frame.mode || "sim";
+  currentLinkage = frame.linkage_mode || "off";
   const modeBadge = $("modeBadge");
   const wifiBtn = $("wifiToggleBtn");
-  modeBadge.classList.remove("serial", "wifi");
+  const serialBtn = $("connectSerialBtn");
+  modeBadge.classList.remove("serial", "wifi", "hybrid", "sim-master");
+
   if (currentMode === "serial") {
-    modeBadge.textContent = `串口模式 (${frame.port})`;
-    modeBadge.classList.add("serial");
+    if (currentLinkage === "hybrid") {
+      modeBadge.textContent = `A·半物理混合 (${frame.port})`;
+      modeBadge.classList.add("hybrid");
+    } else if (currentLinkage === "sim_master") {
+      modeBadge.textContent = `B·仿真主控 (${frame.port})`;
+      modeBadge.classList.add("sim-master");
+    } else {
+      modeBadge.textContent = `串口模式 (${frame.port})`;
+      modeBadge.classList.add("serial");
+    }
     wifiBtn.textContent = "📡 开启 Wi-Fi 接收";
+    if (serialBtn) serialBtn.textContent = "断开串口";
   } else if (currentMode === "wifi") {
-    modeBadge.textContent = `Wi-Fi 无线 (${frame.wifi_remote ? "已连 " + frame.wifi_remote : "等待 ESP32 连入..."})`;
-    modeBadge.classList.add("wifi");
+    const peer = frame.wifi_remote ? "已连 " + frame.wifi_remote : "等待 ESP32 连入...";
+    if (currentLinkage === "hybrid") {
+      modeBadge.textContent = `A·半物理混合 (Wi-Fi ${peer})`;
+      modeBadge.classList.add("hybrid");
+    } else if (currentLinkage === "sim_master") {
+      modeBadge.textContent = `B·仿真主控 (Wi-Fi ${peer})`;
+      modeBadge.classList.add("sim-master");
+    } else {
+      modeBadge.textContent = `Wi-Fi 无线 (${peer})`;
+      modeBadge.classList.add("wifi");
+    }
     wifiBtn.textContent = "⏹ 切回仿真模式";
+    if (serialBtn) serialBtn.textContent = "连接串口";
   } else {
     modeBadge.textContent = "内置仿真模式";
     wifiBtn.textContent = "📡 开启 Wi-Fi 接收";
+    if (serialBtn) serialBtn.textContent = "连接串口";
   }
+
+  document.querySelectorAll("#linkageModeGroup .seg").forEach((s) =>
+    s.classList.toggle("active", s.dataset.linkage === currentLinkage));
 
   const overall = summary.overall || "normal";
   $("systemHealthDot").className = "brand-dot " + (overall !== "normal" ? overall : "");
@@ -299,7 +328,7 @@ function renderModeAndHealth(frame, summary, activeAlarms) {
   const sc = frame.active_scenario || "normal";
   const latestEntry = latestScenarioLog[0];
   const isBlindActive = blindHiddenTs !== null && latestEntry && Math.abs(latestEntry.injected_at - blindHiddenTs) < 0.05;
-  $("kpiScenario").textContent = currentMode !== "sim"
+  $("kpiScenario").textContent = !isSimInteractive()
     ? "硬件实测"
     : isBlindActive
       ? "🙈 未知盲测事件（待揭晓）"
@@ -742,6 +771,11 @@ async function refreshPorts() {
       : '<option value="">未检测到串口</option>';
     const ip = data.local_ips && data.local_ips.length ? data.local_ips[0] : "127.0.0.1";
     $("wifiInfoText").textContent = `${ip}:${data.wifi_port || 8888}`;
+    if (data.linkage_mode) {
+      currentLinkage = data.linkage_mode;
+      document.querySelectorAll("#linkageModeGroup .seg").forEach((s) =>
+        s.classList.toggle("active", s.dataset.linkage === currentLinkage));
+    }
   } catch (_) {}
 }
 
@@ -763,7 +797,7 @@ function stopAutoRandom() {
 }
 
 async function triggerRandomEvent() {
-  if (currentMode !== "sim") return toast("随机事件演练仅在内置仿真模式下可用", true);
+  if (!isSimInteractive()) return toast("请切回仿真模式，或开启 A/B 硬件-仿真联动后再触发随机事件", true);
   const res = await postJson("/api/scenario/random", {});
   if (!res.ok || !res.event) return;
   latestRandomEvent = res.event;
@@ -804,7 +838,7 @@ function bindEvents() {
   $("voyageModeGroup").addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-voyage]");
     if (!btn) return;
-    if (currentMode !== "sim") return toast("航行任务模式仅在内置仿真模式下可用", true);
+    if (!isSimInteractive()) return toast("航行任务模式需在仿真模式或开启 A/B 硬件-仿真联动后使用", true);
     const mode = btn.dataset.voyage;
     const res = await postJson("/api/voyage/mode", { mode }, `🧭 航行任务：${btn.textContent}`);
     if (res.ok) {
@@ -818,9 +852,33 @@ function bindEvents() {
   });
   $("refreshPortsBtn").addEventListener("click", refreshPorts);
   $("connectSerialBtn").addEventListener("click", async () => {
+    if (currentMode === "serial") {
+      await postJson("/api/serial/disconnect", {}, "已断开串口并切回内置仿真模式");
+      return;
+    }
     const port = $("serialPortSelect").value;
     if (!port) return toast("请先选择有效的串口设备", true);
     await postJson("/api/serial/connect", { port, baudrate: 115200 }, `已连接 ${port}`);
+  });
+
+  // 硬件-仿真联动模式切换（纯硬件 / A·半物理混合 / B·仿真主控）
+  $("linkageModeGroup").addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-linkage]");
+    if (!btn) return;
+    const mode = btn.dataset.linkage;
+    const labels = {
+      off: "纯硬件模式（仅显示单片机实测数据）",
+      hybrid: "方案 A · 半物理混合（MPU6050 实测姿态 + 仿真故障/任务 + 实物声光执行器联动）",
+      sim_master: "方案 B · 仿真主控硬件（全仿真演练驱动实物声光与舵机/马达）",
+    };
+    const res = await postJson("/api/linkage", { mode });
+    if (res.ok) {
+      currentLinkage = res.linkage_mode;
+      document.querySelectorAll("#linkageModeGroup .seg").forEach((s) =>
+        s.classList.toggle("active", s.dataset.linkage === currentLinkage));
+      const suffix = currentMode === "sim" && mode !== "off" ? "（已预设，连接串口后自动生效）" : "";
+      toast(`🔗 ${labels[mode] || mode}${suffix}`);
+    }
   });
 
   $("soundToggleBtn").addEventListener("click", (e) => {
@@ -853,13 +911,13 @@ function bindEvents() {
       toast("⏹ 已停止自动随机演练");
       return;
     }
-    if (currentMode !== "sim") return toast("自动演练仅在内置仿真模式下可用", true);
+    if (!isSimInteractive()) return toast("自动演练需在仿真模式或开启 A/B 硬件-仿真联动后使用", true);
     const btn = $("autoRandomBtn");
     btn.classList.add("is-running");
     btn.textContent = "⏹ 停止演练";
     triggerRandomEvent();
     autoRandomTimer = setInterval(() => {
-      if (currentMode === "sim") triggerRandomEvent();
+      if (isSimInteractive()) triggerRandomEvent();
       else stopAutoRandom();
     }, 12000);
   });
@@ -889,7 +947,7 @@ function bindEvents() {
     const sc = e.target.closest("[data-scenario]");
     if (sc) {
       const name = sc.dataset.scenario;
-      if (currentMode !== "sim") return toast("场景注入仅在内置仿真模式下可用", true);
+      if (!isSimInteractive()) return toast("场景注入需在仿真模式或开启 A/B 硬件-仿真联动后使用", true);
       if (name === "normal") stopAutoRandom();
       blindHiddenTs = null;
       $("revealBlindBtn").classList.add("hidden");
