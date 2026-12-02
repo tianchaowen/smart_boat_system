@@ -286,10 +286,14 @@ class TestShipControlPlatform(unittest.TestCase):
             self.assertIsNone(fused_disc["sensors"]["roll"])
             self.assertIsNone(fused_disc["sensors"]["pitch"])
 
-            # 下发报警与目标到串口
-            manager._sync_hardware_outputs(True, sim_frame=sim_frame)
+            # 下发报警（含 OLED 故障文本）与目标到串口
+            oled_msg = manager._format_oled_alarm_msg({
+                "active_alarms": [{"severity": "critical", "fault_type": "PUMP_NO_START", "channel": "bilge", "timestamp": 1.0}]
+            })
+            self.assertEqual(oled_msg, "PUMP NO START")
+            manager._sync_hardware_outputs(True, sim_frame=sim_frame, alarm_msg=oled_msg)
             cmds = [json.loads(b.decode("utf-8")) for b in dummy.written]
-            self.assertTrue(any(c["cmd"] == "set_alarm" and c["active"] is True for c in cmds))
+            self.assertTrue(any(c["cmd"] == "set_alarm" and c["active"] is True and c.get("msg") == "PUMP NO START" for c in cmds))
             self.assertTrue(any(c["cmd"] == "set_targets" for c in cmds))
 
             # 3. 方案 B（仿真主控硬件）：将仿真横摇反向映射为 roll 目标以驱动台架 SG90

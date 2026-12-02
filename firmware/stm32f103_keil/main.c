@@ -9,7 +9,8 @@
  *   - 减摇鳍舵机：单个 SG90 舵机接 PA8 (TIM1_CH1 硬件 50Hz PWM，执行 Roll 横摇闭环纠偏)
  *   - 推进马达：无编码器直流电机 + TB6612FNG (PA0=PWMA, PB0=AIN1, PB1=AIN2) + 一阶转速观测闭环
  *   - 模拟量通道：PA1=电池分压检测 (自动兼容无电池/7.4V/12V)，PA2=舱底水位模拟，PA3=机舱温度模拟
- *   - 本地声光报警：PB12=报警红灯，PB13=正常绿灯，PB14=蜂鸣器，PC13=板载运行心跳灯
+ *   - 本地声光报警：PB12=报警红灯，PB13=正常绿灯（低电平触发蜂鸣器可并接），PB14=高电平蜂鸣器，PC13=心跳灯
+ *   - OLED 故障屏：0.96寸 4针 I2C OLED (SSD1306 128x64, 地址 0x3C) 接独立软 I2C (PB8=SCL, PB9=SDA)
  *
  * 工程依赖说明：
  *   本文件仅依赖 Keil5 自带的 CMSIS 标准头文件 "stm32f10x.h" 与标准 C 库，
@@ -125,10 +126,14 @@ static float rudder_angle    = 0.0f;
 static float fin_angle       = 0.0f;
 static float motor_pwm       = 0.0f;
 
-static uint8_t mpu_online    = 0;
-static float gyro_z_bias     = 0.0f;
-static uint8_t remote_alarm  = 0;
-static uint8_t local_alarm   = 0;
+static uint8_t mpu_online      = 0;
+static uint8_t oled_online     = 0;
+static uint8_t oled_page_phase = 0;
+static float gyro_z_bias       = 0.0f;
+static uint8_t remote_alarm    = 0;
+static uint8_t local_alarm     = 0;
+static char local_fault_msg[22]  = "NONE";
+static char remote_fault_msg[22] = "NONE";
 
 /* ================= 1. 串口 USART1 (PA9/PA10, 115200) ================= */
 static void usart1_init(uint32_t baud) {
@@ -456,9 +461,200 @@ static void read_sensors(float dt) {
     if (cur_rpm < 0.0f) cur_rpm = 0.0f;
 }
 
+/* ================= 5.5. 0.96寸 I2C OLED (SSD1306 128x64, PB8=SCL, PB9=SDA) ================= */
+#define OLED_SCL_H()  (GPIOB->BSRR = (1U << 8))
+#define OLED_SCL_L()  (GPIOB->BRR  = (1U << 8))
+#define OLED_SDA_H()  (GPIOB->BSRR = (1U << 9))
+#define OLED_SDA_L()  (GPIOB->BRR  = (1U << 9))
+#define OLED_SDA_RD() ((GPIOB->IDR & (1U << 9)) != 0U)
+
+/* 5x7 精简 ASCII 字库 (0x20 ' ' ~ 0x5F '_')，小写字母自动映射为大写，仅占 320 字节 Flash */
+static const uint8_t OLED_FONT5X7[64][5] = {
+    {0x00,0x00,0x00,0x00,0x00}, /* ' ' */ {0x00,0x00,0x5F,0x00,0x00}, /* '!' */
+    {0x00,0x07,0x00,0x07,0x00}, /* '"' */ {0x14,0x7F,0x14,0x7F,0x14}, /* '#' */
+    {0x24,0x2A,0x7F,0x2A,0x12}, /* '$' */ {0x23,0x13,0x08,0x64,0x62}, /* '%' */
+    {0x36,0x49,0x55,0x22,0x50}, /* '&' */ {0x00,0x05,0x03,0x00,0x00}, /* ''' */
+    {0x00,0x1C,0x22,0x41,0x00}, /* '(' */ {0x00,0x41,0x22,0x1C,0x00}, /* ')' */
+    {0x14,0x08,0x3E,0x08,0x14}, /* '*' */ {0x08,0x08,0x3E,0x08,0x08}, /* '+' */
+    {0x00,0x50,0x30,0x00,0x00}, /* ',' */ {0x08,0x08,0x08,0x08,0x08}, /* '-' */
+    {0x00,0x60,0x60,0x00,0x00}, /* '.' */ {0x20,0x10,0x08,0x04,0x02}, /* '/' */
+    {0x3E,0x51,0x49,0x45,0x3E}, /* '0' */ {0x00,0x42,0x7F,0x40,0x00}, /* '1' */
+    {0x42,0x61,0x51,0x49,0x46}, /* '2' */ {0x21,0x41,0x45,0x4B,0x31}, /* '3' */
+    {0x18,0x14,0x12,0x7F,0x10}, /* '4' */ {0x27,0x45,0x45,0x45,0x39}, /* '5' */
+    {0x3C,0x4A,0x49,0x49,0x30}, /* '6' */ {0x01,0x71,0x09,0x05,0x03}, /* '7' */
+    {0x36,0x49,0x49,0x49,0x36}, /* '8' */ {0x06,0x49,0x49,0x29,0x1E}, /* '9' */
+    {0x00,0x36,0x36,0x00,0x00}, /* ':' */ {0x00,0x56,0x36,0x00,0x00}, /* ';' */
+    {0x08,0x14,0x22,0x41,0x00}, /* '<' */ {0x14,0x14,0x14,0x14,0x14}, /* '=' */
+    {0x00,0x41,0x22,0x14,0x08}, /* '>' */ {0x02,0x01,0x51,0x09,0x06}, /* '?' */
+    {0x32,0x49,0x79,0x41,0x3E}, /* '@' */ {0x7E,0x11,0x11,0x11,0x7E}, /* 'A' */
+    {0x7F,0x49,0x49,0x49,0x36}, /* 'B' */ {0x3E,0x41,0x41,0x41,0x22}, /* 'C' */
+    {0x7F,0x41,0x41,0x22,0x1C}, /* 'D' */ {0x7F,0x49,0x49,0x49,0x41}, /* 'E' */
+    {0x7F,0x09,0x09,0x09,0x01}, /* 'F' */ {0x3E,0x41,0x49,0x49,0x7A}, /* 'G' */
+    {0x7F,0x08,0x08,0x08,0x7F}, /* 'H' */ {0x00,0x41,0x7F,0x41,0x00}, /* 'I' */
+    {0x20,0x40,0x41,0x3F,0x01}, /* 'J' */ {0x7F,0x08,0x14,0x22,0x41}, /* 'K' */
+    {0x7F,0x40,0x40,0x40,0x40}, /* 'L' */ {0x7F,0x02,0x0C,0x02,0x7F}, /* 'M' */
+    {0x7F,0x04,0x08,0x10,0x7F}, /* 'N' */ {0x3E,0x41,0x41,0x41,0x3E}, /* 'O' */
+    {0x7F,0x09,0x09,0x09,0x06}, /* 'P' */ {0x3E,0x41,0x51,0x21,0x5E}, /* 'Q' */
+    {0x7F,0x09,0x19,0x29,0x46}, /* 'R' */ {0x46,0x49,0x49,0x49,0x31}, /* 'S' */
+    {0x01,0x01,0x7F,0x01,0x01}, /* 'T' */ {0x3F,0x40,0x40,0x40,0x3F}, /* 'U' */
+    {0x1F,0x20,0x40,0x20,0x1F}, /* 'V' */ {0x3F,0x40,0x38,0x40,0x3F}, /* 'W' */
+    {0x63,0x14,0x08,0x14,0x63}, /* 'X' */ {0x07,0x08,0x70,0x08,0x07}, /* 'Y' */
+    {0x61,0x51,0x49,0x45,0x43}, /* 'Z' */ {0x00,0x7F,0x41,0x41,0x00}, /* '[' */
+    {0x02,0x04,0x08,0x10,0x20}, /* '\' */ {0x00,0x41,0x41,0x7F,0x00}, /* ']' */
+    {0x04,0x02,0x01,0x02,0x04}, /* '^' */ {0x40,0x40,0x40,0x40,0x40}  /* '_' */
+};
+
+static void oled_i2c_delay(void) {
+    volatile uint32_t n = 12U;
+    while (n--) { __NOP(); }
+}
+
+static void oled_i2c_start(void) {
+    OLED_SDA_H(); OLED_SCL_H(); oled_i2c_delay();
+    OLED_SDA_L(); oled_i2c_delay();
+    OLED_SCL_L();
+}
+
+static void oled_i2c_stop(void) {
+    OLED_SCL_L(); OLED_SDA_L(); oled_i2c_delay();
+    OLED_SCL_H(); oled_i2c_delay();
+    OLED_SDA_H(); oled_i2c_delay();
+}
+
+static uint8_t oled_i2c_write(uint8_t data) {
+    uint8_t i, ack;
+    for (i = 0; i < 8U; i++) {
+        if (data & 0x80U) OLED_SDA_H(); else OLED_SDA_L();
+        data <<= 1;
+        oled_i2c_delay();
+        OLED_SCL_H(); oled_i2c_delay();
+        OLED_SCL_L();
+    }
+    OLED_SDA_H(); oled_i2c_delay();
+    OLED_SCL_H(); oled_i2c_delay();
+    ack = !OLED_SDA_RD();
+    OLED_SCL_L();
+    return ack;
+}
+
+static uint8_t oled_write_cmd(uint8_t cmd) {
+    uint8_t ok;
+    oled_i2c_start();
+    ok = oled_i2c_write(0x78U) && oled_i2c_write(0x00U) && oled_i2c_write(cmd);
+    oled_i2c_stop();
+    return ok;
+}
+
+static void oled_draw_line(uint8_t page, const char *text) {
+    uint8_t col_char, k;
+    uint8_t ended = 0;
+    if (!oled_online || page > 7U) return;
+
+    oled_write_cmd((uint8_t)(0xB0U | page));
+    oled_write_cmd(0x00U);
+    oled_write_cmd(0x10U);
+
+    oled_i2c_start();
+    if (!oled_i2c_write(0x78U) || !oled_i2c_write(0x40U)) {
+        oled_i2c_stop();
+        return;
+    }
+    for (col_char = 0; col_char < 21U; col_char++) {
+        char c = ' ';
+        uint8_t idx = 0;
+        if (!ended) {
+            c = text[col_char];
+            if (c == '\0') {
+                ended = 1;
+                c = ' ';
+            }
+        }
+        if (c >= 'a' && c <= 'z') c = (char)(c - 'a' + 'A');
+        if (c >= 0x20 && c <= 0x5F) idx = (uint8_t)(c - 0x20);
+        for (k = 0; k < 5U; k++) {
+            oled_i2c_write(OLED_FONT5X7[idx][k]);
+        }
+        oled_i2c_write(0x00U); /* 字符间距 1px */
+    }
+    oled_i2c_write(0x00U);
+    oled_i2c_write(0x00U);
+    oled_i2c_stop();
+}
+
+static void oled_init(void) {
+    static const uint8_t init_seq[] = {
+        0xAEU, 0xD5U, 0x80U, 0xA8U, 0x3FU, 0xD3U, 0x00U, 0x40U,
+        0x8DU, 0x14U, 0x20U, 0x02U, 0xA1U, 0xC8U, 0xDAU, 0x12U,
+        0x81U, 0xCFU, 0xD9U, 0xF1U, 0xDBU, 0x40U, 0xA4U, 0xA6U, 0xAFU
+    };
+    uint8_t i;
+
+    RCC->APB2ENR |= RCC_APB2ENR_IOPBEN;
+    /* PB8 (SCL), PB9 (SDA): 通用开漏输出 50MHz (0x7) */
+    GPIOB->CRH &= ~0xFFU;
+    GPIOB->CRH |=  0x77U;
+    OLED_SCL_H();
+    OLED_SDA_H();
+    delay_ms(20);
+
+    if (!oled_write_cmd(0xAEU)) {
+        oled_online = 0;
+        return;
+    }
+    for (i = 0; i < (uint8_t)sizeof(init_seq); i++) {
+        oled_write_cmd(init_seq[i]);
+    }
+    oled_online = 1;
+    for (i = 0; i < 8U; i++) {
+        oled_draw_line(i, "");
+    }
+    oled_draw_line(0, "SMART BOAT   [BOOT]");
+    oled_draw_line(1, "OLED PB8/PB9 READY");
+}
+
+static void oled_refresh_step(void) {
+    char line[24];
+    const char *fault_txt;
+    if (!oled_online) return;
+
+    fault_txt = (strcmp(local_fault_msg, "NONE") != 0) ? local_fault_msg : remote_fault_msg;
+
+    switch (oled_page_phase) {
+        case 0U:
+            snprintf(line, sizeof(line), "%s", local_alarm ? "!! ALARM ACTIVE !!" : "SMART BOAT   [OK]");
+            oled_draw_line(0, line);
+            snprintf(line, sizeof(line), "FLT:%-17.17s", local_alarm ? fault_txt : "NONE");
+            oled_draw_line(1, line);
+            break;
+        case 1U:
+            oled_draw_line(2, "---------------------");
+            if (mpu_online) {
+                snprintf(line, sizeof(line), "R:%+5.1f  P:%+5.1f", cur_roll, cur_pitch);
+            } else {
+                snprintf(line, sizeof(line), "MPU6050: DISCONNECT!");
+            }
+            oled_draw_line(3, line);
+            break;
+        case 2U:
+            snprintf(line, sizeof(line), "HDG:%5.1f FIN:%+5.1f", cur_heading, fin_angle);
+            oled_draw_line(4, line);
+            snprintf(line, sizeof(line), "RPM:%4.0f  PWM:%3.0f%%", cur_rpm, motor_pwm);
+            oled_draw_line(5, line);
+            break;
+        default:
+            snprintf(line, sizeof(line), "TMP:%4.1fC WAT:%3.0f%%", cur_temp, cur_water_level);
+            oled_draw_line(6, line);
+            snprintf(line, sizeof(line), "VOL:%4.1fV %s", cur_voltage, fin_enabled ? "FIN:ON" : "FIN:OFF");
+            oled_draw_line(7, line);
+            break;
+    }
+    oled_page_phase = (uint8_t)((oled_page_phase + 1U) & 3U);
+}
+
 static void check_local_alarms(void) {
     uint8_t fault = 0;
     float low_v_limit = 10.2f;
+    const char *reason = "NONE";
 
 #if (BATTERY_CELLS_MODE == 2)
     low_v_limit = 6.8f;
@@ -468,16 +664,28 @@ static void check_local_alarms(void) {
     }
 #endif
 
-    if (!mpu_online)                 fault = 1;
-    if (fabsf(cur_roll) > 25.0f)     fault = 1;
-    if (cur_temp > 75.0f)            fault = 1;
-    if (cur_water_level > 50.0f)     fault = 1;
-    if (cur_voltage < low_v_limit)   fault = 1;
+    if (!mpu_online) {
+        fault = 1;
+        reason = "MPU6050 LOST";
+    } else if (fabsf(cur_roll) > 25.0f) {
+        fault = 1;
+        reason = "ROLL OVER >25";
+    } else if (cur_water_level > 50.0f) {
+        fault = 1;
+        reason = "BILGE WATER HI";
+    } else if (cur_temp > 75.0f) {
+        fault = 1;
+        reason = "TEMP HIGH >75C";
+    } else if (cur_voltage < low_v_limit) {
+        fault = 1;
+        reason = "LOW VOLTAGE";
+    }
+    snprintf(local_fault_msg, sizeof(local_fault_msg), "%s", reason);
 
     local_alarm = (fault || remote_alarm) ? 1U : 0U;
     if (local_alarm) {
-        GPIOB->BSRR = (1U << 12) | (1U << 14); /* 红灯亮 + 蜂鸣器响 */
-        GPIOB->BRR  = (1U << 13);              /* 绿灯灭 */
+        GPIOB->BSRR = (1U << 12) | (1U << 14); /* 红灯亮 + 高电平蜂鸣器响 */
+        GPIOB->BRR  = (1U << 13);              /* 绿灯灭（低电平蜂鸣器并接 PB13 时同步响） */
     } else {
         GPIOB->BRR  = (1U << 12) | (1U << 14);
         GPIOB->BSRR = (1U << 13);
@@ -502,6 +710,20 @@ static float json_get_float(const char *json, const char *key, float fallback) {
     return (float)strtod(p, NULL);
 }
 
+static void json_get_str(const char *json, const char *key, char *out, uint16_t out_len) {
+    char pat[32];
+    const char *p;
+    uint16_t i = 0;
+    snprintf(pat, sizeof(pat), "\"%s\":\"", key);
+    p = strstr(json, pat);
+    if (!p || out_len == 0U) return;
+    p += strlen(pat);
+    while (*p && *p != '\"' && i < (out_len - 1U)) {
+        out[i++] = *p++;
+    }
+    out[i] = '\0';
+}
+
 static void handle_command(const char *line) {
     if (strstr(line, "\"set_targets\"")) {
         target_heading = fmodf(json_get_float(line, "heading", target_heading) + 360.0f, 360.0f);
@@ -522,6 +744,13 @@ static void handle_command(const char *line) {
         pid->kd = json_get_float(line, "kd", pid->kd);
     } else if (strstr(line, "\"set_alarm\"")) {
         remote_alarm = (strstr(line, "true") != NULL) ? 1U : 0U;
+        if (remote_alarm) {
+            snprintf(remote_fault_msg, sizeof(remote_fault_msg), "REMOTE ALARM");
+            json_get_str(line, "msg", remote_fault_msg, (uint16_t)sizeof(remote_fault_msg));
+        } else {
+            snprintf(remote_fault_msg, sizeof(remote_fault_msg), "NONE");
+        }
+        oled_page_phase = 0U; /* 下次刷新优先更新顶部故障栏 */
     }
 }
 
@@ -567,6 +796,7 @@ int main(void) {
     usart1_init(115200U);
     actuators_init();
     adc1_init();
+    oled_init();
     mpu6050_init_and_calib();
 
     last_ctrl_ms = g_ms;
@@ -608,6 +838,7 @@ int main(void) {
         if ((now - last_rep_ms) >= REPORT_INTERVAL_MS) {
             last_rep_ms = now;
             send_telemetry();
+            oled_refresh_step();
         }
     }
 }

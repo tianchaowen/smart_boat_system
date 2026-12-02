@@ -43,7 +43,7 @@ class TelemetryManager:
         self._latest_frame: Dict[str, Any] = {}
         self._listeners: List[Callable[[Dict[str, Any]], None]] = []
         self._last_serial_rx_time: float = 0.0
-        self._last_synced_alarm: Optional[bool] = None
+        self._last_synced_alarm: Optional[Tuple[bool, str]] = None
         self._last_synced_targets: Optional[Tuple[float, float, float, bool]] = None
         self._last_alarm_sync_time: float = 0.0
         self._last_target_sync_time: float = 0.0
@@ -347,21 +347,59 @@ class TelemetryManager:
             "hw_alarm_active": bool(hw_frame.get("alarm_active", False)),
         }
 
+    _OLED_FAULT_MAP = {
+        "COOLING_LOW_FLOW": "COOLING LOW FLOW",
+        "COOLING_TEMP_HIGH": "ENGINE TEMP HIGH",
+        "BILGE_HIGH": "BILGE WATER HIGH",
+        "PUMP_NO_START": "PUMP NO START",
+        "PUMP_INEFFECTIVE": "PUMP DRAIN LOW",
+        "ROLL_OVER_LIMIT": "ROLL OVER LIMIT",
+        "FIN_JAM": "FIN JAMMED",
+        "MAIN_POWER_LOSS": "MAIN POWER LOSS",
+        "BACKUP_START_FAIL": "GEN START FAIL",
+        "BACKUP_OUTPUT_ABNORMAL": "GEN OUTPUT ERR",
+        "BACKUP_BREAKER_FAIL": "BREAKER FAIL",
+        "BUS_NOT_RECOVERED": "BUS NO POWER",
+        "CLUTCH_DISENGAGED": "CLUTCH SLIP",
+        "RUDDER_HYD_WEAK": "RUDDER HYD WEAK",
+    }
+
+    @classmethod
+    def _format_oled_alarm_msg(cls, diag: Optional[Dict[str, Any]]) -> str:
+        if not diag:
+            return "NONE"
+        active = diag.get("active_alarms") or []
+        if not active:
+            return "NONE"
+        top = sorted(
+            active,
+            key=lambda a: (0 if a.get("severity") == "critical" else 1, -float(a.get("timestamp", 0.0))),
+        )[0]
+        ftype = str(top.get("fault_type", "ALARM"))
+        if ftype in cls._OLED_FAULT_MAP:
+            return cls._OLED_FAULT_MAP[ftype]
+        ch = str(top.get("channel", "")).upper()[:5]
+        return f"{ch} {ftype}"[:17].strip()
+
     def _sync_hardware_outputs(
         self,
         alarm_active: bool,
         sim_frame: Optional[Dict[str, Any]] = None,
+        alarm_msg: str = "NONE",
     ) -> None:
-        """将上位机诊断报警与联动目标同步下发至 STM32/ESP32 硬件。"""
+        """将上位机诊断报警（含 OLED 故障文本）与联动目标同步下发至 STM32/ESP32 硬件。"""
         now = time.time()
+        clean_msg = (alarm_msg or "NONE")[:17] if alarm_active else "NONE"
+        alarm_sig = (bool(alarm_active), clean_msg)
         try:
             if (
-                self._last_synced_alarm is None
-                or alarm_active != self._last_synced_alarm
+                self._last_synced_alarm != alarm_sig
                 or (now - self._last_alarm_sync_time) >= 1.0
             ):
-                self._send_hardware_cmd(encode_command("set_alarm", active=bool(alarm_active)))
-                self._last_synced_alarm = bool(alarm_active)
+                self._send_hardware_cmd(
+                    encode_command("set_alarm", active=bool(alarm_active), msg=clean_msg)
+                )
+                self._last_synced_alarm = alarm_sig
                 self._last_alarm_sync_time = now
 
             if sim_frame is not None and self.linkage_mode in ("hybrid", "sim_master"):
@@ -457,7 +495,8 @@ class TelemetryManager:
                         self.simulator.apply_detector_commands(diag.get("commands", {}))
                     if self.mode != "sim":
                         hw_alarm = bool(alarm_active or frame.get("hw_alarm_active", False))
-                        self._sync_hardware_outputs(hw_alarm, sim_frame=sim_frame)
+                        alarm_msg = self._format_oled_alarm_msg(diag)
+                        self._sync_hardware_outputs(hw_alarm, sim_frame=sim_frame, alarm_msg=alarm_msg)
 
                     enriched = {
                         **frame,
