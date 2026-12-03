@@ -20,8 +20,13 @@
 //          3 = 固定 3S 12V 锂电池  (欠压阈值 10.2V)
 #define BATTERY_CELLS_MODE 0
 
-// 1 = 使用带霍尔编码器的直流电机（GPIO34 外部中断测速）；0 = 无编码器马达（一阶观测器开环估算转速）
-#define HAS_ENCODER        1
+// 编码器模式：0 = 无编码器马达（一阶观测器估算转速）
+//            1 = 电机霍尔单相测速（GPIO34）
+//            2 = EC11 A/B 相正交编码器（GPIO34/35，3.3V，旋钮调节目标转速）
+#define ENCODER_MODE       2
+
+// 1 = 使用 DS18B20 数字单总线温度传感器（GPIO15 + 4.7k上拉）；0 = 使用模拟温度传感器
+#define USE_DS18B20        1
 
 // 1 = 启用 ST7920 12864 液晶屏（3 线 SPI 模式，PSB=GND）；0 = 禁用
 #define USE_LCD12864       1
@@ -43,18 +48,19 @@ const float VOLT_DIVIDER_RATIO = 5.545f;
   bool wifiConnected = false;
 #endif
 
-// ================= 引脚定义 (完全对应 ESP32 Carrier PCB v1.1) =================
+// ================= 引脚定义 (完全对应 ESP32-30Pin Carrier PCB v1.2) =================
 const int PIN_MOTOR_PWM  = 25;
 const int PIN_MOTOR_IN1  = 26;
 const int PIN_MOTOR_IN2  = 27;
 const int PIN_MOTOR_STBY = 4;   // 经 JP_STBY 接 TB6612 STBY（板载 10k 下拉，上电默认失能）
-const int PIN_ENCODER_A  = 34;  // GPIO34 仅输入、无内部上拉（板载 R8/R10 分压或 R11 上拉）
+const int PIN_ENCODER_A  = 34;  // EC11 A相 / 霍尔编码器（3.3V 仅输入）
+const int PIN_ENCODER_B  = 35;  // EC11 B相（3.3V 仅输入）
 const int PIN_SERVO_PWM  = 18;
 const int PIN_FIN_PWM    = 19;  // 减摇鳍舵机 PWM 引脚
-const int PIN_TEMP_ADC   = 35;
-const int PIN_WATER_ADC  = 32;
-const int PIN_VOLT_ADC   = 33;
-const int PIN_BUZZER     = 12;  // 板载 10k 下拉 + S8050 驱动 5V 蜂鸣器
+const int PIN_DS18B20    = 15;  // DS18B20 双向单总线（板载 R12=4.7k 上拉至 3.3V）
+const int PIN_WATER_ADC  = 32;  // 舱底水位模拟电位器 (0~100%)
+const int PIN_VOLT_ADC   = 33;  // 电池电压分压 (10k+2.2k = 5.545x)
+const int PIN_BUZZER     = 12;  // 板载 10k 下拉 + S9013 驱动 5V 蜂鸣器
 const int PIN_LED_ALARM  = 13;
 const int PIN_LED_OK     = 14;
 
@@ -134,14 +140,95 @@ unsigned long lastReportMs  = 0;
 uint8_t lcdRowPhase = 0;
 String rxBuffer = "";
 
-// ================= 编码器中断 =================
+volatile long encoderDelta = 0;
+unsigned long lastDs18b20Ms = 0;
+bool ds18b20Waiting = false;
+
+// ================= 编码器中断 (霍尔单相 / EC11 A/B 双相) =================
 #if defined(ESP32)
 void IRAM_ATTR onEncoderPulse() {
 #else
 void onEncoderPulse() {
 #endif
+#if (ENCODER_MODE == 2)
+  // EC11 正交方向判断：A 上升沿时读取 B 相电平
+  if (digitalRead(PIN_ENCODER_B) == LOW) encoderDelta++;
+  else encoderDelta--;
+#else
   encoderPulses++;
+#endif
 }
+
+// ================= DS18B20 零依赖 1-Wire 单总线驱动 (GPIO15) =================
+#if USE_DS18B20
+bool owReset(int pin) {
+  pinMode(pin, OUTPUT);
+  digitalWrite(pin, LOW);
+  delayMicroseconds(480);
+  pinMode(pin, INPUT);
+  delayMicroseconds(70);
+  bool present = (digitalRead(pin) == LOW);
+  delayMicroseconds(410);
+  return present;
+}
+
+void owWriteByte(int pin, uint8_t b) {
+  for (int i = 0; i < 8; i++) {
+    pinMode(pin, OUTPUT);
+    digitalWrite(pin, LOW);
+    if (b & 0x01) {
+      delayMicroseconds(6);
+      pinMode(pin, INPUT);
+      delayMicroseconds(64);
+    } else {
+      delayMicroseconds(60);
+      pinMode(pin, INPUT);
+      delayMicroseconds(10);
+    }
+    b >>= 1;
+  }
+}
+
+uint8_t owReadByte(int pin) {
+  uint8_t val = 0;
+  for (int i = 0; i < 8; i++) {
+    pinMode(pin, OUTPUT);
+    digitalWrite(pin, LOW);
+    delayMicroseconds(3);
+    pinMode(pin, INPUT);
+    delayMicroseconds(10);
+    if (digitalRead(pin)) val |= (1 << i);
+    delayMicroseconds(53);
+  }
+  return val;
+}
+
+void ds18b20PollNonBlocking() {
+  unsigned long now = millis();
+  if (!ds18b20Waiting) {
+    if (now - lastDs18b20Ms >= 1000) {
+      if (owReset(PIN_DS18B20)) {
+        owWriteByte(PIN_DS18B20, 0xCC); // Skip ROM
+        owWriteByte(PIN_DS18B20, 0x44); // Convert T
+        ds18b20Waiting = true;
+      }
+      lastDs18b20Ms = now;
+    }
+  } else if (now - lastDs18b20Ms >= 760) {
+    if (owReset(PIN_DS18B20)) {
+      owWriteByte(PIN_DS18B20, 0xCC);
+      owWriteByte(PIN_DS18B20, 0xBE); // Read Scratchpad
+      uint8_t lsb = owReadByte(PIN_DS18B20);
+      uint8_t msb = owReadByte(PIN_DS18B20);
+      int16_t raw = (int16_t)((msb << 8) | lsb);
+      float t = raw / 16.0f;
+      if (t > -20.0f && t < 125.0f) curTemp = t;
+    }
+    ds18b20Waiting = false;
+    lastDs18b20Ms = now;
+  }
+}
+#endif
 
 // ================= ST7920 12864 (3 线 SPI 模式) 轻量驱动 =================
 #if USE_LCD12864
@@ -259,14 +346,28 @@ void setMotorOutput(float pwmPercent) {
 }
 
 void readSensors(float dt) {
-#if HAS_ENCODER
+#if (ENCODER_MODE == 1)
   noInterrupts();
   unsigned long pulses = encoderPulses;
   encoderPulses = 0;
   interrupts();
   curRpm = (pulses / (float)ENCODER_PPR) * (60.0f / dt);
 #else
-  // 无编码器马达：一阶动力学转速估算
+  #if (ENCODER_MODE == 2)
+  // EC11 旋钮实时增减目标转速（每格 ±100 RPM，旋转 >0 自动使能，归 0 自动安全停机）
+  noInterrupts();
+  long delta = encoderDelta;
+  encoderDelta = 0;
+  interrupts();
+  if (delta != 0) {
+    targetRpm += delta * 100.0f;
+    if (targetRpm < 0.0f) targetRpm = 0.0f;
+    if (targetRpm > 3000.0f) targetRpm = 3000.0f;
+    motorEnabled = (targetRpm > 50.0f);
+    if (!motorEnabled) rpmPID.reset();
+  }
+  #endif
+  // 无霍尔编码器马达：一阶动力学转速估算
   float vFactor = (curVoltage > 9.5f) ? (curVoltage / 12.0f) : (curVoltage / 7.4f);
   if (vFactor < 0.6f) vFactor = 0.6f;
   if (vFactor > 1.15f) vFactor = 1.15f;
@@ -288,11 +389,13 @@ void readSensors(float dt) {
     mpuOnline = false;
   }
 
-  int rawTemp  = analogRead(PIN_TEMP_ADC);
+#if USE_DS18B20
+  ds18b20PollNonBlocking();
+#endif
+
   int rawWater = analogRead(PIN_WATER_ADC);
   int rawVolt  = analogRead(PIN_VOLT_ADC);
 
-  curTemp       = (rawTemp / 4095.0f) * 100.0f;
   curWaterLevel = (rawWater / 4095.0f) * 100.0f;
 
   float measuredV = (rawVolt / 4095.0f) * 3.3f * VOLT_DIVIDER_RATIO;
@@ -461,15 +564,19 @@ void setup() {
   digitalWrite(PIN_BUZZER, LOW);
   digitalWrite(PIN_LED_ALARM, LOW);
 
-#if HAS_ENCODER
-  // GPIO34 无内部上拉，依赖板载 R8/R10 分压或 R11 外部上拉
+#if (ENCODER_MODE == 1 || ENCODER_MODE == 2)
   pinMode(PIN_ENCODER_A, INPUT);
+  pinMode(PIN_ENCODER_B, INPUT);
   attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_A), onEncoderPulse, RISING);
+#endif
+
+#if USE_DS18B20
+  pinMode(PIN_DS18B20, INPUT);
 #endif
 
 #if USE_LCD12864
   st7920Init();
-  st7920PrintRow(0, "SMART BOAT v1.1 ");
+  st7920PrintRow(0, "SMART BOAT v1.2 ");
   st7920PrintRow(1, "MOTOR: SAFE STOP");
 #endif
 
