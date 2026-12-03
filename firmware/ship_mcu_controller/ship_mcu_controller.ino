@@ -1,37 +1,40 @@
 /**
- * 微型船体控制系统 - 单片机下位机固件 (ESP32 / Arduino 兼容，配套 Carrier PCB v1.1)
- * 功能：
- *  1. 多路传感器采集（MPU6050 姿态、霍尔编码器或无编码器转速观测、温度、舱底水位、电池电压）
- *  2. 三路 PID 闭环控制（航向角 -> 舵机；主机转速 -> 推进电机 PWM；横摇角 -> 减摇鳍舵机）
- *  3. 安全启动保护：TB6612 STBY (GPIO4) 上电默认拉低失能，默认 targetRpm=0，收到启动指令后才使能
- *  4. 电压分压精准适配 10k+2.2k (5.545x)，支持无电池 / 2S(7.4V) / 3S(12V) 自动识别防误报
- *  5. 支持 USB 串口 (115200 bps) 与 Wi-Fi UDP 无线双通道 JSON 通信
- *  6. 本地声光报警 + 内置零依赖 ST7920 12864 液晶屏（3 线 SPI 模式，PSB=GND）实时故障显示
+ * 微型船体控制系统 - 单片机下位机固件 (ESP32-S3-N16R8 专属版，配套 Carrier PCB v2.0)
+ * 适配实际采购硬件：
+ *  1. 主控：YD-ESP32-S3-N16R8 双 Type-C 44Pin（严禁占用 GPIO35/36/37 OPI PSRAM、GPIO0/45/46 Strapping、GPIO19/20 USB）
+ *  2. 电机驱动：DRV8833 双 H 桥（仅限 2S 7.4V 锂电 ≤10.8V！AIN1=GPIO6, AIN2=GPIO7, EEP/nSLEEP=GPIO16 默认下拉防自转）
+ *  3. 电源模块：TPS63070 / XL63070 自动升降压模块（短接 5V 焊盘输出稳压 5.0V）
+ *  4. 动力测速：JGA25-370 带霍尔编码器减速电机（GPIO42/41，3.3V）或 EC11 旋钮调速
+ *  5. 传感与显示：MPU6050 (SDA=GPIO8, SCL=GPIO9)、DS18B20 (GPIO15)、水位电位器 (GPIO4 ADC1)、
+ *                电池分压 (GPIO5 ADC1, 5.545x)、ST7920 12864 串口屏 (GPIO40/39/38/21)
  */
 
 #include <Wire.h>
 
 // ================= 用户可调功能配置 =================
-// 1 = 启用 Wi-Fi UDP 无线回传（下水航行）；0 = 仅 USB 串口调试
+// 1 = 启用 Wi-Fi UDP 无线回传（ADC 全部位于 ADC1 GPIO4/5，与 Wi-Fi 完全无冲突！）；0 = 仅 USB 串口调试
 #define USE_WIFI           1
 
-// 电池档位：0 = 自动识别（未接电池<2.0V上报12.0V基准防误报；2.0~9.5V按2S 7.4V 欠压6.8V；>=9.5V按3S 12V 欠压10.2V）
-//          2 = 固定 2S 7.4V 锂电池 (欠压阈值 6.8V)
-//          3 = 固定 3S 12V 锂电池  (欠压阈值 10.2V)
+// 电池档位：DRV8833 耐压上限 10.8V，严禁接 3S 12V！
+//          0 = 自动识别（未接电池 <2.0V 上报 12.0V 基准防上位机误报；接入 2S 锂电采用 6.8V 欠压线，>10.5V 报过压保护！）
+//          2 = 强制 2S 7.4V 锂电池模式 (欠压线 6.8V)
 #define BATTERY_CELLS_MODE 0
 
-// 编码器模式：0 = 无编码器马达（一阶观测器估算转速）
-//            1 = 电机霍尔单相测速（GPIO34）
-//            2 = EC11 A/B 相正交编码器（GPIO34/35，3.3V，旋钮调节目标转速）
-#define ENCODER_MODE       2
+// 编码器模式：1 = JGA25-370 电机霍尔编码器闭环测速（默认推荐，匹配采购电机！）
+//            2 = EC11 旋转编码器旋钮调速
+//            0 = 无编码器开环转速估算
+#define ENCODER_MODE       1
 
-// 1 = 使用 DS18B20 数字单总线温度传感器（GPIO15 + 4.7k上拉）；0 = 使用模拟温度传感器
+// JGA25-370 编码器输出轴每转脉冲数 = 磁环基础脉冲(11) × 减速比（请按所购减速比微调，例如 1:30 约为 330）
+const float ENCODER_PPR_OUTPUT_SHAFT = 330.0f;
+
+// 1 = 使用 DS18B20 数字单总线温度传感器（GPIO15 + 4.7k上拉）
 #define USE_DS18B20        1
 
-// 1 = 启用 ST7920 12864 液晶屏（3 线 SPI 模式，PSB=GND）；0 = 禁用
+// 1 = 启用 ST7920 12864 液晶屏（3 线 SPI 模式，PSB=GND）
 #define USE_LCD12864       1
 
-// 电池分压比：(R1 + R2) / R2 = (10k + 2.2k) / 2.2k = 5.545f（请用万用表实测微调）
+// 电池分压比：(R1 + R2) / R2 = (10k + 2.2k) / 2.2k = 5.545f
 const float VOLT_DIVIDER_RATIO = 5.545f;
 
 #if defined(ESP32) && USE_WIFI
@@ -48,34 +51,37 @@ const float VOLT_DIVIDER_RATIO = 5.545f;
   bool wifiConnected = false;
 #endif
 
-// ================= 引脚定义 (完全对应 ESP32-30Pin Carrier PCB v1.2) =================
-const int PIN_MOTOR_PWM  = 25;
-const int PIN_MOTOR_IN1  = 26;
-const int PIN_MOTOR_IN2  = 27;
-const int PIN_MOTOR_STBY = 4;   // 经 JP_STBY 接 TB6612 STBY（板载 10k 下拉，上电默认失能）
-const int PIN_ENCODER_A  = 34;  // EC11 A相 / 霍尔编码器（3.3V 仅输入）
-const int PIN_ENCODER_B  = 35;  // EC11 B相（3.3V 仅输入）
-const int PIN_SERVO_PWM  = 18;
-const int PIN_FIN_PWM    = 19;  // 减摇鳍舵机 PWM 引脚
-const int PIN_DS18B20    = 15;  // DS18B20 双向单总线（板载 R12=4.7k 上拉至 3.3V）
-const int PIN_WATER_ADC  = 32;  // 舱底水位模拟电位器 (0~100%)
-const int PIN_VOLT_ADC   = 33;  // 电池电压分压 (10k+2.2k = 5.545x)
-const int PIN_BUZZER     = 12;  // 板载 10k 下拉 + S9013 驱动 5V 蜂鸣器
-const int PIN_LED_ALARM  = 13;
-const int PIN_LED_OK     = 14;
+// ================= 引脚定义 (完全对应 ESP32-S3-N16R8 Carrier PCB v2.0) =================
+const int PIN_DRV_IN1    = 6;   // DRV8833 AIN1 (PWM 正转调速)
+const int PIN_DRV_IN2    = 7;   // DRV8833 AIN2 (LOW 正转滑行)
+const int PIN_DRV_SLEEP  = 16;  // 经 JP_SLP 接 DRV8833 EEP/nSLEEP（板载 10k 下拉，上电默认休眠防自转）
+const int PIN_ENCODER_A  = 42;  // JGA25-370 / EC11 编码器 A 相 (3.3V)
+const int PIN_ENCODER_B  = 41;  // JGA25-370 / EC11 编码器 B 相 (3.3V)
+const int PIN_SERVO_PWM  = 17;  // 船艉转向舵机 SG90
+const int PIN_FIN_PWM    = 18;  // 主动减摇鳍舵机 MG90S
+const int PIN_I2C_SDA    = 8;   // MPU6050 SDA
+const int PIN_I2C_SCL    = 9;   // MPU6050 SCL
+const int PIN_DS18B20    = 15;  // DS18B20 双向单总线（板载 R12=4.7k 上拉）
+const int PIN_WATER_ADC  = 4;   // ADC1_CH3：水位模拟电位器 (0~100%)
+const int PIN_VOLT_ADC   = 5;   // ADC1_CH4：电池分压检测 (5.545x)
+const int PIN_BUZZER     = 14;  // 板载 10k 下拉 + S9013 驱动 5V 蜂鸣器
+const int PIN_LED_OK     = 1;   // 正常绿灯 (330Ω)
+const int PIN_LED_ALARM  = 2;   // 报警红灯 (330Ω)
 
 // ST7920 12864 液晶屏（3 线 SPI 串口模式，PSB 硬连 GND）
-const int PIN_LCD_CS     = 5;   // RS / CS
-const int PIN_LCD_SID    = 23;  // RW / SID (MOSI)
-const int PIN_LCD_SCLK   = 16;  // E  / SCLK
-const int PIN_LCD_RST    = 17;  // RST
+const int PIN_LCD_CS     = 40;  // RS / CS
+const int PIN_LCD_SID    = 39;  // RW / SID
+const int PIN_LCD_SCLK   = 38;  // E  / SCLK
+const int PIN_LCD_RST    = 21;  // RST
 
-// ================= 控制周期与编码器参数 =================
+// ================= 控制周期 =================
 const unsigned long CONTROL_INTERVAL_MS = 50;   // 20Hz 控制周期
 const unsigned long REPORT_INTERVAL_MS  = 100;  // 10Hz 遥测上报周期
-const int ENCODER_PPR = 20;                     // 编码器每转脉冲数
 
 volatile unsigned long encoderPulses = 0;
+volatile long encoderDelta = 0;
+unsigned long lastDs18b20Ms = 0;
+bool ds18b20Waiting = false;
 
 // ================= PID 结构体 =================
 struct PIDController {
@@ -111,7 +117,7 @@ PIDController rpmPID     = {0.045f, 0.025f, 0.002f, 0.0f, 0.0f, 0.0f, 100.0f};
 PIDController rollPID    = {2.0f, 0.60f, 0.35f, 0.0f, 0.0f, -30.0f, 30.0f};
 
 // ================= 系统状态变量 =================
-// 安全默认：上电目标转速为 0，收到上位机启动指令后才使能 TB6612 STBY
+// 安全默认：上电目标转速为 0，收到上位机启动指令后才唤醒 DRV8833
 float targetHeading = 90.0f;
 float targetRpm     = 0.0f;
 float targetRoll    = 0.0f;
@@ -140,18 +146,13 @@ unsigned long lastReportMs  = 0;
 uint8_t lcdRowPhase = 0;
 String rxBuffer = "";
 
-volatile long encoderDelta = 0;
-unsigned long lastDs18b20Ms = 0;
-bool ds18b20Waiting = false;
-
-// ================= 编码器中断 (霍尔单相 / EC11 A/B 双相) =================
+// ================= 编码器中断 =================
 #if defined(ESP32)
 void IRAM_ATTR onEncoderPulse() {
 #else
 void onEncoderPulse() {
 #endif
 #if (ENCODER_MODE == 2)
-  // EC11 正交方向判断：A 上升沿时读取 B 相电平
   if (digitalRead(PIN_ENCODER_B) == LOW) encoderDelta++;
   else encoderDelta--;
 #else
@@ -159,7 +160,7 @@ void onEncoderPulse() {
 #endif
 }
 
-// ================= DS18B20 零依赖 1-Wire 单总线驱动 (GPIO15) =================
+// ================= DS18B20 零依赖 1-Wire 驱动 (GPIO15) =================
 #if USE_DS18B20
 bool owReset(int pin) {
   pinMode(pin, OUTPUT);
@@ -208,8 +209,8 @@ void ds18b20PollNonBlocking() {
   if (!ds18b20Waiting) {
     if (now - lastDs18b20Ms >= 1000) {
       if (owReset(PIN_DS18B20)) {
-        owWriteByte(PIN_DS18B20, 0xCC); // Skip ROM
-        owWriteByte(PIN_DS18B20, 0x44); // Convert T
+        owWriteByte(PIN_DS18B20, 0xCC);
+        owWriteByte(PIN_DS18B20, 0x44);
         ds18b20Waiting = true;
       }
       lastDs18b20Ms = now;
@@ -217,7 +218,7 @@ void ds18b20PollNonBlocking() {
   } else if (now - lastDs18b20Ms >= 760) {
     if (owReset(PIN_DS18B20)) {
       owWriteByte(PIN_DS18B20, 0xCC);
-      owWriteByte(PIN_DS18B20, 0xBE); // Read Scratchpad
+      owWriteByte(PIN_DS18B20, 0xBE);
       uint8_t lsb = owReadByte(PIN_DS18B20);
       uint8_t msb = owReadByte(PIN_DS18B20);
       int16_t raw = (int16_t)((msb << 8) | lsb);
@@ -263,13 +264,13 @@ void st7920Init() {
   digitalWrite(PIN_LCD_RST, HIGH);
   delay(50);
 
-  st7920Write(false, 0x30); // 基本指令集 (8-bit)
+  st7920Write(false, 0x30);
   delay(2);
-  st7920Write(false, 0x0C); // 开显示、关游标
+  st7920Write(false, 0x0C);
   delay(2);
-  st7920Write(false, 0x01); // 清屏
+  st7920Write(false, 0x01);
   delay(5);
-  st7920Write(false, 0x06); // 地址递增
+  st7920Write(false, 0x06);
 }
 
 void st7920PrintRow(uint8_t row, const char* text) {
@@ -292,7 +293,7 @@ void lcdRefreshStep() {
   const String& flt = (localFaultMsg != "NONE") ? localFaultMsg : remoteFaultMsg;
   switch (lcdRowPhase) {
     case 0:
-      snprintf(buf, sizeof(buf), "%s", localAlarm ? "!! ALARM !!" : "SMART BOAT  [OK]");
+      snprintf(buf, sizeof(buf), "%s", localAlarm ? "!! ALARM !!" : "S3 BOAT v2.0 OK ");
       st7920PrintRow(0, buf);
       break;
     case 1:
@@ -312,7 +313,7 @@ void lcdRefreshStep() {
 }
 #endif
 
-// ================= 工具函数 =================
+// ================= 执行器与传感器函数 =================
 float normalizeAngleError(float target, float current) {
   float diff = target - current;
   while (diff > 180.0f)  diff -= 360.0f;
@@ -331,18 +332,17 @@ void setServoAngle(int pin, float angleDeg, float maxDeflection) {
 }
 
 void setMotorOutput(float pwmPercent) {
-  if (!motorEnabled || pwmPercent <= 0.5f) {
-    digitalWrite(PIN_MOTOR_STBY, LOW);
-    digitalWrite(PIN_MOTOR_IN1, LOW);
-    digitalWrite(PIN_MOTOR_IN2, LOW);
-    analogWrite(PIN_MOTOR_PWM, 0);
+  // DRV8833 过压保护 (>10.5V 立即切断休眠，保护芯片不超 10.8V 极限！)
+  if (!motorEnabled || pwmPercent <= 0.5f || (curVoltage > 2.0f && curVoltage > 10.5f && curVoltage < 11.8f)) {
+    digitalWrite(PIN_DRV_SLEEP, LOW);
+    analogWrite(PIN_DRV_IN1, 0);
+    digitalWrite(PIN_DRV_IN2, LOW);
     return;
   }
   if (pwmPercent > 100.0f) pwmPercent = 100.0f;
-  digitalWrite(PIN_MOTOR_STBY, HIGH);
-  digitalWrite(PIN_MOTOR_IN1, HIGH);
-  digitalWrite(PIN_MOTOR_IN2, LOW);
-  analogWrite(PIN_MOTOR_PWM, (int)(pwmPercent * 2.55f));
+  digitalWrite(PIN_DRV_SLEEP, HIGH);
+  digitalWrite(PIN_DRV_IN2, LOW);
+  analogWrite(PIN_DRV_IN1, (int)(pwmPercent * 2.55f));
 }
 
 void readSensors(float dt) {
@@ -351,10 +351,9 @@ void readSensors(float dt) {
   unsigned long pulses = encoderPulses;
   encoderPulses = 0;
   interrupts();
-  curRpm = (pulses / (float)ENCODER_PPR) * (60.0f / dt);
+  curRpm = (pulses / ENCODER_PPR_OUTPUT_SHAFT) * (60.0f / dt);
 #else
   #if (ENCODER_MODE == 2)
-  // EC11 旋钮实时增减目标转速（每格 ±100 RPM，旋转 >0 自动使能，归 0 自动安全停机）
   noInterrupts();
   long delta = encoderDelta;
   encoderDelta = 0;
@@ -367,7 +366,6 @@ void readSensors(float dt) {
     if (!motorEnabled) rpmPID.reset();
   }
   #endif
-  // 无霍尔编码器马达：一阶动力学转速估算
   float vFactor = (curVoltage > 9.5f) ? (curVoltage / 12.0f) : (curVoltage / 7.4f);
   if (vFactor < 0.6f) vFactor = 0.6f;
   if (vFactor > 1.15f) vFactor = 1.15f;
@@ -400,7 +398,7 @@ void readSensors(float dt) {
 
   float measuredV = (rawVolt / 4095.0f) * 3.3f * VOLT_DIVIDER_RATIO;
 #if (BATTERY_CELLS_MODE == 0)
-  // 未接电池（ADC < 2.0V）时输出 12.0V 桌面调试基准防误报
+  // 未接电池（<2.0V）时输出 12.0V 桌面基准避免上位机欠压误报
   curVoltage = (measuredV < 2.0f) ? 12.0f : measuredV;
 #else
   curVoltage = measuredV;
@@ -409,20 +407,16 @@ void readSensors(float dt) {
 
 void checkLocalAlarms() {
   bool fault = false;
-  float lowVLimit = 10.2f;
+  float lowVLimit = 6.8f; // 2S 7.4V 锂电欠压线
   const char* reason = "NONE";
-
-#if (BATTERY_CELLS_MODE == 2)
-  lowVLimit = 6.8f;
-#elif (BATTERY_CELLS_MODE == 0)
-  if (curVoltage >= 2.0f && curVoltage < 9.5f) {
-    lowVLimit = 6.8f; // 自动识别 2S 7.4V 锂电池
-  }
-#endif
 
   if (!mpuOnline) {
     fault = true;
     reason = "MPU6050 LOST";
+  } else if (curVoltage >= 9.6f && curVoltage < 11.8f) {
+    // 实测高于 9.6V 说明误接了 3S 电池，立即触发 DRV8833 过压报警！
+    fault = true;
+    reason = "DRV8833 >10V!";
   } else if (fabs(curRoll) > 25.0f) {
     fault = true;
     reason = "ROLL OVER >25";
@@ -432,9 +426,9 @@ void checkLocalAlarms() {
   } else if (curTemp > 75.0f) {
     fault = true;
     reason = "TEMP HIGH";
-  } else if (curVoltage < lowVLimit) {
+  } else if (curVoltage >= 2.0f && curVoltage < lowVLimit) {
     fault = true;
-    reason = "LOW VOLTAGE";
+    reason = "2S LOW VOLT";
   }
   localFaultMsg = reason;
 
@@ -538,18 +532,16 @@ void sendTelemetry() {
 
 // ================= 初始化与主循环 =================
 void setup() {
-  // 第一时间拉低 TB6612 STBY 与方向脚，确保上电瞬间电机绝对不会误转
-  pinMode(PIN_MOTOR_STBY, OUTPUT);
-  digitalWrite(PIN_MOTOR_STBY, LOW);
-  pinMode(PIN_MOTOR_PWM, OUTPUT);
-  pinMode(PIN_MOTOR_IN1, OUTPUT);
-  pinMode(PIN_MOTOR_IN2, OUTPUT);
-  digitalWrite(PIN_MOTOR_IN1, LOW);
-  digitalWrite(PIN_MOTOR_IN2, LOW);
-  analogWrite(PIN_MOTOR_PWM, 0);
+  // 第一时间将 DRV8833 置为休眠低电平，杜绝上电误转
+  pinMode(PIN_DRV_SLEEP, OUTPUT);
+  digitalWrite(PIN_DRV_SLEEP, LOW);
+  pinMode(PIN_DRV_IN1, OUTPUT);
+  pinMode(PIN_DRV_IN2, OUTPUT);
+  digitalWrite(PIN_DRV_IN1, LOW);
+  digitalWrite(PIN_DRV_IN2, LOW);
 
   Serial.begin(115200);
-  Wire.begin();
+  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
 
   Wire.beginTransmission(0x68);
   Wire.write(0x6B);
@@ -565,8 +557,8 @@ void setup() {
   digitalWrite(PIN_LED_ALARM, LOW);
 
 #if (ENCODER_MODE == 1 || ENCODER_MODE == 2)
-  pinMode(PIN_ENCODER_A, INPUT);
-  pinMode(PIN_ENCODER_B, INPUT);
+  pinMode(PIN_ENCODER_A, INPUT_PULLUP);
+  pinMode(PIN_ENCODER_B, INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_A), onEncoderPulse, RISING);
 #endif
 
@@ -576,8 +568,8 @@ void setup() {
 
 #if USE_LCD12864
   st7920Init();
-  st7920PrintRow(0, "SMART BOAT v1.2 ");
-  st7920PrintRow(1, "MOTOR: SAFE STOP");
+  st7920PrintRow(0, "ESP32-S3  v2.0  ");
+  st7920PrintRow(1, "DRV8833 SAFE OFF");
 #endif
 
 #if defined(ESP32) && USE_WIFI
