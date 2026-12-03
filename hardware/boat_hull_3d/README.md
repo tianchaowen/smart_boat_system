@@ -12,6 +12,8 @@
 | `deck_lid_12864.stl` | `178 × 106 × 41 mm` | **防水扣合甲板盖 + 25° 倾斜 12864 驾驶舱仪表台**（开窗 `72×40mm`、4×M2.5 孔距 `88×65mm`、船艉红/绿 LED 导光孔与蜂鸣器传声槽） |
 | `rudder_and_fins.stl` | `110 × 24 × 46 mm` | **流线型水翼配件**：船艉方向舵 × 1（Ø4.2mm 轴孔）+ 左右主动减摇鳍 × 2（Ø3.2mm 轴孔） |
 | `smart_boat_hull.scad` | 参数化源码 | 可在 OpenSCAD 中自由微调船长、壁厚、PCB 高度、舵机型号与打印配合间隙 |
+| **[assembly_demo.html](assembly_demo.html)** | 交互 3D 演示网页 | 纯本地离线 HTML：含 **🎬 6 步装船演示动画** 与 **🔍 整船爆炸拆解预览**，双击浏览器即可查看 |
+| **[ASSEMBLY_WALKTHROUGH.md](ASSEMBLY_WALKTHROUGH.md)** | 详细安装讲解文档 | 含物料核对、6 步图文装船详解、跳帽/5.00V 安全通电清单与常见问题排查表 |
 
 ---
 

@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智能报警船体 · 3D 装船演示动画与交互拆解预览</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #0e1d33;
+      --border: #1e3a5f;
+      --fg: #e2e8f0;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-fg: #041322;
+      --warn: #f59e0b;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 18px 16px 32px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    header h1 { margin: 0; font-size: 20px; letter-spacing: 0.3px; }
+    header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .tabs { display: flex; gap: 8px; }
+    .btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--panel); color: var(--fg);
+      padding: 7px 13px; border-radius: 7px; font-size: 13px; transition: all 0.15s;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .stage {
+      position: relative; width: 100%; border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border); background: #091426;
+    }
+    canvas { display: block; width: 100%; height: 460px; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    .badge-tl {
+      position: absolute; left: 12px; top: 12px; padding: 6px 12px; border-radius: 8px;
+      background: rgba(14, 29, 51, 0.9); border: 1px solid var(--border); font-size: 13px; font-weight: 600;
+    }
+    .badge-tr {
+      position: absolute; right: 12px; top: 12px; padding: 5px 10px; border-radius: 8px;
+      background: rgba(14, 29, 51, 0.82); color: var(--muted); font-size: 12px;
+    }
+    .legend {
+      position: absolute; left: 12px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 12px;
+      padding: 6px 12px; border-radius: 8px; background: rgba(14, 29, 51, 0.88);
+      border: 1px solid var(--border); font-size: 12px; color: var(--muted);
+    }
+    .step-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 9px;
+      background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 13px; color: var(--fg);
+    }
+    .step-box strong { color: var(--primary); }
+    .step-list {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-top: 16px;
+    }
+    .step-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      cursor: pointer; transition: border-color 0.15s;
+    }
+    .step-card:hover, .step-card.active { border-color: var(--primary); }
+    .step-card h3 { margin: 0 0 6px; font-size: 14px; color: var(--primary); }
+    .step-card p { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .hidden { display: none !important; }
+    .range-wrap { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+    input[type="range"] { accent-color: var(--primary); width: 150px; }
+    @media (max-width: 640px) { canvas { height: 340px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>智能报警船体 · 3D 装船演示与交互拆解预览</h1>
+        <p>适配 240 × 130 × 65 mm 3D 打印船壳 · ESP32 Carrier PCB v1.1 (100 × 80 mm) · ST7920 12864 屏</p>
+      </div>
+      <div class="tabs">
+        <button id="tabAnim" class="btn active">🎬 6 步装船动画</button>
+        <button id="tabExplode" class="btn">🔍 整船拆解预览</button>
+      </div>
+    </header>
+
+    <div class="card">
+      <!-- 动画模式控制栏 -->
+      <div id="animBar" class="toolbar">
+        <div class="toolbar-group">
+          <button id="playBtn" class="btn btn-sm active">⏸ 暂停演示</button>
+          <button id="prevBtn" class="btn btn-sm">◀ 上一步</button>
+          <button id="nextBtn" class="btn btn-sm">下一步 ▶</button>
+        </div>
+        <div id="stepPills" class="toolbar-group"></div>
+      </div>
+
+      <!-- 拆解预览模式控制栏 -->
+      <div id="explodeBar" class="toolbar hidden">
+        <div class="toolbar-group">
+          <button data-view="iso" class="btn btn-sm view-btn active">3D 全景</button>
+          <button data-view="top" class="btn btn-sm view-btn">俯视布局</button>
+          <button data-view="side" class="btn btn-sm view-btn">舷侧剖面</button>
+          <button data-view="stern" class="btn btn-sm view-btn">船艉舵桨</button>
+          <button id="xrayBtn" class="btn btn-sm">👁 透视船壳: 开</button>
+        </div>
+        <label class="range-wrap">
+          <span>合盖 ↔ 爆炸拆解</span>
+          <input id="explodeRange" type="range" min="0" max="100" value="35" />
+          <span id="explodeVal" style="color:var(--fg);font-family:monospace;width:36px;">35%</span>
+        </label>
+      </div>
+
+      <!-- 3D 渲染画布 -->
+      <div class="stage">
+        <canvas id="cv"></canvas>
+        <div id="stageTitle" class="badge-tl">步骤 1 / 6 · 船体与穿舱轴系密封</div>
+        <div class="badge-tr">鼠标拖拽旋转 · 滚轮缩放</div>
+        <div class="legend">
+          <span><b style="color:#38bdf8">■</b> 船壳/甲板盖</span>
+          <span><b style="color:#eab308">■</b> 穿舱轴系</span>
+          <span><b style="color:#22c55e">■</b> ESP32 PCB v1.1</span>
+          <span><b style="color:#a855f7">■</b> 12864 屏</span>
+          <span><b style="color:#f59e0b">■</b> 电池/马达/舵桨</span>
+        </div>
+      </div>
+
+      <!-- 当前步骤说明 -->
+      <div id="stepBox" class="step-box"></div>
+    </div>
+
+    <!-- 底部 6 步快速跳转卡片 -->
+    <div id="stepCards" class="step-list"></div>
+  </div>
+
+  <script>
+  (() => {
+    const STEPS = [
+      {
+        title: '步骤 1 / 6 · 船体与穿舱轴系密封',
+        short: '先封水，再装电',
+        desc: '将 Ø8 mm 黄铜推进轴套管（下倾 8°）、Ø6 mm 舵轴管与 Ø3 mm 左右减摇鳍穿舱轴装入船壳预留孔，内外侧涂抹 704 硅橡胶或 AB 胶固化密封，轴管内注入防水黄油阻水。',
+        cam: { yaw: -0.78, pitch: 0.36, zoom: 1.08 }
+      },
+      {
+        title: '步骤 2 / 6 · 推进马达与双舵机/舵桨安装',
+        short: '动力与执行器就位',
+        desc: '将 370/520 直流减速马达放入船艉弧形托架并用尼龙扎带穿过底部贯穿槽绑紧，联轴器对接推进轴并装螺旋桨；船艉与船舯各装入 1 颗 SG90 舵机，外部装好方向舵片与双侧减摇鳍。',
+        cam: { yaw: -2.52, pitch: 0.34, zoom: 1.15 }
+      },
+      {
+        title: '步骤 3 / 6 · 龙骨底层固定锂电池（压低重心）',
+        short: '重心越低航行越稳',
+        desc: '将 2S (7.4V) 或 3S (12V) 锂电池放入龙骨正中央电池槽，用扎带穿过两侧槽孔绑牢。此阶段先不要把电池线接到 PCB 的 J_BAT 端子上，防止后续装板短路。',
+        cam: { yaw: -0.58, pitch: 0.56, zoom: 1.12 }
+      },
+      {
+        title: '步骤 4 / 6 · 固定 ESP32 Carrier PCB v1.1',
+        short: '拔掉 JP_5V 与 JP_STBY',
+        desc: '将焊好接插件的 100 × 80 mm PCB 对准 4 根 M3 支撑柱（90 × 70 mm 孔距），用 4 颗 M3 × 6 mm 螺丝固定。首装前务必先拔掉 JP_5V（防 USB 倒灌）与 JP_STBY（防电机误转）！',
+        cam: { yaw: -0.52, pitch: 0.62, zoom: 1.14 }
+      },
+      {
+        title: '步骤 5 / 6 · 插接核心模块、调准 5.00V 并接线',
+        short: '先调 5.00V 再插主控',
+        desc: '先用万用表将 LM2596 输出调准至 5.00 V；依次插上 ESP32-DevKitC（天线朝板底净空区）、TB6612FNG、MPU6050、双舵机（注意 G-5V-S 顺序）、温度/水位传感器与推进电机端子，先连 USB 做逻辑自检。',
+        cam: { yaw: -0.68, pitch: 0.50, zoom: 1.16 }
+      },
+      {
+        title: '步骤 6 / 6 · 装入 12864 屏并扣合防水甲板盖',
+        short: '插回跳帽、合盖下水',
+        desc: '用 4 颗 M2.5 螺丝将 ST7920 12864 液晶屏固定在 25° 仪表台，20P 排线从下方穿入接至 PCB 的 J_LCD；逻辑测试无误后拔掉 USB、插上 JP_5V 与 JP_STBY，扣紧防水甲板盖即可盆水试航！',
+        cam: { yaw: -0.62, pitch: 0.40, zoom: 1.06 }
+      }
+    ];
+
+    const cv = document.getElementById('cv');
+    const ctx = cv.getContext('2d');
+    const tabAnim = document.getElementById('tabAnim');
+    const tabExplode = document.getElementById('tabExplode');
+    const animBar = document.getElementById('animBar');
+    const explodeBar = document.getElementById('explodeBar');
+    const playBtn = document.getElementById('playBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const stepPills = document.getElementById('stepPills');
+    const stageTitle = document.getElementById('stageTitle');
+    const stepBox = document.getElementById('stepBox');
+    const stepCards = document.getElementById('stepCards');
+    const explodeRange = document.getElementById('explodeRange');
+    const explodeVal = document.getElementById('explodeVal');
+    const xrayBtn = document.getElementById('xrayBtn');
+
+    let mode = 'anim'; // 'anim' | 'explode'
+    let currentStep = 0;
+    let playing = true;
+    let stepStartMs = performance.now();
+    const STEP_DURATION = 4500;
+    const ANIM_DURATION = 1150;
+
+    let explode = 0.35;
+    let xray = true;
+    let yaw = STEPS[0].cam.yaw, pitch = STEPS[0].cam.pitch, zoom = STEPS[0].cam.zoom;
+    let targetYaw = yaw, targetPitch = pitch, targetZoom = zoom;
+    let userOrbited = false;
+    let dragging = false, lx = 0, ly = 0;
+
+    // 初始化步骤圆点与底部卡片
+    STEPS.forEach((s, idx) => {
+      const b = document.createElement('button');
+      b.textContent = String(idx + 1);
+      b.className = 'btn btn-sm';
+      b.style.minWidth = '30px';
+      b.addEventListener('click', () => { setMode('anim'); goStep(idx, false); });
+      stepPills.appendChild(b);
+
+      const card = document.createElement('div');
+      card.className = 'step-card';
+      card.innerHTML = `<h3>${s.title}</h3><p>${s.desc}</p>`;
+      card.addEventListener('click', () => { setMode('anim'); playing = false; playBtn.textContent = '▶ 自动演示'; goStep(idx, false); });
+      stepCards.appendChild(card);
+    });
+
+    function setMode(m) {
+      mode = m;
+      tabAnim.classList.toggle('active', m === 'anim');
+      tabExplode.classList.toggle('active', m === 'explode');
+      animBar.classList.toggle('hidden', m !== 'anim');
+      explodeBar.classList.toggle('hidden', m !== 'explode');
+      if (m === 'explode') {
+        stageTitle.textContent = '整船 3D 爆炸拆解预览 (240 × 130 × 65 mm)';
+        stepBox.innerHTML = '<strong>交互提示：</strong>拖动上方「合盖 ↔ 爆炸拆解」滑块观察分层装配关系，点击「透视船壳」可查看 PCB 下方锂电池与马达托架的内部净空。';
+      } else {
+        updateStepUI();
+      }
+    }
+
+    function updateStepUI() {
+      const s = STEPS[currentStep];
+      stageTitle.textContent = s.title;
+      stepBox.innerHTML = `<strong>${s.short}：</strong>${s.desc}`;
+      [...stepPills.children].forEach((b, i) => b.classList.toggle('active', i === currentStep));
+      [...stepCards.children].forEach((c, i) => c.classList.toggle('active', i === currentStep));
+    }
+
+    function goStep(idx, keepOrbit = false) {
+      currentStep = (idx + STEPS.length) % STEPS.length;
+      stepStartMs = performance.now();
+      if (!keepOrbit) {
+        userOrbited = false;
+        targetYaw = STEPS[currentStep].cam.yaw;
+        targetPitch = STEPS[currentStep].cam.pitch;
+        targetZoom = STEPS[currentStep].cam.zoom;
+      }
+      updateStepUI();
+    }
+
+    tabAnim.addEventListener('click', () => setMode('anim'));
+    tabExplode.addEventListener('click', () => setMode('explode'));
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.textContent = playing ? '⏸ 暂停演示' : '▶ 自动演示';
+      playBtn.classList.toggle('active', playing);
+      if (playing) stepStartMs = performance.now();
+    });
+    prevBtn.addEventListener('click', () => goStep(currentStep - 1));
+    nextBtn.addEventListener('click', () => goStep(currentStep + 1));
+
+    document.querySelectorAll('.view-btn').forEach(b => b.addEventListener('click', () => {
+      const v = b.dataset.view;
+      userOrbited = false;
+      if (v === 'iso')   { targetYaw = -0.62; targetPitch = 0.42; targetZoom = 1.08; }
+      if (v === 'top')   { targetYaw = -Math.PI / 2; targetPitch = 1.48; targetZoom = 1.05; }
+      if (v === 'side')  { targetYaw = 0.02; targetPitch = 0.08; targetZoom = 1.12; }
+      if (v === 'stern') { targetYaw = -Math.PI + 0.28; targetPitch = 0.28; targetZoom = 1.25; }
+      document.querySelectorAll('.view-btn').forEach(x => x.classList.toggle('active', x === b));
+    }));
+    explodeRange.addEventListener('input', () => {
+      explode = Number(explodeRange.value) / 100;
+      explodeVal.textContent = `${explodeRange.value}%`;
+    });
+    xrayBtn.addEventListener('click', () => {
+      xray = !xray;
+      xrayBtn.textContent = xray ? '👁 透视船壳: 开' : '👁 透视船壳: 关';
+    });
+
+    const easeOutCubic = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+    const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+    const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+    const dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const norm = a => { const l = Math.hypot(...a) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
+
+    function addBox(faces, cx, cy, cz, dx, dy, dz, color, alpha = 1, rotY = 0, edge = null) {
+      const hx = dx/2, hy = dy/2, hz = dz/2;
+      const c = Math.cos(rotY), s = Math.sin(rotY);
+      const raw = [
+        [-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],
+        [-hx,-hy, hz],[hx,-hy, hz],[hx,hy, hz],[-hx,hy, hz],
+      ].map(([x,y,z]) => [cx + x*c + z*s, cy + y, cz - x*s + z*c]);
+      const idx = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,4,7,3]];
+      for (const q of idx) faces.push({ pts: q.map(i => raw[i]), color, alpha, edge });
+    }
+
+    function addHull(faces, alpha) {
+      const stations = [
+        { x: -120, hk: 22, hc: 46, cz: 22, hd: 63, dz: 60, zb: 0 },
+        { x:   35, hk: 22, hc: 48, cz: 22, hd: 65, dz: 60, zb: 0 },
+        { x:   85, hk: 10, hc: 28, cz: 28, hd: 38, dz: 62, zb: 8 },
+        { x:  120, hk: 1.5, hc: 2.5, cz: 36, hd: 3.5, dz: 65, zb: 28 },
+      ];
+      const rings = stations.map(st => [
+        [st.x,-st.hk,st.zb],[st.x,st.hk,st.zb],[st.x,st.hc,st.cz],
+        [st.x,st.hd,st.dz],[st.x,-st.hd,st.dz],[st.x,-st.hc,st.cz]
+      ]);
+      const colEdge = 'rgba(147,197,253,0.45)';
+      for (let i = 0; i < rings.length - 1; i++) {
+        for (let k = 0; k < 6; k++) {
+          if (k === 3) continue;
+          const kn = (k + 1) % 6;
+          faces.push({ pts: [rings[i][k], rings[i][kn], rings[i+1][kn], rings[i+1][k]], color: '#1d4ed8', alpha, edge: colEdge });
+        }
+      }
+      faces.push({ pts: rings[0].slice().reverse(), color: '#1e40af', alpha, edge: colEdge });
+      addBox(faces, -14, -49, 62.5, 168, 2.5, 5, '#0284c7', Math.min(1, alpha + 0.18), 0, colEdge);
+      addBox(faces, -14,  49, 62.5, 168, 2.5, 5, '#0284c7', Math.min(1, alpha + 0.18), 0, colEdge);
+      addBox(faces, -98,   0, 62.5, 2.5, 100, 5, '#0284c7', Math.min(1, alpha + 0.18), 0, colEdge);
+      addBox(faces,  70,   0, 62.5, 2.5, 100, 5, '#0284c7', Math.min(1, alpha + 0.18), 0, colEdge);
+      for (const sx of [-60, 30]) {
+        for (const sy of [-35, 35]) {
+          addBox(faces, sx, sy, 15.5, 7, 7, 25, '#64748b', 0.88, 0, '#94a3b8');
+        }
+      }
+    }
+
+    function stepProg(stepIdx, now) {
+      if (stepIdx < currentStep) return 1;
+      if (stepIdx > currentStep) return 0;
+      return easeOutCubic((now - stepStartMs) / ANIM_DURATION);
+    }
+
+    function buildScene(now) {
+      const faces = [];
+      if (mode === 'explode') {
+        const ex = explode;
+        addHull(faces, xray ? 0.28 : 0.92);
+        addBox(faces, -108, 0, 14, 34, 7, 7, '#eab308', 0.96, 0.14);
+        addBox(faces, -110, 0, 12, 6, 6, 26, '#eab308', 0.96);
+        addBox(faces, 52, 0, 22, 4.5, 108, 4.5, '#eab308', 0.95);
+        addBox(faces, -15, 0, 14 + ex * 6, 74, 36, 20, '#f59e0b', 0.96, 0, '#fef3c7');
+        addBox(faces, -80, 0, 18, 28, 26, 26, '#94a3b8', 0.96, 0, '#e2e8f0');
+        addBox(faces, -128, 0, 11, 5, 24, 6, '#f97316', 0.98, 0.14);
+        addBox(faces, -128, 0, 11, 5, 6, 24, '#f97316', 0.98, 0.14);
+        addBox(faces, -98, 26, 34, 23, 12.5, 22, '#3b82f6', 0.96, 0, '#bfdbfe');
+        addBox(faces, -116, 0, -14 - ex * 10, 26, 4.5, 36, '#f59e0b', 0.98, 0, '#fef08a');
+        addBox(faces, 52, 0, 26, 12.5, 23, 22, '#3b82f6', 0.96, 0, '#bfdbfe');
+        addBox(faces, 52, -62 - ex * 12, 22, 20, 22, 3.8, '#fb923c', 0.98, 0.18, '#ffedd5');
+        addBox(faces, 52,  62 + ex * 12, 22, 20, 22, 3.8, '#fb923c', 0.98, -0.18, '#ffedd5');
+        const pcbZ = 29 + ex * 26;
+        addBox(faces, -15, 0, pcbZ, 100, 80, 2.2, '#15803d', 0.98, 0, '#86efac');
+        addBox(faces, -15, 0, pcbZ + 7, 52, 28, 11, '#1e293b', 0.98, 0, '#94a3b8');
+        addBox(faces, -46, -15, pcbZ + 5, 20, 20, 8, '#7e22ce', 0.98, 0, '#e9d5ff');
+        addBox(faces, 14, 24, pcbZ + 4, 16, 20, 6, '#0284c7', 0.98, 0, '#bae6fd');
+        addBox(faces, 16, -24, pcbZ + 6, 12, 12, 10, '#0f172a', 0.98, 0, '#64748b');
+        addBox(faces, 2, -26, pcbZ + 5, 5, 5, 7, '#ef4444', 1);
+        addBox(faces, 2, -18, pcbZ + 5, 5, 5, 7, '#22c55e', 1);
+        const lidZ = 65 + ex * 56;
+        const lidAlpha = xray ? 0.58 : 0.94;
+        addBox(faces, -14, 0, lidZ + 1.3, 176, 108, 2.6, '#0ea5e9', lidAlpha, 0, '#bae6fd');
+        addBox(faces, -22, 0, lidZ + 14, 68, 94, 22, '#0369a1', lidAlpha, 0.38, '#7dd3fc');
+        addBox(faces, -20, 0, lidZ + 21, 44, 76, 5, '#4c1d95', 0.98, 0.38, '#ddd6fe');
+        addBox(faces, -18, 0, lidZ + 24, 36, 66, 1.5, '#a855f7', 0.98, 0.38, '#f3e8ff');
+        return faces;
+      }
+
+      // 6 步动画模式
+      addHull(faces, currentStep === 5 ? 0.55 : 0.28);
+      const p0 = stepProg(0, now);
+      if (p0 > 0) {
+        const hi = currentStep === 0 ? '#fde047' : '#cbd5e1';
+        addBox(faces, -108 + (1 - p0) * -45, 0, 14, 34, 7, 7, '#eab308', 0.96, 0.14, hi);
+        addBox(faces, -110, 0, 12 - (1 - p0) * 35, 6, 6, 26, '#eab308', 0.96, 0, hi);
+        addBox(faces, 52, 0, 22, 4.5, 108 + (1 - p0) * 40, 4.5, '#eab308', 0.95, 0, hi);
+      }
+      const p1 = stepProg(1, now);
+      if (p1 > 0) {
+        const dz = (1 - p1) * 58, hi = currentStep === 1 ? '#fef08a' : '#e2e8f0';
+        addBox(faces, -80, 0, 18 + dz, 28, 26, 26, '#94a3b8', 0.96, 0, hi);
+        addBox(faces, -128 - (1 - p1) * 24, 0, 11, 5, 24, 6, '#f97316', 0.98, 0.14, hi);
+        addBox(faces, -128 - (1 - p1) * 24, 0, 11, 5, 6, 24, '#f97316', 0.98, 0.14, hi);
+        addBox(faces, -98, 26, 34 + dz, 23, 12.5, 22, '#3b82f6', 0.96, 0, hi);
+        addBox(faces, -116, 0, -14 - (1 - p1) * 28, 26, 4.5, 36, '#f59e0b', 0.98, 0, hi);
+        addBox(faces, 52, 0, 26 + dz, 12.5, 23, 22, '#3b82f6', 0.96, 0, hi);
+        const fy = (1 - p1) * 26;
+        addBox(faces, 52, -62 - fy, 22, 20, 22, 3.8, '#fb923c', 0.98, 0.18, hi);
+        addBox(faces, 52,  62 + fy, 22, 20, 22, 3.8, '#fb923c', 0.98, -0.18, hi);
+      }
+      const p2 = stepProg(2, now);
+      if (p2 > 0) {
+        addBox(faces, -15, 0, 14 + (1 - p2) * 68, 74, 36, 20, '#f59e0b', 0.96, 0, currentStep === 2 ? '#fef08a' : '#fef3c7');
+      }
+      const p3 = stepProg(3, now);
+      if (p3 > 0) {
+        addBox(faces, -15, 0, 29 + (1 - p3) * 64, 100, 80, 2.2, '#15803d', 0.98, 0, currentStep === 3 ? '#bbf7d0' : '#86efac');
+      }
+      const p4 = stepProg(4, now);
+      if (p4 > 0) {
+        const dz = (1 - p4) * 52, hi = currentStep === 4 ? '#fde047' : '#cbd5e1';
+        addBox(faces, -15, 0, 36 + dz, 52, 28, 11, '#1e293b', 0.98, 0, hi);
+        addBox(faces, -46, -15, 34 + dz, 20, 20, 8, '#7e22ce', 0.98, 0, hi);
+        addBox(faces, 14, 24, 33 + dz, 16, 20, 6, '#0284c7', 0.98, 0, hi);
+        addBox(faces, 16, -24, 35 + dz, 12, 12, 10, '#0f172a', 0.98, 0, hi);
+        addBox(faces, 2, -26, 34 + dz, 5, 5, 7, '#ef4444', 1);
+        addBox(faces, 2, -18, 34 + dz, 5, 5, 7, '#22c55e', 1);
+      }
+      const p5 = stepProg(5, now);
+      if (p5 > 0) {
+        const dz = (1 - p5) * 62, hi = currentStep === 5 ? '#e0f2fe' : '#bae6fd';
+        addBox(faces, -14, 0, 66.3 + dz, 176, 108, 2.6, '#0ea5e9', 0.78, 0, hi);
+        addBox(faces, -22, 0, 79 + dz, 68, 94, 22, '#0369a1', 0.82, 0.38, hi);
+        addBox(faces, -20, 0, 86 + dz, 44, 76, 5, '#4c1d95', 0.98, 0.38, '#ddd6fe');
+        addBox(faces, -18, 0, 89 + dz, 36, 66, 1.5, '#a855f7', 0.98, 0.38, '#f3e8ff');
+      }
+      return faces;
+    }
+
+    function render(now) {
+      if (mode === 'anim' && playing && (now - stepStartMs) >= STEP_DURATION) {
+        goStep(currentStep + 1, userOrbited);
+      }
+      if (!userOrbited) {
+        yaw += (targetYaw - yaw) * 0.08;
+        pitch += (targetPitch - pitch) * 0.08;
+        zoom += (targetZoom - zoom) * 0.08;
+      }
+
+      const dpr = window.devicePixelRatio || 1;
+      const w = cv.clientWidth || 800, h = cv.clientHeight || 460;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+        cv.width = Math.round(w * dpr);
+        cv.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#091426');
+      bg.addColorStop(1, '#102441');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const scale = Math.min(w, h) * 0.0036 * zoom;
+      const cx0 = w * 0.5, cy0 = h * 0.58 + (mode === 'explode' ? explode * 18 : 0);
+      const light = norm([0.45, -0.55, 0.72]);
+
+      const project = ([x, y, z]) => {
+        const cz = z - 30;
+        const x1 = x * cy - y * sy;
+        const y1 = x * sy + y * cy;
+        const y2 = y1 * cp - cz * sp;
+        const z2 = y1 * sp + cz * cp;
+        const persp = 680 / (680 - y2 * 0.65);
+        return [cx0 + x1 * scale * persp, cy0 - z2 * scale * persp, y2];
+      };
+
+      ctx.strokeStyle = 'rgba(56,189,248,0.12)';
+      ctx.lineWidth = 1;
+      for (let gx = -150; gx <= 150; gx += 30) {
+        const a = project([gx, -90, 0]), b = project([gx, 90, 0]);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      }
+      for (let gy = -90; gy <= 90; gy += 30) {
+        const a = project([-150, gy, 0]), b = project([150, gy, 0]);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      }
+
+      const faces = buildScene(now).map(f => {
+        const p2 = f.pts.map(project);
+        const depth = p2.reduce((s, p) => s + p[2], 0) / p2.length;
+        const n = norm(cross(sub(f.pts[1], f.pts[0]), sub(f.pts[2], f.pts[0])));
+        const shade = 0.55 + 0.45 * Math.abs(dot(n, light));
+        return { ...f, p2, depth, shade };
+      });
+      faces.sort((a, b) => a.depth - b.depth);
+
+      for (const f of faces) {
+        ctx.beginPath();
+        ctx.moveTo(f.p2[0][0], f.p2[0][1]);
+        for (let i = 1; i < f.p2.length; i++) ctx.lineTo(f.p2[i][0], f.p2[i][1]);
+        ctx.closePath();
+        ctx.globalAlpha = f.alpha;
+        ctx.fillStyle = f.color;
+        ctx.fill();
+        ctx.fillStyle = f.shade > 0.78 ? `rgba(255,255,255,${(f.shade - 0.78) * 0.65})` : `rgba(0,0,0,${(0.78 - f.shade) * 0.55})`;
+        ctx.fill();
+        if (f.edge) {
+          ctx.globalAlpha = Math.min(1, f.alpha + 0.25);
+          ctx.strokeStyle = f.edge;
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      if (mode === 'anim' && playing) {
+        const pct = Math.min(1, (now - stepStartMs) / STEP_DURATION);
+        ctx.fillStyle = 'rgba(56,189,248,0.85)';
+        ctx.fillRect(0, h - 3, w * pct, 3);
+      }
+      requestAnimationFrame(render);
+    }
+
+    const onDown = (x, y) => { dragging = true; userOrbited = true; lx = x; ly = y; };
+    const onMove = (x, y) => {
+      if (!dragging) return;
+      yaw += (x - lx) * 0.01;
+      pitch = Math.max(-0.25, Math.min(1.52, pitch + (y - ly) * 0.01));
+      lx = x; ly = y;
+    };
+    cv.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', () => dragging = false);
+    cv.addEventListener('touchstart', e => { if (e.touches[0]) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchmove', e => { if (e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener('touchend', () => dragging = false);
+    cv.addEventListener('wheel', e => {
+      e.preventDefault();
+      userOrbited = true;
+      zoom = Math.max(0.65, Math.min(2.2, zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+    }, { passive: false });
+
+    updateStepUI();
+    requestAnimationFrame(render);
+  })();
+  </script>
+</body>
+</html>
