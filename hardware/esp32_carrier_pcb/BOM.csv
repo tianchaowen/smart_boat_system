@@ -1,0 +1,34 @@
+﻿Designator,Comment,Footprint,Quantity,LCSC Part #,Description
+J_LCD,LCD12864_20P,Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical,1,C124383,20Pin 2.54mm 母座（接 ST7920 12864 液晶屏，串口模式）
+RV1,10k_POT,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C118956,10kΩ 蓝白可调电位器（12864 对比度调节）
+R7,22R,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C56202,22Ω 1/4W 色环电阻（12864 背光限流）
+U_ESP_L,ESP32_38P_L,Connector_PinHeader_2.54mm:PinHeader_1x19_P2.54mm_Vertical,1,C2337,19Pin 2.54mm 排母（ESP32-DevKitC 38Pin 左侧）
+U_ESP_R,ESP32_38P_R,Connector_PinHeader_2.54mm:PinHeader_1x19_P2.54mm_Vertical,1,C2337,19Pin 2.54mm 排母（ESP32-DevKitC 38Pin 右侧，间距 25.4mm）
+J_ENC,ENC_3P,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C124377,3Pin XH2.54/排针（电机霍尔编码器 A 相）
+R8,1k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C56205,1kΩ 1/4W 电阻（编码器信号限流保护）
+J_TEMP,TEMP_3P,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C124377,3Pin XH2.54/排针（NTC 机舱温度模块）
+J_WATER,WATER_3P,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C124377,3Pin XH2.54/排针（舱底水位传感器）
+R1,10k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C56212,10kΩ 1/4W 1% 电阻（电池电压分压上臂）
+R2,2.2k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C56207,2.2kΩ 1/4W 1% 电阻（电池电压分压下臂，5.55:1）
+C5,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,1,C22296,100nF 瓷片电容（ADC 电压采样滤波）
+U_TB_L,TB6612_L,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,C124379,8Pin 2.54mm 排母（TB6612FNG 左侧：VM/VCC/AO1/AO2）
+U_TB_R,TB6612_R,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,C124379,8Pin 2.54mm 排母（TB6612FNG 右侧，间距 15.24mm）
+J_MOTOR,MOTOR_2P,TerminalBlock:TerminalBlock_bornier-2_P5.08mm,1,C8465,2Pin 5.08mm 接线端子（直流推进电机输出）
+J_BAT,VBAT_IN,TerminalBlock:TerminalBlock_bornier-2_P5.08mm,1,C8465,2Pin 5.08mm 接线端子（2S/3S 锂电池输入）
+D1,1N5822,Diode_THT:D_DO-201AD_P10.16mm_Horizontal,1,C8670,1N5822 3A 40V 肖特基二极管（电池防反接保护）
+C1,470uF/25V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,1,C72506,470uF 25V 电解电容（电机动力母线储能滤波）
+J_BUCK,LM2596_4P,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,1,C124378,4Pin 2.54mm 排针/端子（外接 LM2596 5V 降压模块）
+C2,470uF/16V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,1,C72504,470uF 16V 电解电容（5V 舵机与 ESP32 电源滤波防重启）
+C3,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,1,C22296,100nF 瓷片电容（5V 高频退耦）
+C4,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm,1,C22296,100nF 瓷片电容（3.3V 高频退耦）
+J_MPU,MPU6050_8P,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,C124379,8Pin 2.54mm 排母（GY-521 MPU6050 姿态传感器，AD0=GND 地址 0x68）
+J_FIN,FIN_SERVO,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C124377,3Pin 2.54mm 排针（主动减摇鳍舵机 SG90/MG90S，G-V-S 顺序）
+J_RUDDER,RUD_SERVO,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C124377,3Pin 2.54mm 排针（船艉转向舵机 MG996R/SG90，G-V-S 顺序）
+R4,220R,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C56203,220Ω 1/4W 电阻（运行绿灯限流）
+R3,220R,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C56203,220Ω 1/4W 电阻（报警红灯限流）
+D_OK,LED_GREEN,LED_THT:LED_D5.0mm,1,C2286,5mm 绿色直插 LED（正常指示灯）
+D_ALM,LED_RED,LED_THT:LED_D5.0mm,1,C2288,5mm 红色直插 LED（故障报警灯）
+R5,1k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C56205,1kΩ 1/4W 电阻（S8050 基极限流）
+R6,10k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C56212,10kΩ 1/4W 电阻（GPIO12 启动下拉，防 ESP32 启动异常）
+Q1,S8050,Package_TO_SOT_THT:TO-92_Inline,1,C2146,S8050 TO-92 NPN 三极管（蜂鸣器驱动）
+BZ1,BUZZER_5V,Buzzer_Beeper:Buzzer_12x9.5RM7.6,1,C94599,12mm 5V 有源蜂鸣器（脚距 7.62mm）
