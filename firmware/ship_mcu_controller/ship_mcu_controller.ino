@@ -1,18 +1,33 @@
 /**
- * 微型船体控制系统 - 单片机下位机固件 (ESP32 / Arduino 兼容)
+ * 微型船体控制系统 - 单片机下位机固件 (ESP32 / Arduino 兼容，配套 Carrier PCB v1.1)
  * 功能：
- *  1. 多路传感器采集（MPU6050 姿态、编码器转速、温度、舱底水位、电池电压）
+ *  1. 多路传感器采集（MPU6050 姿态、霍尔编码器或无编码器转速观测、温度、舱底水位、电池电压）
  *  2. 三路 PID 闭环控制（航向角 -> 舵机；主机转速 -> 推进电机 PWM；横摇角 -> 减摇鳍舵机）
- *  3. 支持 USB 串口 (115200 bps) 与 Wi-Fi UDP 无线双通道 JSON 通信
- *  4. 本地蜂鸣器与 LED 声光报警
+ *  3. 安全启动保护：TB6612 STBY (GPIO4) 上电默认拉低失能，默认 targetRpm=0，收到启动指令后才使能
+ *  4. 电压分压精准适配 10k+2.2k (5.545x)，支持无电池 / 2S(7.4V) / 3S(12V) 自动识别防误报
+ *  5. 支持 USB 串口 (115200 bps) 与 Wi-Fi UDP 无线双通道 JSON 通信
+ *  6. 本地声光报警 + 内置零依赖 ST7920 12864 液晶屏（3 线 SPI 模式，PSB=GND）实时故障显示
  */
 
 #include <Wire.h>
 
-// ================= 无线网络配置 (ESP32) =================
-// 将 USE_WIFI 设为 1 即可启用 Wi-Fi UDP 无线回传（适合下水航行）
-// 设为 0 则仅使用 USB 串口（适合桌面有线调试）
-#define USE_WIFI 1
+// ================= 用户可调功能配置 =================
+// 1 = 启用 Wi-Fi UDP 无线回传（下水航行）；0 = 仅 USB 串口调试
+#define USE_WIFI           1
+
+// 电池档位：0 = 自动识别（未接电池<2.0V上报12.0V基准防误报；2.0~9.5V按2S 7.4V 欠压6.8V；>=9.5V按3S 12V 欠压10.2V）
+//          2 = 固定 2S 7.4V 锂电池 (欠压阈值 6.8V)
+//          3 = 固定 3S 12V 锂电池  (欠压阈值 10.2V)
+#define BATTERY_CELLS_MODE 0
+
+// 1 = 使用带霍尔编码器的直流电机（GPIO34 外部中断测速）；0 = 无编码器马达（一阶观测器开环估算转速）
+#define HAS_ENCODER        1
+
+// 1 = 启用 ST7920 12864 液晶屏（3 线 SPI 模式，PSB=GND）；0 = 禁用
+#define USE_LCD12864       1
+
+// 电池分压比：(R1 + R2) / R2 = (10k + 2.2k) / 2.2k = 5.545f（请用万用表实测微调）
+const float VOLT_DIVIDER_RATIO = 5.545f;
 
 #if defined(ESP32) && USE_WIFI
   #include <WiFi.h>
@@ -28,19 +43,26 @@
   bool wifiConnected = false;
 #endif
 
-// ================= 引脚定义 (ESP32 默认，可按需修改) =================
+// ================= 引脚定义 (完全对应 ESP32 Carrier PCB v1.1) =================
 const int PIN_MOTOR_PWM  = 25;
 const int PIN_MOTOR_IN1  = 26;
 const int PIN_MOTOR_IN2  = 27;
-const int PIN_ENCODER_A  = 34;
+const int PIN_MOTOR_STBY = 4;   // 经 JP_STBY 接 TB6612 STBY（板载 10k 下拉，上电默认失能）
+const int PIN_ENCODER_A  = 34;  // GPIO34 仅输入、无内部上拉（板载 R8/R10 分压或 R11 上拉）
 const int PIN_SERVO_PWM  = 18;
 const int PIN_FIN_PWM    = 19;  // 减摇鳍舵机 PWM 引脚
 const int PIN_TEMP_ADC   = 35;
 const int PIN_WATER_ADC  = 32;
 const int PIN_VOLT_ADC   = 33;
-const int PIN_BUZZER     = 12;
+const int PIN_BUZZER     = 12;  // 板载 10k 下拉 + S8050 驱动 5V 蜂鸣器
 const int PIN_LED_ALARM  = 13;
 const int PIN_LED_OK     = 14;
+
+// ST7920 12864 液晶屏（3 线 SPI 串口模式，PSB 硬连 GND）
+const int PIN_LCD_CS     = 5;   // RS / CS
+const int PIN_LCD_SID    = 23;  // RW / SID (MOSI)
+const int PIN_LCD_SCLK   = 16;  // E  / SCLK
+const int PIN_LCD_RST    = 17;  // RST
 
 // ================= 控制周期与编码器参数 =================
 const unsigned long CONTROL_INTERVAL_MS = 50;   // 20Hz 控制周期
@@ -71,6 +93,11 @@ struct PIDController {
     if (output < outMin) output = outMin;
     return output;
   }
+
+  void reset() {
+    integral = 0.0f;
+    prevError = 0.0f;
+  }
 };
 
 PIDController headingPID = {1.6f, 0.14f, 0.45f, 0.0f, 0.0f, -35.0f, 35.0f};
@@ -78,10 +105,12 @@ PIDController rpmPID     = {0.045f, 0.025f, 0.002f, 0.0f, 0.0f, 0.0f, 100.0f};
 PIDController rollPID    = {2.0f, 0.60f, 0.35f, 0.0f, 0.0f, -30.0f, 30.0f};
 
 // ================= 系统状态变量 =================
+// 安全默认：上电目标转速为 0，收到上位机启动指令后才使能 TB6612 STBY
 float targetHeading = 90.0f;
-float targetRpm     = 1200.0f;
+float targetRpm     = 0.0f;
 float targetRoll    = 0.0f;
 bool  finEnabled    = true;
+bool  motorEnabled  = false;
 
 float curHeading    = 90.0f;
 float curRoll       = 0.0f;
@@ -90,15 +119,19 @@ float curRpm        = 0.0f;
 float curTemp       = 28.0f;
 float curWaterLevel = 0.0f;
 float curVoltage    = 12.0f;
+bool  mpuOnline     = false;
 
 float rudderAngle   = 0.0f;
 float finAngle      = 0.0f;
 float motorPwm      = 0.0f;
 bool  remoteAlarm   = false;
 bool  localAlarm    = false;
+String localFaultMsg  = "NONE";
+String remoteFaultMsg = "NONE";
 
 unsigned long lastControlMs = 0;
 unsigned long lastReportMs  = 0;
+uint8_t lcdRowPhase = 0;
 String rxBuffer = "";
 
 // ================= 编码器中断 =================
@@ -109,6 +142,88 @@ void onEncoderPulse() {
 #endif
   encoderPulses++;
 }
+
+// ================= ST7920 12864 (3 线 SPI 模式) 轻量驱动 =================
+#if USE_LCD12864
+void st7920SendByte(uint8_t b) {
+  for (int i = 7; i >= 0; i--) {
+    digitalWrite(PIN_LCD_SID, (b & (1 << i)) ? HIGH : LOW);
+    delayMicroseconds(2);
+    digitalWrite(PIN_LCD_SCLK, HIGH);
+    delayMicroseconds(2);
+    digitalWrite(PIN_LCD_SCLK, LOW);
+  }
+}
+
+void st7920Write(bool isData, uint8_t val) {
+  digitalWrite(PIN_LCD_CS, HIGH);
+  st7920SendByte(isData ? 0xFA : 0xF8);
+  st7920SendByte(val & 0xF0);
+  st7920SendByte((val << 4) & 0xF0);
+  digitalWrite(PIN_LCD_CS, LOW);
+  delayMicroseconds(72);
+}
+
+void st7920Init() {
+  pinMode(PIN_LCD_CS, OUTPUT);
+  pinMode(PIN_LCD_SID, OUTPUT);
+  pinMode(PIN_LCD_SCLK, OUTPUT);
+  pinMode(PIN_LCD_RST, OUTPUT);
+  digitalWrite(PIN_LCD_CS, LOW);
+  digitalWrite(PIN_LCD_SCLK, LOW);
+  digitalWrite(PIN_LCD_RST, LOW);
+  delay(20);
+  digitalWrite(PIN_LCD_RST, HIGH);
+  delay(50);
+
+  st7920Write(false, 0x30); // 基本指令集 (8-bit)
+  delay(2);
+  st7920Write(false, 0x0C); // 开显示、关游标
+  delay(2);
+  st7920Write(false, 0x01); // 清屏
+  delay(5);
+  st7920Write(false, 0x06); // 地址递增
+}
+
+void st7920PrintRow(uint8_t row, const char* text) {
+  static const uint8_t rowAddr[4] = {0x80, 0x90, 0x88, 0x98};
+  if (row > 3) return;
+  st7920Write(false, rowAddr[row]);
+  bool ended = false;
+  for (uint8_t i = 0; i < 16; i++) {
+    char c = ' ';
+    if (!ended) {
+      if (text[i] == '\0') ended = true;
+      else c = text[i];
+    }
+    st7920Write(true, (uint8_t)c);
+  }
+}
+
+void lcdRefreshStep() {
+  char buf[20];
+  const String& flt = (localFaultMsg != "NONE") ? localFaultMsg : remoteFaultMsg;
+  switch (lcdRowPhase) {
+    case 0:
+      snprintf(buf, sizeof(buf), "%s", localAlarm ? "!! ALARM !!" : "SMART BOAT  [OK]");
+      st7920PrintRow(0, buf);
+      break;
+    case 1:
+      snprintf(buf, sizeof(buf), "F:%-14.14s", localAlarm ? flt.c_str() : "NONE");
+      st7920PrintRow(1, buf);
+      break;
+    case 2:
+      snprintf(buf, sizeof(buf), "R:%+5.1f H:%5.1f", curRoll, curHeading);
+      st7920PrintRow(2, buf);
+      break;
+    default:
+      snprintf(buf, sizeof(buf), "RPM:%4.0f V:%4.1fV", curRpm, curVoltage);
+      st7920PrintRow(3, buf);
+      break;
+  }
+  lcdRowPhase = (lcdRowPhase + 1) & 3;
+}
+#endif
 
 // ================= 工具函数 =================
 float normalizeAngleError(float target, float current) {
@@ -129,19 +244,36 @@ void setServoAngle(int pin, float angleDeg, float maxDeflection) {
 }
 
 void setMotorOutput(float pwmPercent) {
-  if (pwmPercent < 0.0f) pwmPercent = 0.0f;
+  if (!motorEnabled || pwmPercent <= 0.5f) {
+    digitalWrite(PIN_MOTOR_STBY, LOW);
+    digitalWrite(PIN_MOTOR_IN1, LOW);
+    digitalWrite(PIN_MOTOR_IN2, LOW);
+    analogWrite(PIN_MOTOR_PWM, 0);
+    return;
+  }
   if (pwmPercent > 100.0f) pwmPercent = 100.0f;
+  digitalWrite(PIN_MOTOR_STBY, HIGH);
   digitalWrite(PIN_MOTOR_IN1, HIGH);
   digitalWrite(PIN_MOTOR_IN2, LOW);
   analogWrite(PIN_MOTOR_PWM, (int)(pwmPercent * 2.55f));
 }
 
 void readSensors(float dt) {
+#if HAS_ENCODER
   noInterrupts();
   unsigned long pulses = encoderPulses;
   encoderPulses = 0;
   interrupts();
   curRpm = (pulses / (float)ENCODER_PPR) * (60.0f / dt);
+#else
+  // 无编码器马达：一阶动力学转速估算
+  float vFactor = (curVoltage > 9.5f) ? (curVoltage / 12.0f) : (curVoltage / 7.4f);
+  if (vFactor < 0.6f) vFactor = 0.6f;
+  if (vFactor > 1.15f) vFactor = 1.15f;
+  float steadyRpm = motorEnabled ? (motorPwm * 30.0f * vFactor) : 0.0f;
+  curRpm += (steadyRpm - curRpm) * (dt / 0.65f);
+  if (curRpm < 0.0f) curRpm = 0.0f;
+#endif
 
   Wire.beginTransmission(0x68);
   Wire.write(0x3B);
@@ -151,6 +283,9 @@ void readSensors(float dt) {
     int16_t az = (Wire.read() << 8) | Wire.read();
     curRoll  = atan2((float)ay, (float)az) * 57.2958f;
     curPitch = atan2(-(float)ax, sqrt((float)ay * ay + (float)az * az)) * 57.2958f;
+    mpuOnline = true;
+  } else {
+    mpuOnline = false;
   }
 
   int rawTemp  = analogRead(PIN_TEMP_ADC);
@@ -159,15 +294,46 @@ void readSensors(float dt) {
 
   curTemp       = (rawTemp / 4095.0f) * 100.0f;
   curWaterLevel = (rawWater / 4095.0f) * 100.0f;
-  curVoltage    = (rawVolt / 4095.0f) * 3.3f * 5.0f;
+
+  float measuredV = (rawVolt / 4095.0f) * 3.3f * VOLT_DIVIDER_RATIO;
+#if (BATTERY_CELLS_MODE == 0)
+  // 未接电池（ADC < 2.0V）时输出 12.0V 桌面调试基准防误报
+  curVoltage = (measuredV < 2.0f) ? 12.0f : measuredV;
+#else
+  curVoltage = measuredV;
+#endif
 }
 
 void checkLocalAlarms() {
   bool fault = false;
-  if (fabs(curRoll) > 25.0f)   fault = true;
-  if (curTemp > 75.0f)         fault = true;
-  if (curWaterLevel > 50.0f)   fault = true;
-  if (curVoltage < 10.2f)      fault = true;
+  float lowVLimit = 10.2f;
+  const char* reason = "NONE";
+
+#if (BATTERY_CELLS_MODE == 2)
+  lowVLimit = 6.8f;
+#elif (BATTERY_CELLS_MODE == 0)
+  if (curVoltage >= 2.0f && curVoltage < 9.5f) {
+    lowVLimit = 6.8f; // 自动识别 2S 7.4V 锂电池
+  }
+#endif
+
+  if (!mpuOnline) {
+    fault = true;
+    reason = "MPU6050 LOST";
+  } else if (fabs(curRoll) > 25.0f) {
+    fault = true;
+    reason = "ROLL OVER >25";
+  } else if (curWaterLevel > 50.0f) {
+    fault = true;
+    reason = "BILGE HIGH";
+  } else if (curTemp > 75.0f) {
+    fault = true;
+    reason = "TEMP HIGH";
+  } else if (curVoltage < lowVLimit) {
+    fault = true;
+    reason = "LOW VOLTAGE";
+  }
+  localFaultMsg = reason;
 
   localAlarm = fault || remoteAlarm;
   digitalWrite(PIN_BUZZER, localAlarm ? HIGH : LOW);
@@ -182,15 +348,30 @@ float extractJsonFloat(const String& json, const String& key, float fallback) {
   return json.substring(idx + pattern.length()).toFloat();
 }
 
+String extractJsonString(const String& json, const String& key, const String& fallback) {
+  String pattern = "\"" + key + "\":\"";
+  int idx = json.indexOf(pattern);
+  if (idx < 0) return fallback;
+  int start = idx + pattern.length();
+  int end = json.indexOf('\"', start);
+  if (end < 0) return fallback;
+  return json.substring(start, end);
+}
+
 void handleCommand(const String& line) {
   if (line.indexOf("\"set_targets\"") >= 0) {
     targetHeading = extractJsonFloat(line, "heading", targetHeading);
     targetRpm     = extractJsonFloat(line, "rpm", targetRpm);
     targetRoll    = extractJsonFloat(line, "roll", targetRoll);
+    if (targetRpm <= 50.0f) {
+      motorEnabled = false;
+      rpmPID.reset();
+    } else {
+      motorEnabled = true;
+    }
     if (line.indexOf("\"fin_enabled\":false") >= 0) {
       finEnabled = false;
-      rollPID.integral = 0.0f;
-      rollPID.prevError = 0.0f;
+      rollPID.reset();
     } else if (line.indexOf("\"fin_enabled\":true") >= 0) {
       finEnabled = true;
     }
@@ -210,15 +391,19 @@ void handleCommand(const String& line) {
     }
   } else if (line.indexOf("\"set_alarm\"") >= 0) {
     remoteAlarm = (line.indexOf("true") >= 0);
+    remoteFaultMsg = remoteAlarm ? extractJsonString(line, "msg", "REMOTE ALARM") : "NONE";
+    lcdRowPhase = 0;
   }
 }
 
 String buildTelemetryJson() {
+  String rollStr  = mpuOnline ? String(curRoll, 2)  : "null";
+  String pitchStr = mpuOnline ? String(curPitch, 2) : "null";
   String json = "{\"type\":\"telemetry\",\"ts\":";
   json += String(millis());
   json += ",\"sensors\":{\"heading\":" + String(curHeading, 2);
-  json += ",\"roll\":" + String(curRoll, 2);
-  json += ",\"pitch\":" + String(curPitch, 2);
+  json += ",\"roll\":" + rollStr;
+  json += ",\"pitch\":" + pitchStr;
   json += ",\"rpm\":" + String(curRpm, 1);
   json += ",\"temp\":" + String(curTemp, 2);
   json += ",\"water_level\":" + String(curWaterLevel, 1);
@@ -236,10 +421,8 @@ String buildTelemetryJson() {
 
 void sendTelemetry() {
   String payload = buildTelemetryJson();
-  // 1. 始终输出至串口方便本地调试
   Serial.println(payload);
 
-  // 2. 若启用 Wi-Fi，则通过 UDP 无线发送至电脑上位机
 #if defined(ESP32) && USE_WIFI
   if (WiFi.status() == WL_CONNECTED) {
     udp.beginPacket(PC_HOST_IP, PC_UDP_PORT);
@@ -252,25 +435,43 @@ void sendTelemetry() {
 
 // ================= 初始化与主循环 =================
 void setup() {
+  // 第一时间拉低 TB6612 STBY 与方向脚，确保上电瞬间电机绝对不会误转
+  pinMode(PIN_MOTOR_STBY, OUTPUT);
+  digitalWrite(PIN_MOTOR_STBY, LOW);
+  pinMode(PIN_MOTOR_PWM, OUTPUT);
+  pinMode(PIN_MOTOR_IN1, OUTPUT);
+  pinMode(PIN_MOTOR_IN2, OUTPUT);
+  digitalWrite(PIN_MOTOR_IN1, LOW);
+  digitalWrite(PIN_MOTOR_IN2, LOW);
+  analogWrite(PIN_MOTOR_PWM, 0);
+
   Serial.begin(115200);
   Wire.begin();
 
   Wire.beginTransmission(0x68);
   Wire.write(0x6B);
   Wire.write(0);
-  Wire.endTransmission(true);
+  mpuOnline = (Wire.endTransmission(true) == 0);
 
-  pinMode(PIN_MOTOR_PWM, OUTPUT);
-  pinMode(PIN_MOTOR_IN1, OUTPUT);
-  pinMode(PIN_MOTOR_IN2, OUTPUT);
   pinMode(PIN_SERVO_PWM, OUTPUT);
   pinMode(PIN_FIN_PWM, OUTPUT);
   pinMode(PIN_BUZZER, OUTPUT);
   pinMode(PIN_LED_ALARM, OUTPUT);
   pinMode(PIN_LED_OK, OUTPUT);
+  digitalWrite(PIN_BUZZER, LOW);
+  digitalWrite(PIN_LED_ALARM, LOW);
 
-  pinMode(PIN_ENCODER_A, INPUT_PULLUP);
+#if HAS_ENCODER
+  // GPIO34 无内部上拉，依赖板载 R8/R10 分压或 R11 外部上拉
+  pinMode(PIN_ENCODER_A, INPUT);
   attachInterrupt(digitalPinToInterrupt(PIN_ENCODER_A), onEncoderPulse, RISING);
+#endif
+
+#if USE_LCD12864
+  st7920Init();
+  st7920PrintRow(0, "SMART BOAT v1.1 ");
+  st7920PrintRow(1, "MOTOR: SAFE STOP");
+#endif
 
 #if defined(ESP32) && USE_WIFI
   WiFi.mode(WIFI_STA);
@@ -289,7 +490,6 @@ void setup() {
 }
 
 void loop() {
-  // 1. 接收串口指令
   while (Serial.available() > 0) {
     char c = (char)Serial.read();
     if (c == '\n') {
@@ -301,7 +501,6 @@ void loop() {
     }
   }
 
-  // 2. 接收 Wi-Fi UDP 无线指令
 #if defined(ESP32) && USE_WIFI
   int pktSize = udp.parsePacket();
   if (pktSize > 0) {
@@ -313,7 +512,6 @@ void loop() {
 
   unsigned long now = millis();
 
-  // 3. 定时采样与三路 PID 闭环控制
   if (now - lastControlMs >= CONTROL_INTERVAL_MS) {
     float dt = (now - lastControlMs) / 1000.0f;
     lastControlMs = now;
@@ -322,8 +520,8 @@ void loop() {
 
     float headingErr = normalizeAngleError(targetHeading, curHeading);
     rudderAngle = headingPID.compute(curHeading + headingErr, curHeading, dt);
-    motorPwm    = rpmPID.compute(targetRpm, curRpm, dt);
-    finAngle    = finEnabled ? rollPID.compute(targetRoll, curRoll, dt) : 0.0f;
+    motorPwm    = motorEnabled ? rpmPID.compute(targetRpm, curRpm, dt) : 0.0f;
+    finAngle    = (finEnabled && mpuOnline) ? rollPID.compute(targetRoll, curRoll, dt) : 0.0f;
 
     setServoAngle(PIN_SERVO_PWM, rudderAngle, 35.0f);
     setServoAngle(PIN_FIN_PWM, finAngle, 30.0f);
@@ -331,9 +529,11 @@ void loop() {
     checkLocalAlarms();
   }
 
-  // 4. 定时上报遥测数据
   if (now - lastReportMs >= REPORT_INTERVAL_MS) {
     lastReportMs = now;
     sendTelemetry();
+#if USE_LCD12864
+    lcdRefreshStep();
+#endif
   }
 }

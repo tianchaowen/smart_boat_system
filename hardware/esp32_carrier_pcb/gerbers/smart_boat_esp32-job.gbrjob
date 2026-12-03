@@ -5,13 +5,13 @@
       "Application": "Pcbnew",
       "Version": "7.0.11+dfsg-1build4"
     },
-    "CreationDate": "2026-12-03T10:34:32+00:00"
+    "CreationDate": "2026-12-03T10:53:30+00:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "smart_boat_esp32",
       "GUID": "736d6172-745f-4626-9f61-745f65737033",
-      "Revision": "v1.0"
+      "Revision": "v1.1"
     },
     "Size": {
       "X": 100.15,
