@@ -4,7 +4,7 @@
 
 本指南面向 **240 × 130 × 65 mm 3D 打印一体船模** + **ESP32 Carrier PCB v1.1 (`100 × 80 mm`)** + **ST7920 12864 液晶屏**，按真实装船顺序提供逐步实操讲解与防踩坑验收清单。
 
-> **交互式 3D 旋转版**：如需自由拖拽旋转与调节爆炸拆解滑块，可在本地双击打开同目录下的 **[assembly_demo.html](assembly_demo.html)**（零依赖离线运行）。
+> **🎬 在线交互式 3D 装船演示（支持鼠标旋转 / 拆解滑块）**：[点击直接在线观看 3D 交互演示](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html)（也可本地双击 [assembly_demo.html](assembly_demo.html) 离线运行）。
 
 ---
 

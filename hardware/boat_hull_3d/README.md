@@ -2,6 +2,8 @@
 
 ![6 步装船 3D 演示动画](assembly_demo.gif)
 
+> **🎬 在线交互式 3D 演示（360° 旋转 / 合盖拆解 / 6 步装船动画）**：[点击直接在线观看](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html) · [阅读详细安装讲解文档](ASSEMBLY_WALKTHROUGH.md)
+
 本目录提供与 **ESP32 Carrier PCB v1.1 (`100 × 80 mm`)** 及 **ST7920 12864 液晶屏** 精准配套的 **3D 打印船体模型（STL + OpenSCAD 参数化源码）**，可在拓竹 A1/P1S 等 `256 × 256 mm` 平台**免拼接一次成型打印**。
 
 ---
