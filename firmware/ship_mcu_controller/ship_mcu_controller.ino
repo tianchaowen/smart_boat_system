@@ -131,6 +131,8 @@ float curRpm        = 0.0f;
 float curTemp       = 28.0f;
 float curWaterLevel = 0.0f;
 float curVoltage    = 12.0f;
+float rawBatteryV   = 0.0f;
+bool  batteryPresent = false;
 bool  mpuOnline     = false;
 
 float rudderAngle   = 0.0f;
@@ -332,8 +334,8 @@ void setServoAngle(int pin, float angleDeg, float maxDeflection) {
 }
 
 void setMotorOutput(float pwmPercent) {
-  // DRV8833 过压保护 (>10.5V 立即切断休眠，保护芯片不超 10.8V 极限！)
-  if (!motorEnabled || pwmPercent <= 0.5f || (curVoltage > 2.0f && curVoltage > 10.5f && curVoltage < 11.8f)) {
+  // 只要实测电池电压 >= 10.5V（绝不因 12V 无电池占位符漏判！），立即休眠切断 DRV8833 输出
+  if (!motorEnabled || pwmPercent <= 0.5f || (batteryPresent && rawBatteryV >= 10.5f)) {
     digitalWrite(PIN_DRV_SLEEP, LOW);
     analogWrite(PIN_DRV_IN1, 0);
     digitalWrite(PIN_DRV_IN2, LOW);
@@ -366,7 +368,7 @@ void readSensors(float dt) {
     if (!motorEnabled) rpmPID.reset();
   }
   #endif
-  float vFactor = (curVoltage > 9.5f) ? (curVoltage / 12.0f) : (curVoltage / 7.4f);
+  float vFactor = batteryPresent ? (rawBatteryV / 7.4f) : 1.0f;
   if (vFactor < 0.6f) vFactor = 0.6f;
   if (vFactor > 1.15f) vFactor = 1.15f;
   float steadyRpm = motorEnabled ? (motorPwm * 30.0f * vFactor) : 0.0f;
@@ -396,12 +398,14 @@ void readSensors(float dt) {
 
   curWaterLevel = (rawWater / 4095.0f) * 100.0f;
 
-  float measuredV = (rawVolt / 4095.0f) * 3.3f * VOLT_DIVIDER_RATIO;
+  rawBatteryV    = (rawVolt / 4095.0f) * 3.3f * VOLT_DIVIDER_RATIO;
+  batteryPresent = (rawBatteryV >= 2.0f);
 #if (BATTERY_CELLS_MODE == 0)
-  // 未接电池（<2.0V）时输出 12.0V 桌面基准避免上位机欠压误报
-  curVoltage = (measuredV < 2.0f) ? 12.0f : measuredV;
+  // 未接电池纯 USB 桌面调试时上报 ~7.80V 2S 标称基准（附微幅抖动防 STUCK 误报）并附带 battery_present=false
+  float benchDither = ((float)(millis() & 7U) - 3.5f) * 0.01f;
+  curVoltage = batteryPresent ? rawBatteryV : (7.80f + benchDither);
 #else
-  curVoltage = measuredV;
+  curVoltage = rawBatteryV;
 #endif
 }
 
@@ -413,8 +417,8 @@ void checkLocalAlarms() {
   if (!mpuOnline) {
     fault = true;
     reason = "MPU6050 LOST";
-  } else if (curVoltage >= 9.6f && curVoltage < 11.8f) {
-    // 实测高于 9.6V 说明误接了 3S 电池，立即触发 DRV8833 过压报警！
+  } else if (batteryPresent && rawBatteryV >= 9.6f) {
+    // 实测电池 >= 9.6V（包含 12V 3S 电池！）无条件报 DRV8833 过压严重故障！
     fault = true;
     reason = "DRV8833 >10V!";
   } else if (fabs(curRoll) > 25.0f) {
@@ -426,7 +430,7 @@ void checkLocalAlarms() {
   } else if (curTemp > 75.0f) {
     fault = true;
     reason = "TEMP HIGH";
-  } else if (curVoltage >= 2.0f && curVoltage < lowVLimit) {
+  } else if ((BATTERY_CELLS_MODE == 2 || batteryPresent) && rawBatteryV < lowVLimit) {
     fault = true;
     reason = "2S LOW VOLT";
   }
@@ -512,7 +516,7 @@ String buildTelemetryJson() {
   json += "},\"targets\":{\"heading\":" + String(targetHeading, 1);
   json += ",\"rpm\":" + String(targetRpm, 1);
   json += ",\"roll\":" + String(targetRoll, 1);
-  json += "},\"alarm_active\":" + String(localAlarm ? "true" : "false") + "}";
+  json += "},\"battery_cells\":2,\"battery_present\":" + String(batteryPresent ? "true" : "false") + ",\"alarm_active\":" + String(localAlarm ? "true" : "false") + "}";
   return json;
 }
 

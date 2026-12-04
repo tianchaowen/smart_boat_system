@@ -82,6 +82,16 @@ class TestShipControlPlatform(unittest.TestCase):
             res = det2.evaluate(dict(base, temp=35.0 + i * 0.8))
         self.assertTrue(any(a["fault_type"] == "DRIFT" and a["channel"] == "temp" for a in res["active_alarms"]))
 
+        # 5. 2S 电池模式自适应阈值（7.8V 正常不误报欠压，11.2V 触发 DRV8833 过压报警）
+        det_2s = FaultDetector()
+        s_2s_ok = dict(base, voltage=7.8)
+        res_2s_ok = det_2s.evaluate(s_2s_ok, frame={"sensors": s_2s_ok, "battery_cells": 2})
+        self.assertEqual(res_2s_ok["channel_status"]["voltage"], "normal")
+
+        s_2s_ov = dict(base, voltage=11.2)
+        res_2s_ov = det_2s.evaluate(s_2s_ov, frame={"sensors": s_2s_ov, "battery_cells": 2})
+        self.assertEqual(res_2s_ov["channel_status"]["voltage"], "critical")
+
     def test_flask_endpoints(self) -> None:
         client = app.test_client()
         self.assertEqual(client.get("/").status_code, 200)

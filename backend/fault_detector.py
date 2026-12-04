@@ -354,18 +354,27 @@ class FaultDetector:
 
             status = "normal"
 
+            # 支持 2S (7.4V + DRV8833 <=10.8V) 与 3S (12V) 自适应阈值
+            warn_low = spec.warn_low
+            crit_low = spec.crit_low
+            warn_high = spec.warn_high
+            crit_high = spec.crit_high
+            if ch == "voltage" and frame and frame.get("battery_cells") == 2:
+                warn_low, crit_low = 7.0, 6.6
+                warn_high, crit_high = 8.6, 10.5
+
             # 2. 越限报警检查（严重越限优先于预警越限）
-            if spec.crit_high is not None and val > spec.crit_high:
+            if crit_high is not None and val > crit_high:
                 self._raise_alarm(
                     ch, "CRIT_HIGH", "critical",
-                    f"{spec.name} 严重超上限 ({val:.2f} > {spec.crit_high} {spec.unit})", val, now,
+                    f"{spec.name} 严重超上限 ({val:.2f} > {crit_high} {spec.unit})", val, now,
                 )
                 self._clear_alarm(ch, "WARN_HIGH")
                 status = "critical"
-            elif spec.crit_low is not None and val < spec.crit_low:
+            elif crit_low is not None and val < crit_low:
                 self._raise_alarm(
                     ch, "CRIT_LOW", "critical",
-                    f"{spec.name} 严重超下限 ({val:.2f} < {spec.crit_low} {spec.unit})", val, now,
+                    f"{spec.name} 严重超下限 ({val:.2f} < {crit_low} {spec.unit})", val, now,
                 )
                 self._clear_alarm(ch, "WARN_LOW")
                 status = "critical"
@@ -373,19 +382,19 @@ class FaultDetector:
                 self._clear_alarm(ch, "CRIT_HIGH")
                 self._clear_alarm(ch, "CRIT_LOW")
 
-                if spec.warn_high is not None and val > spec.warn_high:
+                if warn_high is not None and val > warn_high:
                     self._raise_alarm(
                         ch, "WARN_HIGH", "warning",
-                        f"{spec.name} 偏高预警 ({val:.2f} > {spec.warn_high} {spec.unit})", val, now,
+                        f"{spec.name} 偏高预警 ({val:.2f} > {warn_high} {spec.unit})", val, now,
                     )
                     status = "warning"
                 else:
                     self._clear_alarm(ch, "WARN_HIGH")
 
-                if spec.warn_low is not None and val < spec.warn_low:
+                if warn_low is not None and val < warn_low:
                     self._raise_alarm(
                         ch, "WARN_LOW", "warning",
-                        f"{spec.name} 偏低预警 ({val:.2f} < {spec.warn_low} {spec.unit})", val, now,
+                        f"{spec.name} 偏低预警 ({val:.2f} < {warn_low} {spec.unit})", val, now,
                     )
                     status = "warning"
                 else:

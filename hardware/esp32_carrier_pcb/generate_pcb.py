@@ -1,20 +1,15 @@
 #!/usr/bin/env python3
 """
-ESP32-S3 Smart Boat Carrier PCB Generator (KiCad 7.0) — Rev v2.0 (Exact Purchased BOM)
-Matched 100% to user's actual purchased hardware screenshots:
-  1. YD-ESP32-S3-N16R8 Dual Type-C 44-Pin (2x22, 25.4mm row spacing):
-     - Strictly avoids GPIO35/36/37 (Octal PSRAM), GPIO0/45/46 (Strapping), GPIO19/20 (USB), GPIO48 (RGB)
-     - Uses ADC1-only pins (GPIO4, GPIO5) so Wi-Fi never blocks ADC!
-     - Top Wi-Fi PCB antenna keepout zone
-  2. Red DRV8833 12-Pin Motor Driver (2x6, 15.24mm row spacing):
-     - Safe 2S LiPo (7.4V, <=8.4V) operation (DRV8833 max 10.8V!)
-     - EEP (nSLEEP) pulled LOW via R9 (10k) + GPIO7 via JP_SLP jumper (zero boot spin)
-  3. TPS63070 / XL63070 16x30mm Auto Buck-Boost Module (2x2 pins, X=26.82mm, Y=7.62mm):
-     - Short 5V solder jumper on module -> rock-solid 5.0V for MG90S/SG90 + LCD12864
-     - Isolated from ESP32 5V_IN via JP_5V jumper
-  4. JGA25-370 Gearmotor w/ 6-Pin Hall Encoder (J_MOT_ENC: M-, 3V3, ENC_B, ENC_A, GND, M+)
-     + Optional EC11 4-Pin header in parallel on GPIO41/42
-  5. DS18B20 1-Wire (GPIO15 + 4.7k pull-up R12), Water Pot (GPIO4), ST7920 12864 SPI, S9013 Buzzer
+ESP32-S3 Smart Boat Carrier PCB Generator (KiCad 7.0) — Rev v2.1 (Verified Pinout Edition)
+Fixes every review & real-photo detail:
+  1. DRV8833 16-Pin (TB6612-drop-in style, 2x8, 15.24mm row spacing) TOP-VIEW verified:
+     - Left row  (1..8): VM, NC, GND, AO1, AO2, BO2, BO1, GND
+     - Right row (1..8): NC, AIN2, AIN1, STBY, BIN1, BIN2, NC, GND
+     - STBY pulled LOW via R9 (10k) + JP_SLP to GPIO16 (zero boot spin)
+  2. JGA25-370 6-wire single-ended cable (Pin 1..6: M+[White], 3V3[Blue], ENC_A[Green], ENC_B[Yellow], GND[Black], M-[Red])
+  3. 12864 ST7920 3.3V GPIO compatibility: D2 (1N4148) in series with +5V_BUCK -> LCD_VDD (~4.3V, VIH=3.01V < 3.3V!)
+  4. Strict >= 0.30mm copper clearance against rectangular AND circular pads (fixes +3V3 corner near U_S3_R Pin 1)
+  5. Verified LCSC THT Part Numbers in BOM.csv (female sockets, THT S9013 TO-92, 1N4148 DO-35, etc.)
 """
 
 from __future__ import annotations
@@ -156,8 +151,8 @@ def make_ceramic_cap(
     net1: str,
     net2: str,
     pitch: float = 2.54,
-    desc: str = "100nF 50V 独石/瓷片电容",
-    lcsc: str = "C22296",
+    desc: str = "100nF 50V 直插瓷片/独石电容 (P2.54mm)",
+    lcsc: str = "C106233",
 ) -> CompDef:
     pads = [
         PadDef("1", 0.0, 0.0, net1, 0.8, 1.6, "circle"),
@@ -170,9 +165,8 @@ def make_ceramic_cap(
 def build_components() -> List[CompDef]:
     comps: List[CompDef] = []
 
-    # 1. LCD12864 (ST7920 20-Pin SPI Serial Mode: PSB=GND) at Bottom-Right/Center or Top-Left?
-    # Keep top center (X=41..63, Y=0.5..14.0) 100% COPPER-FREE for ESP32-S3-N16R8 Wi-Fi Antenna!
-    # Place 44-Pin ESP32-S3-N16R8 vertically in Center: X_L=39.0, X_R=64.4, Y=15.0 .. 68.34 (22 pins * 2.54)
+    # 1. YD-ESP32-S3-N16R8 Dual Type-C 44-Pin (2x22, 25.4mm row spacing)
+    #    Antenna at Top (Y=0.2..13.5 keepout), Dual Type-C at Bottom (Y=69.5, C1/JP_5V kept clear on sides!)
     s3_left_nets = [
         "+3V3",        # 1  3V3
         "+3V3",        # 2  3V3
@@ -182,18 +176,18 @@ def build_components() -> List[CompDef]:
         "DRV_IN1",     # 6  GPIO6  (DRV8833 AIN1 PWM)
         "DRV_IN2",     # 7  GPIO7  (DRV8833 AIN2 PWM)
         "TEMP_DQ",     # 8  GPIO15 (DS18B20 1-Wire + 4.7k pull-up)
-        "DRV_SLP_MCU", # 9  GPIO16 (-> JP_SLP -> DRV8833 EEP/nSLEEP)
+        "DRV_SLP_MCU", # 9  GPIO16 (-> JP_SLP -> DRV8833 STBY)
         "SERVO_PWM",   # 10 GPIO17 (Rudder SG90 PWM)
         "FIN_PWM",     # 11 GPIO18 (Fin MG90S PWM)
         "I2C_SDA",     # 12 GPIO8  (MPU6050 SDA)
-        "",            # 13 GPIO3  (JTAG strapping - leave NC)
-        "",            # 14 GPIO46 (Strapping - leave NC)
+        "",            # 13 GPIO3  (JTAG strapping - NC)
+        "",            # 14 GPIO46 (Strapping - NC)
         "I2C_SCL",     # 15 GPIO9  (MPU6050 SCL)
         "",            # 16 GPIO10
         "",            # 17 GPIO11
         "",            # 18 GPIO12
         "",            # 19 GPIO13
-        "BUZZER_CTRL", # 20 GPIO14 (Buzzer S9013 base, safe non-strapping!)
+        "BUZZER_CTRL", # 20 GPIO14 (Buzzer S9013 base)
         "+5V_ESP",     # 21 5V0    (5V IN, isolated via JP_5V)
         "GND",         # 22 GND
     ]
@@ -211,9 +205,9 @@ def build_components() -> List[CompDef]:
         "",            # 11 GPIO37 (Octal PSRAM - DO NOT USE!)
         "",            # 12 GPIO36 (Octal PSRAM - DO NOT USE!)
         "",            # 13 GPIO35 (Octal PSRAM - DO NOT USE!)
-        "",            # 14 GPIO0  (BOOT Strapping - leave NC)
-        "",            # 15 GPIO45 (VDD_SPI Strapping - leave NC)
-        "",            # 16 GPIO48 (Onboard WS2812 RGB LED - leave free!)
+        "",            # 14 GPIO0  (BOOT Strapping - NC)
+        "",            # 15 GPIO45 (VDD_SPI Strapping - NC)
+        "",            # 16 GPIO48 (Onboard WS2812 RGB LED - free)
         "",            # 17 GPIO47
         "LCD_RST",     # 18 GPIO21 (12864 RST)
         "",            # 19 GPIO20 (USB D+)
@@ -222,123 +216,133 @@ def build_components() -> List[CompDef]:
         "GND",         # 22 GND
     ]
     comps.append(make_header(
-        "U_S3_L", "ESP32S3_22P_L", 39.0, 15.0, s3_left_nets, vertical=True,
+        "U_S3_L", "Socket_1x22_F", 39.0, 15.0, s3_left_nets, vertical=True,
         silk_label="ESP32-S3-N16R8 (44P)", label_offset=(12.7, -2.2),
-        desc="22Pin 2.54mm 排母（YD-ESP32-S3-N16R8 左侧，3V3..GND）", lcsc="C2337"
+        desc="1x22P 2.54mm 直插排母（由 1x40P 排母 C492401 剪取，接 ESP32-S3 左侧）", lcsc="C492401"
     ))
     comps.append(make_header(
-        "U_S3_R", "ESP32S3_22P_R", 64.4, 15.0, s3_right_nets, vertical=True,
-        silk_label="DUAL TYPE-C DOWN", label_offset=(-12.7, 56.2),
-        desc="22Pin 2.54mm 排母（YD-ESP32-S3-N16R8 右侧，排距 25.4mm）", lcsc="C2337"
+        "U_S3_R", "Socket_1x22_F", 64.4, 15.0, s3_right_nets, vertical=True,
+        silk_label="TYPE-C PLUG ZONE", label_offset=(-12.7, 56.5),
+        desc="1x22P 2.54mm 直插排母（由 1x40P 排母 C492401 剪取，排距 25.40mm）", lcsc="C492401"
     ))
 
-    # 2. LCD12864 20-Pin Vertical Header along Right Edge (avoids top antenna completely!)
+    # 2. LCD12864 20-Pin Vertical Socket + D2 (1N4148 VDD drop to ~4.3V for 3.3V logic!) + RV1 + R7
     lcd_nets = [
         "GND",         # 1 VSS
-        "+5V_BUCK",    # 2 VDD
+        "LCD_VDD",     # 2 VDD (~4.3V via D2 1N4148 so VIH=3.01V < 3.3V GPIO!)
         "LCD_V0",      # 3 V0
-        "LCD_CS",      # 4 RS/CS (GPIO10)
-        "LCD_SID",     # 5 RW/SID (GPIO11)
-        "LCD_SCLK",    # 6 E/SCLK (GPIO12)
+        "LCD_CS",      # 4 RS/CS (GPIO40)
+        "LCD_SID",     # 5 RW/SID (GPIO39)
+        "LCD_SCLK",    # 6 E/SCLK (GPIO38)
         "", "", "", "", "", "", "", "",  # 7..14 DB0..DB7 NC
         "GND",         # 15 PSB = GND (SPI Serial Mode)
         "",            # 16 NC
-        "LCD_RST",     # 17 RST (GPIO13)
+        "LCD_RST",     # 17 RST (GPIO21)
         "LCD_VOUT",    # 18 VOUT
         "LCD_BLA",     # 19 BLA
         "GND",         # 20 BLK
     ]
     comps.append(make_header(
-        "J_LCD", "LCD12864_20P", 93.5, 14.5, lcd_nets, vertical=True,
+        "J_LCD", "Socket_1x20_F", 93.5, 16.5, lcd_nets, vertical=True,
         silk_label="J_LCD12864", label_offset=(-4.5, -2.5),
-        desc="20Pin 2.54mm 排母（ST7920 12864 串口模式 PSB=GND）", lcsc="C124383"
+        desc="1x20P 2.54mm 直插排母（ST7920 12864 液晶屏，PSB=GND 串口模式）", lcsc="C917972"
+    ))
+    d2_silk = (
+        '    (fp_line (start 5.8 -1.2) (end 5.8 1.2) (stroke (width 0.35) (type solid)) (layer "F.SilkS"))',
+        '    (fp_text user "K" (at 9.1 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))',
+    )
+    comps.append(make_axial(
+        "D2", "1N4148", 68.5, 6.5, "+5V_BUCK", "LCD_VDD", span=7.62, vertical=False,
+        drill=0.8, size=1.6, fp="Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal",
+        desc="1N4148 直插开关二极管 DO-35（降压 ~0.7V 使 12864 VDD=4.3V，完美识别 ESP32 3.3V 信号；若用 3.3V 屏可短接）",
+        lcsc="C2843985", extra_silk=d2_silk
     ))
     comps.append(make_header(
-        "RV1", "10k_POT", 73.0, 8.0, ["LCD_VOUT", "LCD_V0", "GND"], vertical=False,
-        silk_label="RV1 10k", label_offset=(2.5, -2.5),
-        desc="10kΩ 可调电位器（12864 对比度调节）", lcsc="C118956"
+        "RV1", "10k_POT", 79.0, 6.5, ["LCD_VOUT", "LCD_V0", "GND"], vertical=False,
+        silk_label="RV1 10k", label_offset=(2.5, -2.4),
+        desc="10kΩ 3362P 蓝白可调电位器（12864 对比度调节）", lcsc="C118956"
     ))
     comps.append(make_axial(
-        "R7", "10R/0R", 83.0, 8.0, "+5V_BUCK", "LCD_BLA", span=7.62, vertical=False,
-        desc="10Ω 背光限流电阻（屏自带限流时可直接短接）", lcsc="C56202"
+        "R7", "10R", 80.5, 12.0, "+5V_BUCK", "LCD_BLA", span=7.62, vertical=False,
+        desc="10Ω 1/4W 直插电阻（12864 背光限流；屏自带限流时可短接）", lcsc="C61294"
     ))
 
-    # 3. Left-Top: JGA25-370 6-Pin Motor+Encoder Header + EC11 4P + Water Pot + Voltage Divider
-    # Standard JGA25-370 6-pin wire order: 1:M-(White), 2:+3V3(Blue), 3:ENC_B(Yellow), 4:ENC_A(Green), 5:GND(Black), 6:M+(Red)
+    # 3. Left-Top: JGA25-370 6-Wire Cable Header (Verified Photo 2: M+/Vcc/A/B/G/M-) + EC11 + Water Pot + DS18B20 + Divider
+    # Photo 2 exact order: Pin1=M+(White), Pin2=Vcc_3V3(Blue), Pin3=ENC_A(Green), Pin4=ENC_B(Yellow), Pin5=GND(Black), Pin6=M-(Red)
     comps.append(make_header(
-        "J_MENC", "JGA25_370_6P", 7.0, 12.0,
-        ["MOT_A-", "+3V3", "ENC_B", "ENC_A", "GND", "MOT_A+"], vertical=False,
-        silk_label="JGA25-370(M-/3V/B/A/G/M+)", label_offset=(6.3, -2.6),
-        desc="6Pin 2.54mm 接口（直插 JGA25-370 编码器减速电机 6P 线束，霍尔供 3.3V）", lcsc="C124380"
+        "J_MENC", "Header_1x06_M", 6.5, 11.5,
+        ["MOT_A+", "+3V3", "ENC_A", "ENC_B", "GND", "MOT_A-"], vertical=False,
+        silk_label="JGA25(白M+/蓝3V/绿A/黄B/黑G/红M-)", label_offset=(6.3, -2.5),
+        desc="1x6P 2.54mm 排针/XH座（接 JGA25-370 编码器线：1白M+ 2蓝3V3 3绿A 4黄B 5黑GND 6红M-）", lcsc="C49257"
     ))
     comps.append(make_header(
-        "J_EC11", "EC11_4P", 26.5, 12.0, ["+3V3", "GND", "ENC_A", "ENC_B"], vertical=False,
-        silk_label="EC11", label_offset=(3.8, -2.6),
-        desc="4Pin 备选接口（EC11 旋转编码器 3.3V A/B 相）", lcsc="C124378"
+        "J_EC11", "Header_1x04_M", 25.5, 11.5, ["+3V3", "GND", "ENC_A", "ENC_B"], vertical=False,
+        silk_label="EC11", label_offset=(3.8, -2.5),
+        desc="1x4P 2.54mm 直插排针（备选 EC11 旋转编码器 3.3V A/B 相）", lcsc="C49257"
     ))
     comps.append(make_header(
-        "J_WATER", "POT_WATER_3P", 7.0, 19.0, ["+3V3", "WATER_ADC", "GND"], vertical=False,
-        silk_label="WATER_POT(G4)", label_offset=(2.5, -2.5),
-        desc="3Pin 水位电位器焊位（3V3-GPIO4-GND，旋转模拟 0~100% 进水）", lcsc="C118956"
+        "J_WATER", "10k_POT_WATER", 6.5, 18.5, ["+3V3", "WATER_ADC", "GND"], vertical=False,
+        silk_label="WATER_POT(G4)", label_offset=(2.5, -2.4),
+        desc="10kΩ 电位器焊位（3V3-GPIO4-GND，旋转模拟 0~100% 舱底水位）", lcsc="C118956"
     ))
     comps.append(make_header(
-        "J_TEMP", "DS18B20_3P", 18.5, 19.0, ["+3V3", "TEMP_DQ", "GND"], vertical=False,
-        silk_label="DS18B20(G15)", label_offset=(2.5, -2.5),
-        desc="3Pin DS18B20 数字温度模块接口（GPIO15）", lcsc="C124377"
+        "J_TEMP", "Header_1x03_M", 18.0, 18.5, ["+3V3", "TEMP_DQ", "GND"], vertical=False,
+        silk_label="DS18B20(G15)", label_offset=(2.5, -2.4),
+        desc="1x3P 2.54mm 直插排针（接 DS18B20 温度传感器模块，GPIO15）", lcsc="C49257"
     ))
     comps.append(make_axial(
-        "R12", "4.7k", 28.0, 19.0, "+3V3", "TEMP_DQ", span=7.62, vertical=False,
-        desc="4.7kΩ 电阻（DS18B20 单总线上拉）", lcsc="C56209"
+        "R12", "4.7k", 27.5, 18.5, "+3V3", "TEMP_DQ", span=7.62, vertical=False,
+        desc="4.7kΩ 1/4W 直插色环电阻（DS18B20 单总线上拉）", lcsc="C61299"
     ))
     comps.append(make_axial(
-        "R1", "10k", 7.0, 25.5, "VBAT_PROT", "VOLT_ADC", span=7.62, vertical=False,
-        desc="10kΩ 1% 电阻（电池电压分压上臂，倍率 5.545）", lcsc="C56212"
+        "R1", "10k", 6.5, 25.0, "VBAT_PROT", "VOLT_ADC", span=7.62, vertical=False,
+        desc="10kΩ 1/4W 1% 直插电阻（电池分压上臂，倍率 5.545）", lcsc="C61301"
     ))
     comps.append(make_axial(
-        "R2", "2.2k", 18.5, 25.5, "VOLT_ADC", "GND", span=7.62, vertical=False,
-        desc="2.2kΩ 1% 电阻（电池电压分压下臂，GPIO5 ADC1）", lcsc="C56207"
+        "R2", "2.2k", 18.0, 25.0, "VOLT_ADC", "GND", span=7.62, vertical=False,
+        desc="2.2kΩ 1/4W 1% 直插电阻（电池分压下臂，接 GPIO5 ADC1）", lcsc="C61297"
     ))
     comps.append(make_ceramic_cap(
-        "C5", "100nF", 30.0, 25.5, "VOLT_ADC", "GND", pitch=2.54,
-        desc="100nF 滤波电容（GPIO5 电压采样滤波）"
+        "C5", "100nF", 29.5, 25.0, "VOLT_ADC", "GND", pitch=2.54,
+        desc="100nF 直插独石电容（GPIO5 电池采样滤波）"
     ))
 
-    # 4. Mid-Left: Red DRV8833 12-Pin Module (2x6, 15.24mm row spacing) + Safe nSLEEP R9 + JP_SLP
-    # Left row (top->bottom): VCC(VM), GND, AO1, AO2, BO2, BO1
-    # Right row (top->bottom): FLT(ULT), EEP(nSLEEP), BIN2, BIN1, AIN2, AIN1
-    drv_left_nets = ["VBAT_PROT", "GND", "MOT_A+", "MOT_A-", "", ""]
-    drv_right_nets = ["", "DRV_SLP", "", "", "DRV_IN2", "DRV_IN1"]
+    # 4. Mid-Left: Red DRV8833 16-Pin (TB6612 replacement style, 2x8, 15.24mm spacing) — TOP-VIEW MIRRORED!
+    # Verified from Photo 1 bottom silkscreen flipped to Top Component View:
+    #   Left Row  (1..8): VM, NC, GND, AO1, AO2, BO2, BO1, GND
+    #   Right Row (1..8): NC, AIN2, AIN1, STBY, BIN1, BIN2, NC, GND
+    drv_left_nets  = ["VBAT_PROT", "", "GND", "MOT_A+", "MOT_A-", "", "", "GND"]
+    drv_right_nets = ["", "DRV_IN2", "DRV_IN1", "DRV_SLP", "", "", "", "GND"]
     comps.append(make_header(
-        "U_DRV_L", "DRV8833_6P_L", 10.5, 34.5, drv_left_nets, vertical=True,
-        silk_label="DRV8833 (2S<=10.8V!)", label_offset=(7.62, -2.6),
-        desc="6Pin 2.54mm 排母（红色 DRV8833 左侧：VM/GND/AO1/AO2/BO2/BO1）", lcsc="C124378"
+        "U_DRV_L", "Socket_1x08_F", 10.0, 32.0, drv_left_nets, vertical=True,
+        silk_label="DRV8833-16P(VM..GND)", label_offset=(7.62, -2.4),
+        desc="1x8P 2.54mm 直插排母（红色16针DRV8833左排顶视：VM/NC/GND/AO1/AO2/BO2/BO1/GND）", lcsc="C99000"
     ))
     comps.append(make_header(
-        "U_DRV_R", "DRV8833_6P_R", 25.74, 34.5, drv_right_nets, vertical=True,
-        silk_label="FLT..AIN1", label_offset=(0.0, 15.5),
-        desc="6Pin 2.54mm 排母（红色 DRV8833 右侧，排距 15.24mm：FLT/EEP/BIN2/BIN1/AIN2/AIN1）", lcsc="C124378"
+        "U_DRV_R", "Socket_1x08_F", 25.24, 32.0, drv_right_nets, vertical=True,
+        silk_label="NC/AIN2/1/STBY..", label_offset=(2.5, 20.3),
+        desc="1x8P 2.54mm 直插排母（红色16针DRV8833右排顶视，排距15.24mm：NC/AIN2/AIN1/STBY/BIN1/BIN2/NC/GND）", lcsc="C99000"
     ))
     comps.append(make_axial(
-        "R9", "10k", 28.5, 33.5, "DRV_SLP", "GND", span=7.62, vertical=False,
-        desc="10kΩ 电阻（DRV8833 EEP/nSLEEP 默认下拉休眠，防止上电电机自转）", lcsc="C56212"
+        "R9", "10k", 28.5, 32.5, "DRV_SLP", "GND", span=7.62, vertical=False,
+        desc="10kΩ 1/4W 直插电阻（DRV8833 STBY 默认下拉失能，防上电自转）", lcsc="C61301"
     ))
     comps.append(make_header(
-        "JP_SLP", "SLP_EN", 30.5, 41.0, ["DRV_SLP_MCU", "DRV_SLP"], vertical=False,
-        silk_label="JP_SLP", label_offset=(1.27, -2.4),
-        desc="2Pin 跳帽（插上=GPIO16 唤醒 DRV8833；拔掉=强制电机断电休眠）", lcsc="C124375"
+        "JP_SLP", "Jumper_2P", 30.5, 39.5, ["DRV_SLP_MCU", "DRV_SLP"], vertical=False,
+        silk_label="JP_SLP", label_offset=(1.27, -2.3),
+        desc="1x2P 2.54mm 排针+短路帽（插上=GPIO16使能DRV8833；拔掉=硬切断电机输出）", lcsc="C49257"
     ))
 
-    # 5. Lower-Left: TPS63070 / XL63070 16x30mm Auto Buck-Boost Module (Exact footprint from user photo!)
-    # Dimensions from screenshot: 30.00 x 16.00 mm; Left 2x2 pads & Right 2x2 pads, DX = 26.82mm, DY = 7.62+2.54
+    # 5. Lower-Left: TPS63070 / XL63070 16x30mm Auto Buck-Boost Module (26.82mm x 2.54/7.62mm)
     buck_pads = [
-        PadDef("1", 0.0,   0.0,   "VBAT_PROT", 1.0, 1.8, "rect"),   # VIN top
-        PadDef("2", 0.0,   2.54,  "VBAT_PROT", 1.0, 1.8, "circle"), # VIN inner
-        PadDef("3", 0.0,   10.16, "GND",       1.0, 1.8, "circle"), # GND inner
-        PadDef("4", 0.0,   12.70, "GND",       1.0, 1.8, "circle"), # GND bot
-        PadDef("5", 26.82, 0.0,   "+5V_BUCK",  1.0, 1.8, "rect"),   # VOUT top
-        PadDef("6", 26.82, 2.54,  "+5V_BUCK",  1.0, 1.8, "circle"), # VOUT inner
-        PadDef("7", 26.82, 10.16, "GND",       1.0, 1.8, "circle"), # GND inner
-        PadDef("8", 26.82, 12.70, "GND",       1.0, 1.8, "circle"), # GND bot
+        PadDef("1", 0.0,   0.0,   "VBAT_PROT", 1.0, 1.8, "rect"),
+        PadDef("2", 0.0,   2.54,  "VBAT_PROT", 1.0, 1.8, "circle"),
+        PadDef("3", 0.0,   10.16, "GND",       1.0, 1.8, "circle"),
+        PadDef("4", 0.0,   12.70, "GND",       1.0, 1.8, "circle"),
+        PadDef("5", 26.82, 0.0,   "+5V_BUCK",  1.0, 1.8, "rect"),
+        PadDef("6", 26.82, 2.54,  "+5V_BUCK",  1.0, 1.8, "circle"),
+        PadDef("7", 26.82, 10.16, "GND",       1.0, 1.8, "circle"),
+        PadDef("8", 26.82, 12.70, "GND",       1.0, 1.8, "circle"),
     ]
     buck_silk = (
         '    (fp_text user "VIN" (at 2.8 1.2) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))',
@@ -346,137 +350,140 @@ def build_components() -> List[CompDef]:
         '    (fp_text user "SHORT 5V PAD!" (at 13.4 6.5) (layer "F.SilkS") (effects (font (size 0.85 0.85) (thickness 0.15))))',
     )
     comps.append(CompDef(
-        "U_BUCK", "XL63070_5V", "Converter_DCDC:TPS63070_XL63070_30x16mm", 7.5, 52.0,
+        "U_BUCK", "XL63070_5V", "Converter_DCDC:TPS63070_XL63070_30x16mm", 7.5, 54.0,
         buck_pads, (-1.6, -1.65, 28.42, 14.35),
-        "U_BUCK XL63070 (16x30)", (13.4, -2.6),
-        "TPS63070/XL63070 自动升降压模块（上电前务必只短接模块上的 5V 跳线焊盘！）", "", buck_silk
+        "U_BUCK XL63070", (13.4, -2.5),
+        "TPS63070/XL63070 自动升降压模块（自备，装板前仅短接模块上的 5V 焊盘）", "", buck_silk
     ))
 
-    # 6. Bottom Edge: Screw Terminals (Motor 2P + 2S Battery 2P), SW_PWR, D1 (1N5822), C1, JP_5V, C2, C3, C4
+    # 6. Bottom Power Area: Keep X=40..64, Y=69..80 COMPLETELY FREE for Dual Type-C USB plugs!
     comps.append(make_header(
-        "J_MOTOR", "MOTOR_2P", 8.5, 72.5, ["MOT_A+", "MOT_A-"], vertical=False, pitch=5.08,
+        "J_MOTOR", "Terminal_2P_5.08", 8.0, 73.5, ["MOT_A+", "MOT_A-"], vertical=False, pitch=5.08,
         drill=1.3, size=2.4, silk_label="J_MOTOR", label_offset=(2.54, -3.2),
-        desc="2Pin 5.08mm 螺钉端子（备选电机电源线接口，与 J_MENC 并联）", lcsc="C8465",
+        desc="2P 5.08mm 螺钉接线端子（备选两线马达接口，与 J_MENC M+/M- 并联）", lcsc="C8465",
         extra_silk=(
             '    (fp_text user "M+" (at 0 -2.1) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))',
             '    (fp_text user "M-" (at 5.08 -2.1) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))',
         ),
     ))
     comps.append(make_header(
-        "J_BAT", "BAT_2S_7V4", 20.5, 72.5, ["VBAT_RAW", "GND"], vertical=False, pitch=5.08,
+        "J_BAT", "Terminal_2P_5.08", 19.0, 73.5, ["VBAT_RAW", "GND"], vertical=False, pitch=5.08,
         drill=1.3, size=2.4, silk_label="2S 7.4V ONLY!", label_offset=(2.54, -3.2),
-        desc="2Pin 5.08mm 螺钉端子（接 2S 7.4V 锂电！DRV8833 严禁超 10.8V！）", lcsc="C8465",
+        desc="2P 5.08mm 螺钉接线端子（仅限 2S 7.4V 锂电池！DRV8833 严禁超 10.8V！）", lcsc="C8465",
         extra_silk=(
             '    (fp_text user "+" (at 0 -2.1) (layer "F.SilkS") (effects (font (size 1.0 1.0) (thickness 0.18))))',
             '    (fp_text user "-" (at 5.08 -2.1) (layer "F.SilkS") (effects (font (size 1.0 1.0) (thickness 0.18))))',
         ),
     ))
     comps.append(make_header(
-        "SW_PWR", "PWR_SW_2P", 32.0, 73.0, ["VBAT_RAW", "VBAT"], vertical=False,
+        "SW_PWR", "Header_1x02_M", 29.0, 73.5, ["VBAT_RAW", "VBAT"], vertical=False,
         drill=1.1, size=2.0, silk_label="SW_PWR", label_offset=(1.27, -2.5),
-        desc="2Pin 电源总开关接口", lcsc="C124375"
+        desc="2P 电源总开关接口（串联在电池正极入口）", lcsc="C49257"
     ))
     d1_cathode_silk = (
-        '    (fp_line (start 7.8 -1.5) (end 7.8 1.5) (stroke (width 0.45) (type solid)) (layer "F.SilkS"))',
-        '    (fp_line (start 8.3 -1.5) (end 8.3 1.5) (stroke (width 0.45) (type solid)) (layer "F.SilkS"))',
-        '    (fp_text user "A" (at -1.8 0) (layer "F.SilkS") (effects (font (size 0.9 0.9) (thickness 0.16))))',
-        '    (fp_text user "K" (at 11.9 0) (layer "F.SilkS") (effects (font (size 0.9 0.9) (thickness 0.16))))',
+        '    (fp_line (start -1.5 7.8) (end 1.5 7.8) (stroke (width 0.45) (type solid)) (layer "F.SilkS"))',
+        '    (fp_line (start -1.5 8.3) (end 1.5 8.3) (stroke (width 0.45) (type solid)) (layer "F.SilkS"))',
+        '    (fp_text user "A" (at 0 -1.9) (layer "F.SilkS") (effects (font (size 0.85 0.85) (thickness 0.15))))',
+        '    (fp_text user "K" (at 0 11.9) (layer "F.SilkS") (effects (font (size 0.85 0.85) (thickness 0.15))))',
     )
     comps.append(make_axial(
-        "D1", "1N5822", 40.5, 74.0, "VBAT", "VBAT_PROT", span=10.16, vertical=False,
-        drill=1.2, size=2.2, fp="Diode_THT:D_DO-201AD_P10.16mm_Horizontal",
-        desc="1N5822 3A 肖特基防反接二极管（银环朝 K/2脚）", lcsc="C8670",
-        extra_silk=d1_cathode_silk,
+        "D1", "1N5822", 36.5, 70.0, "VBAT", "VBAT_PROT", span=6.5, vertical=True,
+        drill=1.2, size=2.2, fp="Diode_THT:D_DO-201AD_P5.08mm_Vertical_AnodeUp",
+        desc="1N5822 3A 40V 直插肖特基防反接二极管（立式焊装：阳极A在1脚朝上，银环阴极K插2脚朝下）", lcsc="C78505",
+        extra_silk=(
+            '    (fp_circle (center 0 6.5) (end 1.9 6.5) (stroke (width 0.25) (type solid)) (fill none) (layer "F.SilkS"))',
+            '    (fp_text user "A" (at -2.1 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))',
+            '    (fp_text user "K" (at -2.1 6.5) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))',
+        ),
     ))
     comps.append(make_radial_cap(
-        "C1", "470uF/25V", 56.5, 73.5, "VBAT_PROT", "GND", pitch=3.5, radius=4.0,
-        desc="470uF 25V 电解电容（电机母线储能）", lcsc="C72506"
+        "C1", "470uF/25V", 29.0, 46.5, "VBAT_PROT", "GND", pitch=3.5, radius=4.0,
+        desc="470uF 25V 直插电解电容 8x12mm P3.5mm（电机母线滤波）", lcsc="C72506"
     ))
     comps.append(make_header(
-        "JP_5V", "5V_SEL", 66.0, 73.5, ["+5V_BUCK", "+5V_ESP"], vertical=False,
+        "JP_5V", "Jumper_2P", 69.0, 73.5, ["+5V_BUCK", "+5V_ESP"], vertical=False,
         silk_label="JP_5V(USB:OFF)", label_offset=(1.27, -2.5),
-        desc="2Pin 5V 供电跳帽（插 Type-C 调试时拔掉；电池独立航行时插上）", lcsc="C124375"
+        desc="1x2P 5V 供电隔离跳帽（插 Type-C 调试时拔掉；电池独立航行时插上）", lcsc="C49257"
     ))
     comps.append(make_radial_cap(
-        "C2", "470uF/16V", 75.5, 73.5, "+5V_BUCK", "GND", pitch=3.5, radius=4.0,
-        desc="470uF 16V 电解电容（5V 舵机防重启储能）", lcsc="C72504"
+        "C2", "470uF/16V", 78.5, 73.5, "+5V_BUCK", "GND", pitch=3.5, radius=4.0,
+        desc="470uF 16V 直插电解电容 8x12mm P3.5mm（5V 舵机防重启储能）", lcsc="C72504"
     ))
     comps.append(make_ceramic_cap(
-        "C3", "100nF", 83.5, 73.5, "+5V_BUCK", "GND", pitch=2.54,
-        desc="100nF 5V 高频退耦电容"
+        "C3", "100nF", 86.5, 73.5, "+5V_BUCK", "GND", pitch=2.54,
+        desc="100nF 5V 高频退耦直插电容"
     ))
     comps.append(make_ceramic_cap(
         "C4", "100nF", 30.0, 5.5, "+3V3", "GND", pitch=2.54,
-        desc="100nF 3.3V 高频退耦电容"
+        desc="100nF 3.3V 高频退耦直插电容"
     ))
 
-    # 7. Right-Mid Column (X = 71..88): MPU6050 + MG90S/SG90 Dual Servos + LEDs + S9013 Buzzer
+    # 7. Right-Mid Column: MPU6050 + MG90S/SG90 Dual Servos + LEDs + THT S9013 Buzzer
     mpu_nets = ["+3V3", "GND", "I2C_SCL", "I2C_SDA", "", "", "GND", ""]
     comps.append(make_header(
-        "J_MPU", "MPU6050_8P", 72.0, 15.0, mpu_nets, vertical=False,
-        silk_label="MPU6050(3V/G/SCL/SDA..)", label_offset=(8.8, -2.5),
-        desc="8Pin 排母（GY-521 MPU6050：SCL=GPIO9, SDA=GPIO8, AD0=GND）", lcsc="C124379"
+        "J_MPU", "Socket_1x08_F", 71.5, 17.5, mpu_nets, vertical=False,
+        silk_label="MPU6050(3V/G/SCL/SDA..)", label_offset=(8.8, -2.4),
+        desc="1x8P 2.54mm 直插排母（GY-521 MPU6050：SCL=GPIO9, SDA=GPIO8, AD0=GND）", lcsc="C99000"
     ))
     comps.append(make_header(
-        "J_FIN", "FIN_MG90S", 72.0, 22.5, ["GND", "+5V_BUCK", "FIN_PWM"], vertical=False,
-        silk_label="FIN_MG90S(G18)", label_offset=(2.5, -2.4),
-        desc="3Pin 舵机排针（主动减摇鳍 MG90S：棕GND-红5V-橙GPIO18）", lcsc="C124377"
+        "J_FIN", "Header_1x03_M", 72.0, 24.5, ["GND", "+5V_BUCK", "FIN_PWM"], vertical=False,
+        silk_label="FIN_MG90S(G18)", label_offset=(2.5, -2.3),
+        desc="1x3P 舵机排针（主动减摇鳍 MG90S 180°位置型：棕GND-红5V-橙GPIO18）", lcsc="C49257"
     ))
     comps.append(make_header(
-        "J_RUDDER", "RUD_SG90", 82.0, 22.5, ["GND", "+5V_BUCK", "SERVO_PWM"], vertical=False,
-        silk_label="RUD_SG90(G17)", label_offset=(2.5, -2.4),
-        desc="3Pin 舵机排针（转向舵 SG90：棕GND-红5V-橙GPIO17）", lcsc="C124377"
+        "J_RUDDER", "Header_1x03_M", 82.0, 24.5, ["GND", "+5V_BUCK", "SERVO_PWM"], vertical=False,
+        silk_label="RUD_SG90(G17)", label_offset=(2.5, -2.3),
+        desc="1x3P 舵机排针（转向舵 SG90 180°位置型：棕GND-红5V-橙GPIO17）", lcsc="C49257"
     ))
-
     comps.append(make_axial(
-        "R4", "330R", 71.5, 30.0, "LED_OK", "LED_OK_A", span=7.62, vertical=False,
-        desc="330Ω 绿灯限流电阻（GPIO1）", lcsc="C56204"
+        "R4", "330R", 71.5, 31.5, "LED_OK", "LED_OK_A", span=7.62, vertical=False,
+        desc="330Ω 1/4W 直插电阻（正常绿灯限流，GPIO1）", lcsc="C61295"
     ))
     comps.append(CompDef(
-        "D_OK", "LED_GREEN", "LED_THT:LED_D5.0mm", 83.5, 30.0,
+        "D_OK", "LED_GREEN_5mm", "LED_THT:LED_D5.0mm", 83.5, 31.5,
         [PadDef("1", 0.0, 0.0, "LED_OK_A", 0.9, 1.7, "rect"), PadDef("2", 2.54, 0.0, "GND", 0.9, 1.7, "circle")],
-        (-1.8, -2.6, 4.3, 2.6), "D_OK", (1.27, -3.1), "5mm 绿色 LED", "C2286"
+        (-1.8, -2.6, 4.3, 2.6), "D_OK", (1.27, -3.1), "5mm 绿色直插圆头 LED", "C72043"
     ))
     comps.append(make_axial(
-        "R3", "330R", 71.5, 36.5, "LED_ALARM", "LED_ALM_A", span=7.62, vertical=False,
-        desc="330Ω 红灯限流电阻（GPIO2）", lcsc="C56204"
+        "R3", "330R", 71.5, 38.0, "LED_ALARM", "LED_ALM_A", span=7.62, vertical=False,
+        desc="330Ω 1/4W 直插电阻（报警红灯限流，GPIO2）", lcsc="C61295"
     ))
     comps.append(CompDef(
-        "D_ALM", "LED_RED", "LED_THT:LED_D5.0mm", 83.5, 36.5,
+        "D_ALM", "LED_RED_5mm", "LED_THT:LED_D5.0mm", 83.5, 38.0,
         [PadDef("1", 0.0, 0.0, "LED_ALM_A", 0.9, 1.7, "rect"), PadDef("2", 2.54, 0.0, "GND", 0.9, 1.7, "circle")],
-        (-1.8, -2.6, 4.3, 2.6), "D_ALM", (1.27, -3.1), "5mm 红色 LED", "C2288"
+        (-1.8, -2.6, 4.3, 2.6), "D_ALM", (1.27, -3.1), "5mm 红色直插圆头 LED", "C72041"
     ))
     comps.append(make_axial(
-        "R5", "1k", 71.5, 43.0, "BUZZER_CTRL", "Q1_B", span=7.62, vertical=False,
-        desc="1kΩ S9013 基极限流电阻（GPIO14）", lcsc="C56205"
+        "R5", "1k", 71.5, 44.5, "BUZZER_CTRL", "Q1_B", span=7.62, vertical=False,
+        desc="1kΩ 1/4W 直插电阻（S9013 基极限流，GPIO14）", lcsc="C61296"
     ))
     comps.append(make_axial(
-        "R6", "10k", 71.5, 49.0, "BUZZER_CTRL", "GND", span=7.62, vertical=False,
-        desc="10kΩ 蜂鸣器基极下拉防误响电阻", lcsc="C56212"
+        "R6", "10k", 71.5, 50.5, "BUZZER_CTRL", "GND", span=7.62, vertical=False,
+        desc="10kΩ 1/4W 直插电阻（GPIO14 下拉防误响）", lcsc="C61301"
     ))
     comps.append(CompDef(
-        "Q1", "S9013", "Package_TO_SOT_THT:TO-92_Inline", 82.5, 45.5,
+        "Q1", "S9013_TO92", "Package_TO_SOT_THT:TO-92_Inline", 82.5, 47.0,
         [
             PadDef("1", 0.0, 0.0, "GND", 0.8, 1.5, "rect"),
             PadDef("2", 2.54, 0.0, "Q1_B", 0.8, 1.5, "circle"),
             PadDef("3", 5.08, 0.0, "BZ_NEG", 0.8, 1.5, "circle"),
         ],
-        (-1.5, -2.0, 6.6, 2.0), "Q1 S9013", (2.54, -2.8), "S9013 NPN 三极管", "C2146"
+        (-1.5, -2.0, 6.6, 2.0), "Q1 S9013", (2.54, -2.8), "S9013 TO-92 直插三极管 NPN (E-B-C)", "C6749"
     ))
     comps.append(CompDef(
-        "BZ1", "BUZZER_5V", "Buzzer_Beeper:Buzzer_12x9.5RM7.6", 76.0, 59.5,
+        "BZ1", "BUZZER_5V_THT", "Buzzer_Beeper:Buzzer_12x9.5RM7.6", 76.0, 60.5,
         [
             PadDef("1", 0.0, 0.0, "+5V_BUCK", 0.9, 1.8, "rect"),
             PadDef("2", 7.62, 0.0, "BZ_NEG", 0.9, 1.8, "circle"),
         ],
-        (-2.5, -5.8, 10.1, 5.8), "BZ1 5V", (3.8, -6.5), "12mm 5V 有源蜂鸣器", "C94599"
+        (-2.5, -5.8, 10.1, 5.8), "BZ1 5V", (3.8, -6.5), "12x9.5mm 5V 两脚直插有源蜂鸣器 (RM7.62mm)", "C94599"
     ))
 
     return comps
 
 
 # =============================================================================
-# 2. 2-Layer Grid Autorouter (A* on 0.5mm grid, F.Cu + B.Cu + Vias)
+# 2. 2-Layer Grid Autorouter (Strict Rectangular + Circular Pad Clearance)
 # =============================================================================
 
 @dataclass
@@ -499,6 +506,15 @@ class ViaDef:
     drill: float = 0.4
 
 
+def pad_copper_distance(mx: float, my: float, px: float, py: float, half_size: float, shape: str) -> float:
+    """Exact Euclidean distance from point (mx,my) to pad copper boundary (rect vs circle)."""
+    if shape == "rect":
+        dx = max(0.0, abs(mx - px) - half_size)
+        dy = max(0.0, abs(my - py) - half_size)
+        return math.hypot(dx, dy)
+    return max(0.0, math.hypot(mx - px, my - py) - half_size)
+
+
 def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], List[str]]:
     step = 0.5
     gw = int(BOARD_W / step) + 1
@@ -511,11 +527,11 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
         return (round(gx * step, 3), round(gy * step, 3))
 
     net_pads: Dict[str, List[Tuple[float, float]]] = {}
-    all_pads: List[Tuple[float, float, float, str]] = []
+    all_pads: List[Tuple[float, float, float, str, str]] = []
     for c in comps:
         for p in c.pads:
             px, py = round(c.x + p.rx, 3), round(c.y + p.ry, 3)
-            all_pads.append((px, py, p.size / 2.0, p.net))
+            all_pads.append((px, py, p.size / 2.0, p.net, p.shape))
             if p.net:
                 net_pads.setdefault(p.net, []).append((px, py))
 
@@ -523,15 +539,17 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
     occ: List[Dict[Tuple[int, int], str]] = [{}, {}]
     via_occ: Dict[Tuple[int, int], str] = {}
 
+    # Pre-mark pad clearance zones with exact rect/circle distance >= 0.72mm from copper edge
+    # (0.72mm - 0.40mm half-width of 0.8mm power trace = >= 0.32mm guaranteed copper-to-copper gap!)
     pad_owner: Dict[Tuple[int, int], Set[str]] = {}
-    for px, py, rad, net in all_pads:
-        clear = rad + 0.72
-        gx0, gy0 = to_g(px - clear, py - clear)
-        gx1, gy1 = to_g(px + clear, py + clear)
+    for px, py, hs, net, shape in all_pads:
+        margin = hs + 0.85
+        gx0, gy0 = to_g(px - margin, py - margin)
+        gx1, gy1 = to_g(px + margin, py + margin)
         for gx in range(max(0, gx0), min(gw, gx1 + 1)):
             for gy in range(max(0, gy0), min(gh, gy1 + 1)):
                 mx, my = to_mm(gx, gy)
-                if math.hypot(mx - px, my - py) <= clear:
+                if pad_copper_distance(mx, my, px, py, hs, shape) < 0.72:
                     pad_owner.setdefault((gx, gy), set()).add(net or "__NC__")
 
     hole_blocked: Set[Tuple[int, int]] = set()
@@ -542,13 +560,13 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
                 if math.hypot(mx - hx, my - hy) <= 3.5:
                     hole_blocked.add((gx, gy))
 
-    # Top Wi-Fi antenna keepout zone right at top board edge above ESP32-S3-N16R8 (X=41..62.5, Y=0..13.5)
+    # Top Wi-Fi antenna keepout zone (X=41..62.5, Y=0..13.2)
     for gx in range(int(41.0 / step), int(62.5 / step) + 1):
-        for gy in range(0, int(13.5 / step) + 1):
+        for gy in range(0, int(13.2 / step) + 1):
             hole_blocked.add((gx, gy))
 
-    power_nets = {"VBAT_RAW", "VBAT", "VBAT_PROT", "+5V_BUCK", "+5V_ESP", "+3V3", "MOT_A+", "MOT_A-"}
-    route_order = [n for n in ["VBAT_RAW", "VBAT", "VBAT_PROT", "MOT_A+", "MOT_A-", "+5V_BUCK", "+5V_ESP", "+3V3"] if n in net_pads]
+    power_nets = {"VBAT_RAW", "VBAT", "VBAT_PROT", "+5V_BUCK", "+5V_ESP", "+3V3", "LCD_VDD", "MOT_A+", "MOT_A-"}
+    route_order = [n for n in ["VBAT_RAW", "VBAT", "VBAT_PROT", "MOT_A+", "MOT_A-", "+5V_BUCK", "LCD_VDD", "+5V_ESP", "+3V3"] if n in net_pads]
     signal_nets = [n for n in sorted(net_pads.keys()) if n not in power_nets and n != "GND"]
 
     def net_span(n: str) -> float:
@@ -570,7 +588,7 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
         owners = pad_owner.get((gx, gy))
         if owners and any(o != net for o in owners):
             return True
-        halo = 2 if width >= 0.8 else 1
+        halo = 2 if width >= 0.7 else 1
         for dx in range(-halo, halo + 1):
             for dy in range(-halo, halo + 1):
                 o = occ[layer].get((gx + dx, gy + dy))
@@ -591,7 +609,7 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
 
         dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]
         expansions = 0
-        while pq and expansions < 65000:
+        while pq and expansions < 70000:
             _, g, cx, cy, cl = heapq.heappop(pq)
             if (cx, cy) == goal:
                 path: List[Tuple[int, int, int]] = [(cx, cy, cl)]
@@ -650,7 +668,7 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
         pts = net_pads[net]
         if len(pts) < 2:
             continue
-        width = 0.8 if net in power_nets else 0.35
+        width = 0.75 if net in power_nets else 0.35
         connected = [pts[0]]
         remaining = list(pts[1:])
         while remaining:
@@ -741,7 +759,7 @@ def write_kicad_pro() -> None:
         "net_settings": {
             "classes": [
                 {"name": "Default", "clearance": 0.2, "track_width": 0.35, "via_diameter": 0.8, "via_drill": 0.4},
-                {"name": "Power", "clearance": 0.25, "track_width": 0.8, "via_diameter": 1.0, "via_drill": 0.5},
+                {"name": "Power", "clearance": 0.25, "track_width": 0.75, "via_diameter": 1.0, "via_drill": 0.5},
             ]
         },
     }
@@ -761,7 +779,7 @@ def write_kicad_pcb(comps: List[CompDef], tracks: List[TrackSeg], vias: List[Via
         '  (title_block',
         '    (title "Smart Boat System - ESP32-S3-N16R8 Carrier PCB")',
         '    (date "2026-12-03")',
-        '    (rev "v2.0")',
+        '    (rev "v2.1")',
         '    (company "HEU Smart Boat System")',
         '  )',
         '  (layers',
@@ -799,10 +817,10 @@ def write_kicad_pcb(comps: List[CompDef], tracks: List[TrackSeg], vias: List[Via
             lines.append(f'  (net {nid} "{n}")')
 
     lines.append(f'  (gr_rect (start 0 0) (end {BOARD_W} {BOARD_H}) (stroke (width 0.15) (type solid)) (fill none) (layer "Edge.Cuts") (tstamp {uid()}))')
-    lines.append(f'  (gr_text "S3-N16R8 v2.0" (at 18 3.2) (layer "F.SilkS") (effects (font (size 1.2 1.2) (thickness 0.22))) (tstamp {uid()}))')
+    lines.append(f'  (gr_text "S3-N16R8 v2.1" (at 18 3.0) (layer "F.SilkS") (effects (font (size 1.2 1.2) (thickness 0.22))) (tstamp {uid()}))')
     lines.append(f'  (gr_text "WIFI ANTENNA KEEPOUT" (at 51.7 6.8) (layer "F.SilkS") (effects (font (size 0.95 0.95) (thickness 0.17))) (tstamp {uid()}))')
     lines.append(f'  (gr_rect (start 41.0 0.8) (end 62.5 13.0) (stroke (width 0.15) (type dash)) (fill none) (layer "F.SilkS") (tstamp {uid()}))')
-    lines.append(f'  (gr_text "ESP32-S3-N16R8 (44P) | DRV8833 (2S<=10.8V) | XL63070 5V | JGA25-370 | v2.0" (at 50 78.2) (layer "B.SilkS") (effects (font (size 1.0 1.0) (thickness 0.18)) (justify mirror)) (tstamp {uid()}))')
+    lines.append(f'  (gr_text "ESP32-S3-N16R8 | DRV8833-16P(2S<=10.8V) | XL63070 | 12864(D2=4.3V) | v2.1" (at 50 78.2) (layer "B.SilkS") (effects (font (size 0.95 0.95) (thickness 0.18)) (justify mirror)) (tstamp {uid()}))')
 
     for idx, (hx, hy) in enumerate([(5.0, 5.0), (95.0, 5.0), (5.0, 75.0), (95.0, 75.0)], start=1):
         lines.extend([
@@ -856,7 +874,6 @@ def write_kicad_pcb(comps: List[CompDef], tracks: List[TrackSeg], vias: List[Via
             '    (polygon (pts (xy 0.5 0.5) (xy 99.5 0.5) (xy 99.5 79.5) (xy 0.5 79.5)))',
             '  )',
         ])
-    # Top edge Wi-Fi antenna keepout rule area (0 copper pour, 0 tracks)
     lines.extend([
         f'  (zone (net 0) (net_name "") (layers "F.Cu" "B.Cu") (tstamp {uid()}) (hatch edge 0.5)',
         '    (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) (footprints allowed))',
@@ -876,7 +893,7 @@ def write_kicad_sch(comps: List[CompDef]) -> None:
         '  (title_block',
         '    (title "Smart Boat System - ESP32-S3-N16R8 Carrier Schematic")',
         '    (date "2026-12-03")',
-        '    (rev "v2.0")',
+        '    (rev "v2.1")',
         '    (company "HEU Smart Boat System")',
         '  )',
         '  (lib_symbols',
@@ -916,10 +933,10 @@ def write_kicad_sch(comps: List[CompDef]) -> None:
         "C3": (30.48, 180.34),
         "C4": (30.48, 198.12),
         "J_MOTOR": (30.48, 218.44),
-        "U_DRV_L": (86.36, 175.26),
-        "U_DRV_R": (127.00, 175.26),
-        "R9": (86.36, 218.44),
-        "JP_SLP": (127.00, 218.44),
+        "U_DRV_L": (86.36, 170.18),
+        "U_DRV_R": (127.00, 170.18),
+        "R9": (86.36, 223.52),
+        "JP_SLP": (127.00, 223.52),
         "J_MENC": (86.36, 35.56),
         "J_EC11": (127.00, 35.56),
         "J_WATER": (86.36, 68.58),
@@ -928,12 +945,13 @@ def write_kicad_sch(comps: List[CompDef]) -> None:
         "R1": (86.36, 114.30),
         "R2": (86.36, 134.62),
         "C5": (127.00, 134.62),
-        "J_MPU": (127.00, 63.50),
+        "J_MPU": (127.00, 60.96),
         "U_S3_L": (182.88, 40.64),
         "U_S3_R": (233.68, 40.64),
         "J_LCD": (292.10, 35.56),
-        "RV1": (342.90, 35.56),
-        "R7": (342.90, 60.96),
+        "D2": (342.90, 35.56),
+        "RV1": (342.90, 55.88),
+        "R7": (342.90, 81.28),
         "J_FIN": (292.10, 116.84),
         "J_RUDDER": (342.90, 116.84),
         "R4": (292.10, 147.32),
@@ -947,12 +965,12 @@ def write_kicad_sch(comps: List[CompDef]) -> None:
     }
 
     for title, tx, ty in [
-        ("1. 2S POWER & XL63070 & DRV8833", 20.32, 22.86),
+        ("1. 2S POWER & XL63070 & DRV8833-16P", 20.32, 22.86),
         ("2. JGA25-370 / DS18B20 / MPU6050", 83.82, 22.86),
         ("3. YD-ESP32-S3-N16R8 (44-PIN)", 177.8, 22.86),
-        ("4. LCD12864 (SPI) / SERVOS / ALARM", 287.02, 22.86),
+        ("4. LCD12864 (D2=4.3V) / SERVOS / ALARM", 287.02, 22.86),
     ]:
-        lines.append(f'  (text "{title}" (at {tx} {ty} 0) (effects (font (size 1.7 1.7) bold) (justify left)) (uuid {uid()}))')
+        lines.append(f'  (text "{title}" (at {tx} {ty} 0) (effects (font (size 1.65 1.65) bold) (justify left)) (uuid {uid()}))')
 
     for c in comps:
         sx, sy = placements[c.ref]
@@ -998,7 +1016,7 @@ def main() -> None:
     write_kicad_sch(comps)
     write_kicad_pcb(comps, tracks, vias)
     write_bom(comps)
-    print(f"Generated v2.0 (ESP32-S3-N16R8 + DRV8833 + XL63070 + JGA25-370): {len(comps)} comps, {len(tracks)} segs, {len(vias)} vias.")
+    print(f"Generated v2.1: {len(comps)} comps, {len(tracks)} segs, {len(vias)} vias.")
     if failed:
         print("FAILED ROUTES:", failed)
     else:
