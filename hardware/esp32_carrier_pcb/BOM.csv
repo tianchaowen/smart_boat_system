@@ -13,8 +13,8 @@ R12,4.7k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61299,
 R1,10k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61301,10kΩ 1/4W 1% 直插电阻（电池分压上臂，倍率 5.545）
 R2,2.2k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61297,2.2kΩ 1/4W 1% 直插电阻（电池分压下臂，接 GPIO5 ADC1）
 C5,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm,1,C106233,100nF 直插独石电容（GPIO5 电池采样滤波）
-U_DRV_L,Socket_1x08_F,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,C99000,1x8P 2.54mm 直插排母（红色16针DRV8833左排顶视：VM/NC/GND/AO1/AO2/BO2/BO1/GND）
-U_DRV_R,Socket_1x08_F,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,C99000,1x8P 2.54mm 直插排母（红色16针DRV8833右排顶视，排距15.24mm：NC/AIN2/AIN1/STBY/BIN1/BIN2/NC/GND）
+U_DRV_L,Socket_1x08_F,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,C99000,"1x8P 2.54mm 直插排母（红色16针DRV8833左排顶视：VM/NC/GND/AO1/AO2/BO2/BO1/GND；并联模式 AO1=BO1, AO2=BO2）"
+U_DRV_R,Socket_1x08_F,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,C99000,"1x8P 2.54mm 直插排母（红色16针DRV8833右排顶视，排距15.24mm：NC/AIN2/AIN1/STBY/BIN1/BIN2/NC/GND；并联模式 AIN1=BIN1, AIN2=BIN2）"
 R9,10k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61301,10kΩ 1/4W 直插电阻（DRV8833 STBY 默认下拉失能，防上电自转）
 JP_SLP,Jumper_2P,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,C49257,1x2P 2.54mm 排针+短路帽（插上=GPIO16使能DRV8833；拔掉=硬切断电机输出）
 U_BUCK,XL63070_5V,Converter_DCDC:TPS63070_XL63070_30x16mm,1,,TPS63070/XL63070 自动升降压模块（自备，装板前仅短接模块上的 5V 焊盘）
