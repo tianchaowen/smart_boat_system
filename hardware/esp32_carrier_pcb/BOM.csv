@@ -1,40 +1,43 @@
 ﻿Designator,Comment,Footprint,Quantity,LCSC Part #,Description
-U_S3_L,Socket_1x22_F,Connector_PinHeader_2.54mm:PinHeader_1x22_P2.54mm_Vertical,1,C492401,1x22P 2.54mm 直插排母（由 1x40P 排母 C492401 剪取，接 ESP32-S3 左侧）
-U_S3_R,Socket_1x22_F,Connector_PinHeader_2.54mm:PinHeader_1x22_P2.54mm_Vertical,1,C492401,1x22P 2.54mm 直插排母（由 1x40P 排母 C492401 剪取，排距 25.40mm）
-J_LCD,Socket_1x20_F,Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical,1,C917972,1x20P 2.54mm 直插排母（ST7920 12864 液晶屏，PSB=GND 串口模式）
-D2,1N4148,Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal,1,C2843985,1N4148 直插开关二极管 DO-35（降压 ~0.7V 使 12864 VDD=4.3V，完美识别 ESP32 3.3V 信号；若用 3.3V 屏可短接）
-RV1,10k_POT,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C118956,10kΩ 3362P 蓝白可调电位器（12864 对比度调节）
-R7,10R,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61294,10Ω 1/4W 直插电阻（12864 背光限流；屏自带限流时可短接）
-J_MENC,Header_1x06_M,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical,1,C49257,1x6P 2.54mm 排针/XH座（接 JGA25-370 编码器线：1白M+ 2蓝3V3 3绿A 4黄B 5黑GND 6红M-）
-J_EC11,Header_1x04_M,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,1,C49257,1x4P 2.54mm 直插排针（备选 EC11 旋转编码器 3.3V A/B 相）
-J_WATER,10k_POT_WATER,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C118956,10kΩ 电位器焊位（3V3-GPIO4-GND，旋转模拟 0~100% 舱底水位）
+U_S3_L,Socket_1x22_F,Connector_PinHeader_2.54mm:PinHeader_1x22_P2.54mm_Vertical,1,,1x22P 2.54mm 直插排母（可由 1x40P 排母剪取，按规格采购）
+U_S3_R,Socket_1x22_F,Connector_PinHeader_2.54mm:PinHeader_1x22_P2.54mm_Vertical,1,,1x22P 2.54mm 直插排母（排距 25.40mm，按规格采购）
+J_LCD,Socket_1x20_F,Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical,1,,1x20P 2.54mm 直插排母（ST7920 12864 液晶屏，PSB=GND 串口模式，按规格采购）
+U_LVL,SN74AHCT125N,Package_DIP:DIP-14_W7.62mm_Socket,1,,SN74AHCT125N DIP-14 四路电平转换芯片 + 14P IC 座（5V屏插芯片+JP_LCD选5V；3.3V屏拔芯片短接2-3/5-6/8-9/11-12+JP_LCD选3V）
+C6,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm,1,,100nF 50V 直插独石电容（U_LVL 74AHCT125 电源退耦，紧邻 Pin 14）
+JP_LCD_PWR,Jumper_3P,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C49257,1x3P 2.54mm 排针+短路帽（1-2=5V屏供电；2-3=3.3V屏供电；拔掉=断电）
+RV1,10k_3362P,Potentiometer_THT:Potentiometer_Bourns_3362P_Vertical,1,C118956,10kΩ 3362P 蓝白可调电位器（品字形交错三脚，12864 对比度调节；屏自带电位器时可不焊）
+R7,33R,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,,33Ω 1/4W 直插电阻（12864 背光限流，5V下功耗~0.11W；屏自带限流时可短接）
+J_MENC,Header_1x06_M,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical,1,,1x6P 2.54mm 排针/XH座（接 JGA25-370 编码器线：1白M+ 2蓝3V3 3绿A 4黄B 5黑GND 6红M-，按规格采购）
+J_EC11,Header_1x04_M,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,1,,1x4P 2.54mm 直插排针（备选 EC11 旋转编码器 3.3V A/B 相，按规格采购）
+J_WATER,10k_3362P,Potentiometer_THT:Potentiometer_Bourns_3362P_Vertical,1,C118956,10kΩ 3362P 蓝白可调电位器（品字形交错三脚，3V3-GPIO4-GND 模拟 0~100% 舱底水位）
 J_TEMP,Header_1x03_M,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C49257,1x3P 2.54mm 直插排针（接 DS18B20 温度传感器模块，GPIO15）
-R12,4.7k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61299,4.7kΩ 1/4W 直插色环电阻（DS18B20 单总线上拉）
-R1,10k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61301,10kΩ 1/4W 1% 直插电阻（电池分压上臂，倍率 5.545）
-R2,2.2k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61297,2.2kΩ 1/4W 1% 直插电阻（电池分压下臂，接 GPIO5 ADC1）
-C5,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm,1,C106233,100nF 直插独石电容（GPIO5 电池采样滤波）
-U_DRV_L,Socket_1x08_F,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,C99000,"1x8P 2.54mm 直插排母（红色16针DRV8833左排顶视：VM/NC/GND/AO1/AO2/BO2/BO1/GND；并联模式 AO1=BO1, AO2=BO2）"
-U_DRV_R,Socket_1x08_F,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,C99000,"1x8P 2.54mm 直插排母（红色16针DRV8833右排顶视，排距15.24mm：NC/AIN2/AIN1/STBY/BIN1/BIN2/NC/GND；并联模式 AIN1=BIN1, AIN2=BIN2）"
-R9,10k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61301,10kΩ 1/4W 直插电阻（DRV8833 STBY 默认下拉失能，防上电自转）
-JP_SLP,Jumper_2P,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,C49257,1x2P 2.54mm 排针+短路帽（插上=GPIO16使能DRV8833；拔掉=硬切断电机输出）
+R12,4.7k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61297,4.7kΩ 1/4W 直插电阻（DS18B20 单总线上拉）
+R1,10k_1%,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,,10kΩ 1/4W 1% 金属膜直插电阻（电池分压上臂，倍率 5.545，按规格采购）
+R2,2.2k_1%,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,,2.2kΩ 1/4W 1% 金属膜直插电阻（电池分压下臂，接 GPIO5 ADC1，按规格采购）
+C5,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm,1,,100nF 50V 直插独石电容（GPIO5 电池采样滤波，按规格采购）
+U_DRV_L,Socket_1x08_F,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,,1x8P 2.54mm 直插排母（红色16针DRV8833左排顶视：VM/NC/GND/AO1/AO2/BO2/BO1/GND；并联模式，按规格采购）
+U_DRV_R,Socket_1x08_F,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,,1x8P 2.54mm 直插排母（红色16针DRV8833右排顶视，排距15.24mm；并联模式，按规格采购）
+R9,10k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61299,10kΩ 1/4W 直插电阻（DRV8833 STBY 默认下拉失能，防上电自转）
+JP_SLP,Jumper_2P,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,,1x2P 2.54mm 排针+短路帽（插上=GPIO16使能DRV8833；拔掉=硬切断电机输出，按规格采购）
 U_BUCK,XL63070_5V,Converter_DCDC:TPS63070_XL63070_30x16mm,1,,TPS63070/XL63070 自动升降压模块（自备，装板前仅短接模块上的 5V 焊盘）
-J_MOTOR,Terminal_2P_5.08,TerminalBlock:TerminalBlock_bornier-2_P5.08mm,1,C8465,2P 5.08mm 螺钉接线端子（备选两线马达接口，与 J_MENC M+/M- 并联）
-J_BAT,Terminal_2P_5.08,TerminalBlock:TerminalBlock_bornier-2_P5.08mm,1,C8465,2P 5.08mm 螺钉接线端子（仅限 2S 7.4V 锂电池！DRV8833 严禁超 10.8V！）
-SW_PWR,Header_1x02_M,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,C49257,2P 电源总开关接口（串联在电池正极入口）
-D1,1N5822,Diode_THT:D_DO-201AD_P5.08mm_Vertical_AnodeUp,1,C78505,1N5822 3A 40V 直插肖特基防反接二极管（立式焊装：阳极A在1脚朝上，银环阴极K插2脚朝下）
-C1,470uF/25V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,1,C72506,470uF 25V 直插电解电容 8x12mm P3.5mm（电机母线滤波）
-JP_5V,Jumper_2P,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,C49257,1x2P 5V 供电隔离跳帽（插 Type-C 调试时拔掉；电池独立航行时插上）
-C2,470uF/16V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,1,C72504,470uF 16V 直插电解电容 8x12mm P3.5mm（5V 舵机防重启储能）
-C3,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm,1,C106233,100nF 5V 高频退耦直插电容
-C4,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm,1,C106233,100nF 3.3V 高频退耦直插电容
-J_MPU,Socket_1x08_F,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,C99000,"1x8P 2.54mm 直插排母（GY-521 MPU6050：SCL=GPIO9, SDA=GPIO8, AD0=GND）"
+J_MOTOR,Terminal_2P_5.08,TerminalBlock:TerminalBlock_bornier-2_P5.08mm,1,C8465,2P 5.08mm 螺钉接线端子 康奈克斯 Ø1.5mm孔（备选两线马达接口，与 J_MENC M+/M- 并联）
+J_BAT,Terminal_2P_5.08,TerminalBlock:TerminalBlock_bornier-2_P5.08mm,1,C8465,2P 5.08mm 螺钉接线端子 康奈克斯 Ø1.5mm孔（仅限 2S 7.4V 锂电池！DRV8833 严禁超 10.8V！）
+SW_PWR,Header_1x02_M,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,,1x2P 2.54mm 电源总开关接口（串联在电池正极入口，按规格采购）
+D1,1N5822,Diode_THT:D_DO-201AD_P5.08mm_Vertical_AnodeUp,1,,1N5822 3A 40V 直插肖特基防反接二极管 DO-201AD（立式焊装：阳极A在1脚朝上，银环阴极K插2脚朝下，按规格采购）
+C1,470uF/25V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,1,,470uF 25V 直插电解电容 Ø8x12mm P3.5mm（电机母线滤波，按规格采购）
+JP_5V,Jumper_2P,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,,1x2P 2.54mm 5V 供电隔离跳帽（插 Type-C 调试时拔掉；电池独立航行时插上，按规格采购）
+C2,470uF/16V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,1,,470uF 16V 直插电解电容 Ø8x12mm P3.5mm（5V 舵机防重启储能，按规格采购）
+C3,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm,1,,100nF 50V 5V 高频退耦直插独石电容（按规格采购）
+C4,100nF,Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P2.50mm,1,,100nF 50V 3.3V 高频退耦直插独石电容（按规格采购）
+J_MPU,Socket_1x08_F,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,,"1x8P 2.54mm 直插排母（GY-521 MPU6050：SCL=GPIO9, SDA=GPIO8, AD0=GND，按规格采购）"
 J_FIN,Header_1x03_M,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C49257,1x3P 舵机排针（主动减摇鳍 MG90S 180°位置型：棕GND-红5V-橙GPIO18）
 J_RUDDER,Header_1x03_M,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C49257,1x3P 舵机排针（转向舵 SG90 180°位置型：棕GND-红5V-橙GPIO17）
-R4,330R,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61295,330Ω 1/4W 直插电阻（正常绿灯限流，GPIO1）
-D_OK,LED_GREEN_5mm,LED_THT:LED_D5.0mm,1,C72043,5mm 绿色直插圆头 LED
-R3,330R,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61295,330Ω 1/4W 直插电阻（报警红灯限流，GPIO2）
-D_ALM,LED_RED_5mm,LED_THT:LED_D5.0mm,1,C72041,5mm 红色直插圆头 LED
-R5,1k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61296,1kΩ 1/4W 直插电阻（S9013 基极限流，GPIO14）
-R6,10k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61301,10kΩ 1/4W 直插电阻（GPIO14 下拉防误响）
-Q1,S9013_TO92,Package_TO_SOT_THT:TO-92_Inline,1,C6749,S9013 TO-92 直插三极管 NPN (E-B-C)
-BZ1,BUZZER_5V_THT,Buzzer_Beeper:Buzzer_12x9.5RM7.6,1,C94599,12x9.5mm 5V 两脚直插有源蜂鸣器 (RM7.62mm)
+R4,330R,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,,330Ω 1/4W 直插电阻（正常绿灯限流，GPIO1，按规格采购）
+D_OK,LED_GREEN_5mm,LED_THT:LED_D5.0mm,1,,5mm 绿色直插圆头 LED（按规格采购）
+R3,330R,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,,330Ω 1/4W 直插电阻（报警红灯限流，GPIO2，按规格采购）
+D_ALM,LED_RED_5mm,LED_THT:LED_D5.0mm,1,,5mm 红色直插圆头 LED（按规格采购）
+R5,1k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,,1kΩ 1/4W 直插电阻（S9013 基极限流，GPIO14，按规格采购）
+R6,10k,Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal,1,C61299,10kΩ 1/4W 直插电阻（GPIO14 下拉防误响）
+Q1,S9013_TO92,Package_TO_SOT_THT:TO-92_Inline,1,,S9013 TO-92 直插三极管 NPN (E-B-C，按规格采购)
+J_BUZZER,Header_1x03_M,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C49257,1x3P 2.54mm 排针（直接兼容手头 MH-FMD 低电平触发三针蜂鸣器模块：1=GND 2=I/O 3=5V，由 Q1 驱动，与 BZ1 二选一或并联）
+BZ1,BUZZER_5V_THT,Buzzer_Beeper:Buzzer_12x9.5RM7.6,1,,12x9.5mm 5V 两脚直插有源蜂鸣器 (RM7.62mm，若用 MH-FMD 可不焊，按规格采购)
