@@ -1,10 +1,11 @@
 // ============================================================================
-// 智能报警船体系统 —— 240x130x65mm 紧凑一体 3D 打印船模 (OpenSCAD 参数化源码)
-// 完美适配：ESP32 Carrier PCB v1.1 (100x80mm, 4xM3 90x70mm 孔距)
-//          + ST7920 12864 液晶屏 + 370/520 推进电机 + 双 SG90 舵机 + 2S/3S 电池
+// 智能报警船体系统 —— 240x130x65mm 紧凑一体 3D 打印船模 (OpenSCAD 参数化源码 v2.3)
+// 完美适配：ESP32 Carrier PCB v2.3 (100x80mm, 4xM3 90x70mm 孔距)
+//          + ST7920 12864 液晶屏 + JGA25-370 推进电机 + 双 SG90/MG90S 舵机 + 2S 7.4V 锂电池
 //
 // 导出部件选择 (通过命令行 -D 'PART="hull"' 切换)：
 //   "hull"       : 船体主壳（240x130x65mm，平底免支撑打印，含全部内部安装座）
+//   "test_stern" : 船尾试打印截取件（X=0..56mm，含推进轴管/舵轴管/同轴电机槽/船艉舵机座）
 //   "lid"        : 防水卡扣甲板盖 + 25° 倾斜 12864 驾驶舱仪表台
 //   "appendages" : 船艉方向舵片 x1 + 主动减摇鳍片 x2
 //   "assembly"   : 整船装配预览（用于视觉检查，不直接打印）
@@ -21,11 +22,20 @@ WALL       = 3.0;    // 船壳壁厚（3~4圈外壁即防水）
 COAMING_H  = 5.0;    // 甲板挡水围堰高度
 FIT_CLEAR  = 0.35;   // 3D 打印盖板配合间隙
 
-// PCB 中心位置与孔距（严格对应 smart_boat_esp32.kicad_pcb: 100x80mm, 孔距 90x70mm）
+// PCB 中心位置与孔距（严格对应 smart_boat_esp32.kicad_pcb v2.3: 100x80mm, 孔距 90x70mm）
 PCB_CX     = 105.0;  // 占 X = 55 .. 155 mm
-PCB_Z      = 28.0;   // 底部留 25mm 放 2S/3S 电池降低重心
+PCB_Z      = 28.0;   // 底部留 25mm 放 2S 7.4V 锂电池降低重心（v2.3 DRV8833 严禁接 3S！）
 PCB_HX     = 90.0;
 PCB_HY     = 70.0;
+
+// 轴系与电机参数（v2.3 修复：推进轴与舵轴错开零干涉，电机托槽与推进轴 8° 同轴）
+SHAFT_X0   = 12.0;
+SHAFT_Z0   = 14.0;
+SHAFT_ANG  = 8.0;    // 推进轴向船艉下倾 8°（在 X=0 船艉穿出 Z≈12.31mm）
+MOTOR_X    = 40.0;   // 电机托槽中心 X（与推进轴同轴，Z≈17.94mm）
+MOTOR_DIA  = 25.6;   // JGA25-370 外径 Ø25mm + 0.6mm 打印间隙（用 520 电机可改 28.5）
+RUDDER_X   = 16.0;   // 舵轴管 X（离船艉 16mm，给 32mm 弦长舵片留足与螺旋桨摆动间隙）
+RUDDER_Y   = -14.0;  // 舵轴管偏置左舷 14mm（与 Ø8.2 推进轴管间保留 6.8mm 实心壁，零相交）
 
 // ---------------- 船体多站位深 V 横截面放样 ----------------
 module station_slice(x, half_keel, half_chine, chine_z, half_deck, deck_z, z_bot = 0) {
@@ -93,7 +103,7 @@ module pcb_standoffs() {
 }
 
 module battery_tray() {
-    // 位于 PCB 正下方龙骨中央（最低重心，兼容 75x38x22mm 2S/3S 锂电）
+    // 位于 PCB 正下方龙骨中央（最低重心，兼容 75x38x22mm 2S 7.4V 锂电池）
     translate([PCB_CX, 0, WALL - 0.5]) {
         for (sy = [-21.5, 21.5]) {
             difference() {
@@ -110,24 +120,45 @@ module battery_tray() {
 }
 
 module motor_cradle() {
-    // 370 / 520 直流减速马达弧形托架（X = 28..52mm，中心高 Z = 18mm）
-    translate([40, 0, WALL - 0.5]) {
-        difference() {
-            translate([0, 0, 12]) cube([24, 34, 24], center = true);
-            translate([0, 0, 18]) rotate([0, 90, 0]) cylinder(h = 28, d = 28.5, center = true);
-            // 贯穿式扎带通道（方便穿入尼龙扎带捆紧马达）
-            translate([0, 0, 5.5]) cube([8, 40, 4.0], center = true);
-        }
+    // 推进电机弧形托架（v2.3：与推进轴 8° 严格同轴对中，默认适配 Ø25mm JGA25-370）
+    motor_z = SHAFT_Z0 + (MOTOR_X - SHAFT_X0) * tan(SHAFT_ANG);
+    difference() {
+        // 实心托座直达船底
+        translate([MOTOR_X, 0, WALL - 0.5 + 11])
+            cube([24, 34, 22], center = true);
+        // 与推进轴同轴的 8° 倾斜电机槽
+        translate([MOTOR_X, 0, motor_z])
+            rotate([0, 90 - SHAFT_ANG, 0])
+            cylinder(h = 34, d = MOTOR_DIA, center = true);
+        // 贯穿式扎带通道（方便穿入尼龙扎带捆紧马达）
+        translate([MOTOR_X, 0, WALL + 2.5])
+            cube([8, 40, 4.0], center = true);
     }
 }
 
-module sg90_mount_block() {
-    // 标准 SG90 / MG90S 舵机座（23.2 x 12.6mm 槽 + 2x M2 螺丝孔）
+module sg90_mount_pedestal(top_z, leg_h, wire_dir = 1) {
+    // v2.3 修复：镂空双腿舵机座（机身下方净深 >= 20mm，留出 SG90/MG90S 机身与出线槽）
+    // top_z = 舵机安装耳下表面高度；leg_h = 支撑腿向下总高度
     difference() {
-        cube([34, 18, 12], center = true);
-        cube([23.4, 12.8, 16], center = true);
+        union() {
+            // 顶部安装法兰块（厚 6mm）
+            translate([0, 0, top_z - 3])
+                cube([34, 18, 6], center = true);
+            // 左右双支撑腿（仅占两端 X=±14.35，中间 23.4mm 机身区完全镂空）
+            for (sx = [-14.35, 14.35])
+                translate([sx, 0, top_z - leg_h / 2])
+                    cube([5.3, 18, leg_h], center = true);
+        }
+        // 机身通槽（23.4 x 12.8mm，向下全贯通让位 >= 20mm）
+        translate([0, 0, top_z - leg_h / 2 - 1])
+            cube([23.4, 12.8, leg_h + 6], center = true);
+        // 2x M2 安装螺丝孔（深 12mm）
         for (dx = [-14, 14])
-            translate([dx, 0, 0]) cylinder(h = 16, d = 2.0, center = true);
+            translate([dx, 0, top_z - 6])
+                cylinder(h = 13, d = 2.0, center = true);
+        // 舵机线侧向出口槽（宽 6mm、高 10mm，避免压线）
+        translate([wire_dir * 14.5, 0, top_z - 16])
+            cube([10, 6.5, 10], center = true);
     }
 }
 
@@ -136,34 +167,33 @@ module internal_mounts() {
     battery_tray();
     motor_cradle();
 
-    // 1. 舵机座（船艉右侧，驱动舵机连杆）
-    translate([22, 26, 34])
-        union() {
-            sg90_mount_block();
-            // 支撑立柱直达船底
-            translate([0, 0, -17]) cube([34, 18, 22], center = true);
-        }
+    // 1. 船艉舵机座（右舷 Y=+26，安装面 Z=40，机身下方净深 24mm，向 +X 出线）
+    translate([22, 26, 0])
+        sg90_mount_pedestal(top_z = 40, leg_h = 38, wire_dir = 1);
 
-    // 2. 主动减摇鳍舵机座（PCB 前方 X = 172mm）
-    translate([172, 0, 26])
-        union() {
-            rotate([0, 0, 90]) sg90_mount_block();
-            translate([0, 0, -13]) cube([18, 34, 18], center = true);
-        }
+    // 2. 主动减摇鳍舵机座（X=172，安装面抬高至 Z=48，下方净深 >=20mm，完全避开 Z=22 横轴）
+    translate([172, 0, 0])
+        rotate([0, 0, 90])
+        sg90_mount_pedestal(top_z = 48, leg_h = 20, wire_dir = 1);
+    // 减摇鳍舵机座两侧立柱直达船底（落在 Y=±14.35，避开中央横轴摆臂区）
+    for (sy = [-14.35, 14.35])
+        translate([172, sy, 16])
+            cube([18, 5.3, 28], center = true);
 
-    // 3. 船艉推进轴管加强座（Ø8.2mm 轴套孔）
-    translate([12, 0, 14])
-        rotate([0, 82, 0])
+    // 3. 船艉推进轴管加强座（Ø8.2mm 轴套孔，Y=0 中心线）
+    translate([SHAFT_X0, 0, SHAFT_Z0])
+        rotate([0, 90 - SHAFT_ANG, 0])
         cylinder(h = 28, d = 14, center = true);
 
-    // 4. 船艉舵轴管加强座（X = 10mm, Y = 0）
-    translate([10, 0, 14])
+    // 4. 船艉舵轴管加强座（v2.3 移至 X=16, Y=-14，与推进轴管完全错开无干涉）
+    translate([RUDDER_X, RUDDER_Y, 13])
         cylinder(h = 24, d = 11, center = true);
 
-    // 5. 左右减摇鳍穿舱轴加强座（X = 172mm, Y = ±42mm, Z = 22mm）
-    translate([172, 0, 22])
-        rotate([90, 0, 0])
-        cylinder(h = 98, d = 9.5, center = true);
+    // 5. 左右减摇鳍穿舱轴加强座（v2.3 左右分段，中央 Y=-16..+16 敞开给横轴舵臂转动）
+    for (sy = [-34, 34])
+        translate([172, sy, 22])
+            rotate([90, 0, 0])
+            cylinder(h = 34, d = 9.5, center = true);
 }
 
 // ---------------- 部件 1: 船体主壳 ----------------
@@ -196,19 +226,27 @@ module boat_hull_part() {
             linear_extrude(height = COAMING_H + WALL + 6)
             hatch_footprint(0);
 
-        // 贯穿孔：1) 船艉推进轴管孔 (Ø8.2mm，向下倾 8°)
-        translate([12, 0, 14])
-            rotate([0, 82, 0])
+        // 贯穿孔：1) 船艉推进轴管孔 (Ø8.2mm，向下倾 8°，Y=0)
+        translate([SHAFT_X0, 0, SHAFT_Z0])
+            rotate([0, 90 - SHAFT_ANG, 0])
             cylinder(h = 46, d = 8.2, center = true);
 
-        // 2) 船艉舵轴管孔 (Ø6.2mm)
-        translate([10, 0, 12])
+        // 2) 船艉舵轴管孔 (Ø6.2mm，X=16, Y=-14，与推进轴中心距 14mm 零干涉)
+        translate([RUDDER_X, RUDDER_Y, 12])
             cylinder(h = 34, d = 6.2, center = true);
 
         // 3) 左右减摇鳍穿舱轴孔 (Ø4.5mm)
         translate([172, 0, 22])
             rotate([90, 0, 0])
             cylinder(h = 120, d = 4.5, center = true);
+    }
+}
+
+// ---------------- 试打印截取件: 船尾轴系与舵机座 (X = 0..56mm) ----------------
+module test_stern_part() {
+    intersection() {
+        boat_hull_part();
+        translate([28, 0, 35]) cube([56, 140, 80], center = true);
     }
 }
 
@@ -308,6 +346,8 @@ module rudder_and_fins_part() {
 // ---------------- 导出路由 ----------------
 if (PART == "hull") {
     boat_hull_part();
+} else if (PART == "test_stern") {
+    test_stern_part();
 } else if (PART == "lid") {
     // 打印时翻转倒扣平放，减少支撑
     translate([0, 0, 0]) deck_lid_part();
