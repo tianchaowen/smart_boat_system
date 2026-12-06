@@ -1,0 +1,27 @@
+﻿Designator,Comment,Footprint,Quantity,LCSC Part #,Description
+U_S3_L,Socket_1x22_F,Connector_PinHeader_2.54mm:PinHeader_1x22_P2.54mm_Vertical,1,,1x22P 2.54mm 直插排母（手焊，可由 1x40P 排母剪取）
+U_S3_R,Socket_1x22_F,Connector_PinHeader_2.54mm:PinHeader_1x22_P2.54mm_Vertical,1,,1x22P 2.54mm 直插排母（手焊，排距 25.40mm）
+J_LCD,Socket_1x20_F,Connector_PinHeader_2.54mm:PinHeader_1x20_P2.54mm_Vertical,1,,1x20P 2.54mm 直插排母（手焊，ST7920 12864 液晶屏）
+JP_LCD_PWR,Jumper_3P,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C49257,1x3P 2.54mm 排针+短路帽（手焊，1-2=5V屏；2-3=3.3V屏）
+RV1,10k_3362P,Potentiometer_THT:Potentiometer_Bourns_3362P_Vertical,1,C118956,10kΩ 3362P 蓝白可调电位器（手焊，12864 对比度调节）
+J_MENC,Header_1x06_M,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical,1,,1x6P 2.54mm 排针/XH座（手焊，接 JGA25-370 6线电机编码器）
+J_EC11,Header_1x04_M,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,1,,1x4P 2.54mm 直插排针（手焊，备选 EC11 编码器）
+J_WATER,10k_3362P,Potentiometer_THT:Potentiometer_Bourns_3362P_Vertical,1,C118956,10kΩ 3362P 蓝白可调电位器（手焊，模拟舱底水位）
+J_TEMP,Header_1x03_M,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C49257,1x3P 2.54mm 直插排针（手焊，接 DS18B20 温度传感器）
+U_DRV_L,Socket_1x08_F,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,,1x8P 2.54mm 直插排母（手焊，红色 16 针 DRV8833 左排）
+U_DRV_R,Socket_1x08_F,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,,1x8P 2.54mm 直插排母（手焊，红色 16 针 DRV8833 右排，排距 15.24mm）
+JP_SLP,Jumper_2P,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,,1x2P 2.54mm 排针+短路帽（手焊，拔掉=硬切断电机输出）
+U_BUCK,XL63070_5V,Converter_DCDC:TPS63070_XL63070_30x16mm,1,,TPS63070/XL63070 自动升降压模块（手焊，装板前仅短接 5V 焊盘）
+J_MOTOR,Terminal_2P_5.08,TerminalBlock:TerminalBlock_bornier-2_P5.08mm,1,C8465,2P 5.08mm 螺钉接线端子 Ø1.5mm孔（手焊，备选两线马达接口）
+J_BAT,Terminal_2P_5.08,TerminalBlock:TerminalBlock_bornier-2_P5.08mm,1,C8465,2P 5.08mm 螺钉接线端子 Ø1.5mm孔（手焊，仅限 2S 7.4V 锂电池！）
+SW_PWR,Header_1x02_M,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,,1x2P 2.54mm 电源总开关接口（手焊）
+C1,470uF/25V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,1,,470uF 25V 直插电解电容 Ø8x12mm P3.5mm（手焊，电机母线滤波）
+JP_5V,Jumper_2P,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,1,,1x2P 2.54mm 5V 供电隔离跳帽（手焊，插 USB 时拔掉）
+C2,470uF/16V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,1,,470uF 16V 直插电解电容 Ø8x12mm P3.5mm（手焊，5V 舵机储能）
+J_MPU,Socket_1x08_F,Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical,1,,1x8P 2.54mm 直插排母（手焊，GY-521 MPU6050）
+J_FIN,Header_1x03_M,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C49257,1x3P 舵机排针（手焊，主动减摇鳍 MG90S）
+J_RUDDER,Header_1x03_M,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C49257,1x3P 舵机排针（手焊，转向舵 SG90）
+D_OK,LED_GREEN_5mm,LED_THT:LED_D5.0mm,1,,5mm 绿色直插圆头 LED（手焊）
+D_ALM,LED_RED_5mm,LED_THT:LED_D5.0mm,1,,5mm 红色直插圆头 LED（手焊）
+J_BUZZER,Header_1x03_M,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,1,C49257,1x3P 2.54mm 排针（手焊，兼容 MH-FMD 三针蜂鸣器模块）
+BZ1,BUZZER_5V_THT,Buzzer_Beeper:Buzzer_12x9.5RM7.6,1,,12x9.5mm 5V 两脚直插有源蜂鸣器（手焊，若用 MH-FMD 可不焊）
