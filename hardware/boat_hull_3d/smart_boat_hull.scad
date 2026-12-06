@@ -1,13 +1,13 @@
 // ============================================================================
-// 智能报警船体系统 —— 240x130x65mm 紧凑一体 3D 打印船模 (OpenSCAD 参数化源码 v2.3)
+// 智能报警船体系统 —— 240x130x65mm 紧凑一体 3D 打印船模 (OpenSCAD 参数化源码 v2.4)
 // 完美适配：ESP32 Carrier PCB v2.3 (100x80mm, 4xM3 90x70mm 孔距)
 //          + ST7920 12864 液晶屏 + JGA25-370 推进电机 + 双 SG90/MG90S 舵机 + 2S 7.4V 锂电池
 //
 // 导出部件选择 (通过命令行 -D 'PART="hull"' 切换)：
-//   "hull"       : 船体主壳（240x130x65mm，平底免支撑打印，含全部内部安装座）
-//   "test_stern" : 船尾试打印截取件（X=0..56mm，含推进轴管/舵轴管/同轴电机槽/船艉舵机座）
+//   "hull"       : 船体主壳（240x130x65mm，平底免支撑打印，船艉预留外挂舵架 M3 孔，无船底舵孔）
+//   "test_stern" : 船尾试打印截取件（X=0..56mm，含推进轴管/同轴电机槽/舵机座/艉板外挂舵架孔）
 //   "lid"        : 防水卡扣甲板盖 + 25° 倾斜 12864 驾驶舱仪表台
-//   "appendages" : 船艉方向舵片 x1 + 主动减摇鳍片 x2
+//   "appendages" : 船艉中心线外挂舵架 x1 + 方向舵片 x1 + 主动减摇鳍片 x2
 //   "assembly"   : 整船装配预览（用于视觉检查，不直接打印）
 // ============================================================================
 
@@ -28,14 +28,16 @@ PCB_Z      = 28.0;   // 底部留 25mm 放 2S 7.4V 锂电池降低重心（v2.3 
 PCB_HX     = 90.0;
 PCB_HY     = 70.0;
 
-// 轴系与电机参数（v2.3 修复：推进轴与舵轴错开零干涉，电机托槽与推进轴 8° 同轴）
+// 轴系与舵桨参数（v2.4：桨与舵均严格位于船体对称中心线 Y=0！舵在桨正后方外挂，零相交且免船底开孔）
 SHAFT_X0   = 12.0;
 SHAFT_Z0   = 14.0;
 SHAFT_ANG  = 8.0;    // 推进轴向船艉下倾 8°（在 X=0 船艉穿出 Z≈12.31mm）
 MOTOR_X    = 40.0;   // 电机托槽中心 X（与推进轴同轴，Z≈17.94mm）
 MOTOR_DIA  = 25.6;   // JGA25-370 外径 Ø25mm + 0.6mm 打印间隙（用 520 电机可改 28.5）
-RUDDER_X   = 16.0;   // 舵轴管 X（离船艉 16mm，给 32mm 弦长舵片留足与螺旋桨摆动间隙）
-RUDDER_Y   = -14.0;  // 舵轴管偏置左舷 14mm（与 Ø8.2 推进轴管间保留 6.8mm 实心壁，零相交）
+RUDDER_X   = -32.0;  // 船艉外挂舵轴中心 X（桨在 X≈-14，舵前缘在 X=-24，留 10mm 尾流净空）
+RUDDER_Y   = 0.0;    // 严格位于船体对称轴 Y=0！
+BRKT_Z     = 42.0;   // 外挂舵架在船艉板的安装中心高度（远高于水线，2x M3 孔距 Y=±14mm）
+BRKT_MY    = 14.0;   // 外挂舵架两颗 M3 安装螺丝半距
 
 // ---------------- 船体多站位深 V 横截面放样 ----------------
 module station_slice(x, half_keel, half_chine, chine_z, half_deck, deck_z, z_bot = 0) {
@@ -185,11 +187,13 @@ module internal_mounts() {
         rotate([0, 90 - SHAFT_ANG, 0])
         cylinder(h = 28, d = 14, center = true);
 
-    // 4. 船艉舵轴管加强座（v2.3 移至 X=16, Y=-14，与推进轴管完全错开无干涉）
-    translate([RUDDER_X, RUDDER_Y, 13])
-        cylinder(h = 24, d = 11, center = true);
+    // 4. 船艉外挂舵架内侧 M3 加强柱（v2.4：Y=±14mm, Z=42mm，取消船底舵孔更防水）
+    for (sy = [-BRKT_MY, BRKT_MY])
+        translate([5.5, sy, BRKT_Z])
+            rotate([0, 90, 0])
+            cylinder(h = 11, d = 8.5, center = true);
 
-    // 5. 左右减摇鳍穿舱轴加强座（v2.3 左右分段，中央 Y=-16..+16 敞开给横轴舵臂转动）
+    // 5. 左右减摇鳍穿舱轴加强座（左右分段，中央 Y=-16..+16 敞开给横轴舵臂转动）
     for (sy = [-34, 34])
         translate([172, sy, 22])
             rotate([90, 0, 0])
@@ -226,16 +230,23 @@ module boat_hull_part() {
             linear_extrude(height = COAMING_H + WALL + 6)
             hatch_footprint(0);
 
-        // 贯穿孔：1) 船艉推进轴管孔 (Ø8.2mm，向下倾 8°，Y=0)
+        // 贯穿孔：1) 船艉推进轴管孔 (Ø8.2mm，向下倾 8°，严格在对称轴 Y=0)
         translate([SHAFT_X0, 0, SHAFT_Z0])
             rotate([0, 90 - SHAFT_ANG, 0])
             cylinder(h = 46, d = 8.2, center = true);
 
-        // 2) 船艉舵轴管孔 (Ø6.2mm，X=16, Y=-14，与推进轴中心距 14mm 零干涉)
-        translate([RUDDER_X, RUDDER_Y, 12])
-            cylinder(h = 34, d = 6.2, center = true);
+        // 2) 船艉外挂舵架 2x M3 自攻/热熔螺母孔（X=0 艉板，Y=±14mm, Z=42mm，水线以上）
+        for (sy = [-BRKT_MY, BRKT_MY])
+            translate([4.5, sy, BRKT_Z])
+                rotate([0, 90, 0])
+                cylinder(h = 13, d = 2.8, center = true);
 
-        // 3) 左右减摇鳍穿舱轴孔 (Ø4.5mm)
+        // 3) 船艉高水线舵机拉杆穿孔（Ø4.5mm，X=0, Y=+26mm, Z=44mm，直对右舷舵机臂）
+        translate([0, 26, 44])
+            rotate([0, 90, 0])
+            cylinder(h = 12, d = 4.5, center = true);
+
+        // 4) 左右减摇鳍穿舱轴孔 (Ø4.5mm)
         translate([172, 0, 22])
             rotate([90, 0, 0])
             cylinder(h = 120, d = 4.5, center = true);
@@ -317,6 +328,31 @@ module hydrofoil(chord, span, thick) {
     }
 }
 
+module transom_rudder_bracket() {
+    // v2.4: 船艉对称中心线外挂舵架（2x M3 螺丝锁在船艉 X=0, Y=±14, Z=42，舵轴中心在 X=-32, Y=0）
+    // 以 Z=0..16 平放免支撑打印；装船时安装板底面位于 Z=34, 顶面位于 Z=50（中心 Z=42）
+    difference() {
+        union() {
+            // 船艉安装背板 (厚 5mm, 宽 40mm, 高 16mm)
+            translate([-2.5, 0, 8]) cube([5, 40, 16], center = true);
+            // 对称悬臂梁（从 X=-5 伸至 X=-32, 宽 10mm 过渡加强，免支撑一体成型）
+            hull() {
+                translate([-5, 0, 8]) cube([2, 18, 16], center = true);
+                translate([RUDDER_X, 0, 8]) cylinder(h = 16, d = 11, center = true);
+            }
+            // 舵轴套筒座 (Ø11mm x 16mm)
+            translate([RUDDER_X, 0, 8]) cylinder(h = 16, d = 11, center = true);
+        }
+        // Ø6.2mm 舵轴套管通孔（严格在对称轴 Y=0, X=-32）
+        translate([RUDDER_X, 0, 8]) cylinder(h = 22, d = 6.2, center = true);
+        // 2x M3 过孔 (Ø3.4mm, Y=±14mm, 中心高度 Z=8)
+        for (sy = [-BRKT_MY, BRKT_MY])
+            translate([-2.5, sy, 8])
+                rotate([0, 90, 0])
+                cylinder(h = 12, d = 3.4, center = true);
+    }
+}
+
 module rudder_and_fins_part() {
     // 1. 船艉方向舵 (弦长 32mm, 展长 40mm, 顶部 Ø4.2mm 轴套)
     translate([0, 0, 0]) {
@@ -341,6 +377,10 @@ module rudder_and_fins_part() {
             }
         }
     }
+
+    // 3. 船艉对称外挂舵架 x1（平放免支撑直打）
+    translate([130, 0, 0])
+        transom_rudder_bracket();
 }
 
 // ---------------- 导出路由 ----------------
@@ -349,15 +389,13 @@ if (PART == "hull") {
 } else if (PART == "test_stern") {
     test_stern_part();
 } else if (PART == "lid") {
-    // 打印时翻转倒扣平放，减少支撑
     translate([0, 0, 0]) deck_lid_part();
 } else if (PART == "appendages") {
     rudder_and_fins_part();
 } else {
     // 整船装配预览
     color("#1e3a5f") boat_hull_part();
+    color("#f59e0b") translate([0, 0, BRKT_Z - 8]) transom_rudder_bracket();
     color("#38bdf8", 0.72) translate([0, 0, 12]) deck_lid_part();
-    // 示意 100x80mm ESP32 PCB 放置位置
     color("#16a34a", 0.85) translate([PCB_CX, 0, PCB_Z + 0.8]) cube([100, 80, 1.6], center = true);
-    color("#f59e0b") translate([-14, 0, -18]) rudder_and_fins_part();
 }
