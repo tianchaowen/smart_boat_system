@@ -216,16 +216,17 @@
       },
       {
         id: 'pcb_wiring',
-        title: '步骤 5 / 6 · PCB 顶视特写：驱动插装与电机接线',
-        short: '按 4 个分镜对照实物逐项核对',
-        desc: '① 先用底部双 Type-C 净空区与左下角 J_MOTOR 摆正底板；② 红色 16 针 DRV8833 元件面朝上插入（双桥并联驱动一路电机，核对左 1 脚 VM 与左 3/8 脚 GND）；③ 电机两线接 J_MOTOR 的 M+ / M−；④ 定格全图逐线核对。',
-        dur: 12000,
+        title: '步骤 5 / 6 · PCB 完整元件焊装、模块插接与 6 线电机接线',
+        short: '按“先矮后高、先焊后插” 5 个分镜完整演示 42 颗器件上板',
+        desc: '① 摆正底板方向；② 焊接 9 颗色环电阻、4 颗独石电容、S9013 三极管、立式 1N5822 与 14P IC 座；③ 焊接全部排母/排针、3362P 电位器、5.08 端子、电解电容、LED 与蜂鸣器；④ 插装 ESP32-S3、红色 DRV8833（双桥并联驱动一路电机）、XL63070 5V、74AHCT125N 与 MPU6050；⑤ 6 线 JGA25-370 编码器插头直插 J_MENC 并定格全图。',
+        dur: 18500,
         isPcb2D: true,
         shots: [
-          { name: '① 认方向', dur: 2800, key: 'orient',   hint: '① 认方向：底部双 Type-C 朝下、左下角 J_MOTOR 朝左，先把板子摆正' },
-          { name: '② 插驱动', dur: 3200, key: 'drv',      hint: '② 插驱动：红色 DRV8833 元件面朝上插入，核对左 1 脚 VM 与 GND' },
-          { name: '③ 接电机', dur: 3200, key: 'motor',    hint: '③ 接电机：两根电机线直接锁入左下角 J_MOTOR 的 M+ 与 M− 端子' },
-          { name: '④ 看实物', dur: 2800, key: 'overview', hint: '④ 看实物：与 PCB 同方向定格接线全图，拿手机逐线核对' }
+          { name: '① 认方向',       dur: 2600, key: 'orient',     hint: '① 认方向：底部双 Type-C 朝下、左上 J_MENC、左下 J_MOTOR，先摆正板子' },
+          { name: '② 焊矮件(阻容)', dur: 4200, key: 'passives',   hint: '② 焊矮件：按先矮后高顺序依次焊装 9 颗电阻、4 颗瓷片电容、Q1、D1 与 14P IC座' },
+          { name: '③ 焊高件(座子)', dur: 4500, key: 'connectors', hint: '③ 焊高件：依次焊装排母/排针、3362P 电位器、5.08 端子、电解电容、LED 与 BZ1' },
+          { name: '④ 插模块/驱动',  dur: 3800, key: 'modules',    hint: '④ 插模块：依次插上 XL63070、74AHCT125N、红色 DRV8833(元件面朝上)、MPU6050 与 ESP32-S3' },
+          { name: '⑤ 接6线电机/全图', dur: 3400, key: 'motor6',   hint: '⑤ 接电机：6 线 JGA25-370 直插左上角 J_MENC（白/蓝/绿/黄/黑/红），左下 J_MOTOR 为两线备用' }
         ]
       },
       {
@@ -260,12 +261,12 @@
       },
       {
         id: 'bench_motor',
-        title: 'USB 台架 3 / 4 · 电机两线接 J_MOTOR（编码器口留空）',
-        short: '两线电机锁入 M+ / M−，J_MENC 留空',
-        desc: '手头电机无编码器时，直接将电机两根线锁入左下角 2P 端子 J_MOTOR（1 脚 M+、2 脚 M−），左上角 6P 编码器口 J_MENC 保持留空即可；因无电池且 JP_SLP 已拔，此时电机不会误转。',
+        title: 'USB 台架 3 / 4 · 6 线 JGA25-370 直插 J_MENC（J_MOTOR 留空）',
+        short: '6P 编码器线一次插齐，USB 可直接测编码器计数',
+        desc: '将 6 线 JGA25-370 编码器插头按 1白M+ / 2蓝3V3 / 3绿A / 4黄B / 5黑G / 6红M− 顺序直插左上角 J_MENC（若用普通两线电机则接左下角 J_MOTOR）；因无电池且 JP_SLP 已拔，手转桨叶即可在 USB 串口验证编码器脉冲。',
         dur: 4800,
         isPcb2D: true,
-        pcbShot: 'motor'
+        pcbShot: 'motor6'
       },
       {
         id: 'bench_done',
@@ -568,217 +569,401 @@
       ctx.restore();
     }
 
+    // ==================== 完整 42 颗器件 PCB 焊装与插接动画引擎 ====================
+    // 精确对应 generate_pcb.py v2.3 坐标 (单位: mm，板框 100 x 80 mm)
+    const PASSIVE_PARTS = [
+      // 9 颗轴向直插电阻 (水平 span=7.62mm)
+      { type: 'res', ref: 'R12', x: 27.5, y: 18.5, bands: ['#facc15','#a855f7','#ef4444'], body: '#d6b484' }, // 4.7k
+      { type: 'res', ref: 'R1',  x: 6.5,  y: 25.0, bands: ['#92400e','#111827','#f97316'], body: '#60a5fa' }, // 10k 1%
+      { type: 'res', ref: 'R2',  x: 18.0, y: 25.0, bands: ['#ef4444','#ef4444','#ef4444'], body: '#60a5fa' }, // 2.2k 1%
+      { type: 'res', ref: 'R9',  x: 28.2, y: 31.5, bands: ['#92400e','#111827','#f97316'], body: '#d6b484' }, // 10k
+      { type: 'res', ref: 'R4',  x: 71.5, y: 31.5, bands: ['#f97316','#f97316','#92400e'], body: '#d6b484' }, // 330R
+      { type: 'res', ref: 'R3',  x: 71.5, y: 38.0, bands: ['#f97316','#f97316','#92400e'], body: '#d6b484' }, // 330R
+      { type: 'res', ref: 'R5',  x: 71.5, y: 44.5, bands: ['#92400e','#111827','#ef4444'], body: '#d6b484' }, // 1k
+      { type: 'res', ref: 'R6',  x: 71.5, y: 50.5, bands: ['#92400e','#111827','#f97316'], body: '#d6b484' }, // 10k
+      { type: 'res', ref: 'R7',  x: 82.5, y: 65.5, bands: ['#f97316','#f97316','#111827'], body: '#d6b484' }, // 33R
+      // 4 颗 100nF 独石/瓷片电容
+      { type: 'cer', ref: 'C4', x: 30.0, y: 5.5,  vert: false },
+      { type: 'cer', ref: 'C5', x: 29.5, y: 25.0, vert: false },
+      { type: 'cer', ref: 'C6', x: 65.5, y: 4.0,  vert: true  },
+      { type: 'cer', ref: 'C3', x: 86.5, y: 73.5, vert: false },
+      // TO-92 三极管 Q1 + 立式防反接二极管 D1 + DIP-14 IC 座
+      { type: 'to92',  ref: 'Q1',     x: 82.5, y: 45.5 },
+      { type: 'd1',    ref: 'D1',     x: 36.5, y: 70.0 },
+      { type: 'dip14', ref: 'U_LVL座', x: 69.0, y: 4.0 }
+    ];
+
+    const CONNECTOR_PARTS = [
+      // 排母插座
+      { type: 'hdr', ref: 'U_S3_L',  x: 39.0,  y: 15.0, n: 22, vert: true,  female: true },
+      { type: 'hdr', ref: 'U_S3_R',  x: 64.4,  y: 15.0, n: 22, vert: true,  female: true },
+      { type: 'hdr', ref: 'J_LCD',   x: 95.0,  y: 16.5, n: 20, vert: true,  female: true },
+      { type: 'hdr', ref: 'U_DRV_L', x: 10.0,  y: 30.5, n: 8,  vert: true,  female: true },
+      { type: 'hdr', ref: 'U_DRV_R', x: 25.24, y: 30.5, n: 8,  vert: true,  female: true },
+      { type: 'hdr', ref: 'J_MPU',   x: 71.5,  y: 17.5, n: 8,  vert: false, female: true },
+      // 排针与跳帽
+      { type: 'hdr', ref: 'J_MENC',     x: 6.5,  y: 11.5, n: 6, vert: false, female: false },
+      { type: 'hdr', ref: 'J_EC11',     x: 25.5, y: 11.5, n: 4, vert: false, female: false },
+      { type: 'hdr', ref: 'J_TEMP',     x: 18.0, y: 18.5, n: 3, vert: false, female: false },
+      { type: 'hdr', ref: 'J_FIN',      x: 72.0, y: 24.5, n: 3, vert: false, female: false },
+      { type: 'hdr', ref: 'J_RUDDER',   x: 82.0, y: 24.5, n: 3, vert: false, female: false },
+      { type: 'hdr', ref: 'J_BUZZER',   x: 83.5, y: 51.5, n: 3, vert: false, female: false },
+      { type: 'hdr', ref: 'JP_LCD_PWR', x: 88.5, y: 4.0,  n: 3, vert: true,  female: false },
+      { type: 'hdr', ref: 'JP_SLP',     x: 30.5, y: 38.5, n: 2, vert: false, female: false },
+      { type: 'hdr', ref: 'JP_5V',      x: 69.0, y: 73.5, n: 2, vert: false, female: false },
+      { type: 'hdr', ref: 'SW_PWR',     x: 32.5, y: 70.0, n: 2, vert: true,  female: false },
+      // 3362P 蓝白电位器 (品字交错)
+      { type: 'pot', ref: 'J_WATER', x: 6.5,  y: 17.5 },
+      { type: 'pot', ref: 'RV1',     x: 84.0, y: 57.5 },
+      // 5.08mm 蓝/绿螺钉接线端子 (10.7 x 10.0 mm)
+      { type: 'term', ref: 'J_MOTOR', x: 11.2, y: 74.0, col: '#1d4ed8' },
+      { type: 'term', ref: 'J_BAT',   x: 22.6, y: 74.0, col: '#15803d' },
+      // 电解电容 + 5mm LED + 12mm 蜂鸣器
+      { type: 'elec', ref: 'C1',    x: 31.0, y: 45.5 },
+      { type: 'elec', ref: 'C2',    x: 78.5, y: 73.5 },
+      { type: 'led',  ref: 'D_OK',  x: 83.5, y: 31.5, col: '#22c55e' },
+      { type: 'led',  ref: 'D_ALM', x: 83.5, y: 38.0, col: '#ef4444' },
+      { type: 'bz',   ref: 'BZ1',   x: 70.5, y: 60.5 }
+    ];
+
+    function drawThtPart(part, prog, toPx, sc) {
+      if (prog <= 0) return;
+      const e = easeOutCubic(prog);
+      const lift = (1 - e) * 14 * sc; // 垂直降落高度
+      const alpha = Math.min(1, 0.25 + e * 0.75);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // 落位阴影（越靠近板面越实越小）
+      const drawShadow = (px, py, rw, rh) => {
+        if (e < 0.98) {
+          ctx.save();
+          ctx.globalAlpha = 0.28 * e;
+          ctx.fillStyle = '#000';
+          drawRoundRect(px + (1 - e) * 5, py + (1 - e) * 7, rw, rh, 3);
+          ctx.fill();
+          ctx.restore();
+        }
+      };
+
+      if (part.type === 'res') {
+        const [x1, y1] = toPx(part.x, part.y);
+        const [x2, y2] = toPx(part.x + 7.62, part.y);
+        const cx = (x1 + x2) / 2, cy = y1 - lift;
+        const bw = 5.4 * sc, bh = 2.1 * sc;
+        drawShadow(cx - bw / 2, y1 - bh / 2, bw, bh);
+        // 两侧银色引脚
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(1.2, 0.45 * sc);
+        ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
+        // 电阻本体 + 3道色环
+        ctx.fillStyle = part.body;
+        drawRoundRect(cx - bw / 2, cy - bh / 2, bw, bh, bh * 0.35);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 0.8; ctx.stroke();
+        part.bands.forEach((bcol, bi) => {
+          ctx.fillStyle = bcol;
+          ctx.fillRect(cx - bw * 0.30 + bi * bw * 0.24, cy - bh / 2 + 0.5, bw * 0.11, bh - 1);
+        });
+      } else if (part.type === 'cer') {
+        const [x1, y1] = toPx(part.x, part.y);
+        const [x2, y2] = toPx(part.vert ? part.x : part.x + 2.54, part.vert ? part.y + 2.54 : part.y);
+        const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 - lift;
+        const rx = (part.vert ? 1.1 : 2.1) * sc, ry = (part.vert ? 2.1 : 1.1) * sc;
+        ctx.fillStyle = '#eab308';
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1; ctx.stroke();
+      } else if (part.type === 'to92') {
+        const [cx, cy0] = toPx(part.x + 2.54, part.y);
+        const cy = cy0 - lift, r = 2.2 * sc;
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, 0); ctx.lineTo(cx + r, cy + r * 0.55); ctx.lineTo(cx - r, cy + r * 0.55); ctx.closePath();
+        ctx.fill(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1; ctx.stroke();
+      } else if (part.type === 'd1') {
+        const [cx, cy0] = toPx(part.x, part.y + 6.5);
+        const [ax, ay] = toPx(part.x, part.y);
+        const cy = cy0 - lift, r = 2.6 * sc;
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(ax, ay - lift); ctx.lineTo(cx, cy); ctx.stroke();
+        ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.2; ctx.stroke(); // 银色阴极环
+      } else if (part.type === 'dip14') {
+        const [x0, y0] = toPx(part.x - 1.2, part.y - 1.1);
+        const rw = 17.6 * sc, rh = 9.8 * sc;
+        drawShadow(x0, y0, rw, rh);
+        ctx.fillStyle = '#1e293b';
+        drawRoundRect(x0, y0 - lift, rw, rh, 2); ctx.fill();
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x0 + rw * 0.12, y0 - lift + rh * 0.25, rw * 0.76, rh * 0.50);
+      } else if (part.type === 'hdr') {
+        const span = (part.n - 1) * 2.54 + 2.54;
+        const [x0, y0] = toPx(part.x - 1.27, part.y - 1.27);
+        const rw = (part.vert ? 2.54 : span) * sc;
+        const rh = (part.vert ? span : 2.54) * sc;
+        drawShadow(x0, y0, rw, rh);
+        ctx.fillStyle = part.female ? '#111827' : '#1e293b';
+        ctx.fillRect(x0, y0 - lift, rw, rh);
+        ctx.strokeStyle = part.female ? '#64748b' : '#94a3b8'; ctx.lineWidth = 0.9;
+        ctx.strokeRect(x0, y0 - lift, rw, rh);
+        // 每个针孔 / 金针
+        for (let i = 0; i < part.n; i++) {
+          const [px, py] = toPx(part.vert ? part.x : part.x + i * 2.54, part.vert ? part.y + i * 2.54 : part.y);
+          ctx.fillStyle = part.female ? '#334155' : '#facc15';
+          const ps = Math.max(1.5, 0.75 * sc);
+          ctx.fillRect(px - ps / 2, py - lift - ps / 2, ps, ps);
+        }
+      } else if (part.type === 'pot') {
+        const [x0, y0] = toPx(part.x - 0.9, part.y - 1.9);
+        const rw = 6.9 * sc, rh = 6.4 * sc;
+        drawShadow(x0, y0, rw, rh);
+        ctx.fillStyle = '#2563eb';
+        drawRoundRect(x0, y0 - lift, rw, rh, 2); ctx.fill();
+        ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 1; ctx.stroke();
+        // 白色十字旋钮
+        const cx = x0 + rw / 2, cy = y0 - lift + rh / 2, r = rw * 0.34;
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(cx - r * 0.65, cy); ctx.lineTo(cx + r * 0.65, cy);
+        ctx.moveTo(cx, cy - r * 0.65); ctx.lineTo(cx, cy + r * 0.65); ctx.stroke();
+      } else if (part.type === 'term') {
+        const [x0, y0] = toPx(part.x - 2.8, part.y - 5.0);
+        const rw = 10.68 * sc, rh = 10.0 * sc;
+        drawShadow(x0, y0, rw, rh);
+        ctx.fillStyle = part.col;
+        drawRoundRect(x0, y0 - lift, rw, rh, 2.5); ctx.fill();
+        ctx.strokeStyle = '#bfdbfe'; ctx.lineWidth = 1.2; ctx.stroke();
+        for (const dx of [0, 5.08]) {
+          const [sx, sy] = toPx(part.x + dx, part.y);
+          ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(sx, sy - lift, 1.7 * sc, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(sx - 1.1 * sc, sy - lift); ctx.lineTo(sx + 1.1 * sc, sy - lift); ctx.stroke();
+        }
+      } else if (part.type === 'elec') {
+        const [cx, cy0] = toPx(part.x + 1.75, part.y);
+        const cy = cy0 - lift, r = 4.0 * sc;
+        drawShadow(cx - r, cy0 - r, r * 2, r * 2);
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        // 右侧银色负极条纹 + 顶部铝壳防爆纹
+        ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(cx, cy, r, -0.55, 0.55); ctx.lineTo(cx, cy); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      } else if (part.type === 'led') {
+        const [cx, cy0] = toPx(part.x + 1.27, part.y);
+        const cy = cy0 - lift, r = 2.4 * sc;
+        ctx.fillStyle = part.col; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.arc(cx - r * 0.3, cy - r * 0.3, r * 0.35, 0, Math.PI * 2); ctx.fill();
+      } else if (part.type === 'bz') {
+        const [cx, cy0] = toPx(part.x + 3.81, part.y);
+        const cy = cy0 - lift, r = 5.6 * sc;
+        drawShadow(cx - r, cy0 - r, r * 2, r * 2);
+        ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.25, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawPluggedModules(prog, toPx, rectMm, sc, highlightDrv = false) {
+      const mods = [
+        // 1. XL63070 5V 自动升降压
+        { delay: 0.00, x: 6.2,  y: 50.4, w: 29.6, h: 15.6, col: '#075985', bd: '#7dd3fc', txt: 'XL63070 5V\n(短接5V焊盘)' },
+        // 2. SN74AHCT125N DIP-14
+        { delay: 0.14, x: 67.8, y: 2.8,  w: 17.8, h: 10.2, col: '#0f172a', bd: '#fde047', txt: '74AHCT125N' },
+        // 3. 红色 16 针 DRV8833 (元件面朝上)
+        { delay: 0.28, x: 8.4,  y: 29.2, w: 18.6, h: 20.4, col: '#b91c1c', bd: highlightDrv ? '#fde047' : '#fca5a5', txt: 'DRV8833\n双桥并联\n(元件面朝上)', isDrv: true },
+        // 4. MPU6050
+        { delay: 0.44, x: 70.0, y: 15.6, w: 20.8, h: 4.4,  col: '#0369a1', bd: '#bae6fd', txt: 'MPU6050' },
+        // 5. ESP32-S3-N16R8 (双 Type-C 朝下)
+        { delay: 0.58, x: 37.8, y: 13.8, w: 27.8, h: 56.2, col: '#1e293b', bd: '#94a3b8', txt: 'ESP32-S3-N16R8\n(双Type-C朝下)', isEsp: true }
+      ];
+      for (const m of mods) {
+        const t = easeOutCubic(clamp01((prog - m.delay) / 0.36));
+        if (t <= 0) continue;
+        const lift = (1 - t) * 18 * sc;
+        const [ox, oy, ow, oh] = rectMm(m.x, m.y, m.w, m.h);
+        ctx.save();
+        ctx.globalAlpha = 0.2 + 0.78 * t;
+        if (t < 0.98) {
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          drawRoundRect(ox + (1 - t) * 6, oy + (1 - t) * 10, ow, oh, 4); ctx.fill();
+        }
+        ctx.fillStyle = m.col;
+        drawRoundRect(ox, oy - lift, ow, oh, 4); ctx.fill();
+        ctx.strokeStyle = m.bd; ctx.lineWidth = m.isDrv && highlightDrv ? 2.6 : 1.6; ctx.stroke();
+        if (m.isEsp) {
+          // 银色 WROOM 金属屏蔽罩 + 底部双 Type-C 银口
+          ctx.fillStyle = '#cbd5e1';
+          drawRoundRect(ox + ow * 0.16, oy - lift + oh * 0.08, ow * 0.68, oh * 0.30, 3); ctx.fill();
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(ox + ow * 0.15, oy - lift + oh - 5, ow * 0.26, 6);
+          ctx.fillRect(ox + ow * 0.59, oy - lift + oh - 5, ow * 0.26, 6);
+        }
+        if (m.isDrv) {
+          ctx.fillStyle = '#111827';
+          ctx.fillRect(ox + ow * 0.32, oy - lift + oh * 0.36, ow * 0.36, oh * 0.28);
+        }
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = `700 ${Math.max(9.5, Math.round(sc * 1.15))}px sans-serif`;
+        ctx.textAlign = 'center';
+        const lines = m.txt.split('\n');
+        const baseY = m.isEsp ? oy - lift + oh * 0.64 : oy - lift + oh * 0.5;
+        lines.forEach((ln, li) => ctx.fillText(ln, ox + ow / 2, baseY + (li - (lines.length - 1) / 2) * 13 + 3));
+        ctx.restore();
+      }
+    }
+
     function renderPcb2D(w, h, shotKey, localMs, shotDur) {
-      const p = clamp01(localMs / Math.max(800, shotDur * 0.72));
+      const p = clamp01(localMs / Math.max(800, shotDur * 0.80));
       const ep = easeOutCubic(p);
       const pulse = 0.55 + 0.45 * Math.sin(animClockMs * 0.006);
 
-      // 根据当前分镜定义 PCB 物理视口 [cx_mm, cy_mm, spanW_mm]
       let view = { cx: 50, cy: 40, spanW: 118 };
       if (shotKey === 'orient')        view = { cx: 50, cy: 42, spanW: 118 };
+      if (shotKey === 'passives')      view = { cx: 50, cy: 40, spanW: 116 };
+      if (shotKey === 'connectors')    view = { cx: 50, cy: 40, spanW: 116 };
+      if (shotKey === 'modules')       view = { cx: 46, cy: 40, spanW: 116 };
       if (shotKey === 'drv')           view = { cx: 20, cy: 39, spanW: 52 };
-      if (shotKey === 'motor')         view = { cx: 12, cy: 70, spanW: 46 };
-      if (shotKey === 'overview')      view = { cx: 50, cy: 40, spanW: 124 };
+      if (shotKey === 'motor6')        view = { cx: 48, cy: 40, spanW: 124 };
       if (shotKey === 'bench_jumpers') view = { cx: 54, cy: 42, spanW: 116 };
       if (shotKey === 'bench_done')    view = { cx: 50, cy: 43, spanW: 118 };
 
-      const mmScale = Math.min(w / view.spanW, (h - 32) / (view.spanW * 0.78));
+      const mmScale = Math.min(w / view.spanW, (h - 36) / (view.spanW * 0.78));
       const toPx = (mx, my) => [w * 0.5 + (mx - view.cx) * mmScale, h * 0.52 + (my - view.cy) * mmScale];
       const rectMm = (x0, y0, rw, rh) => {
         const [px, py] = toPx(x0, y0);
         return [px, py, rw * mmScale, rh * mmScale];
       };
 
-      // 绘制真实 KiCad v2.3 顶层丝印底图 (0..100 x 0..80 mm)
+      // 绘制真实 KiCad v2.3 顶层丝印底图
       const [bx, by, bw, bh] = rectMm(0, 0, 100, 80);
       ctx.save();
       ctx.shadowColor = 'rgba(0,0,0,0.65)';
       ctx.shadowBlur = 24;
-      if (pcbImgReady) {
-        ctx.drawImage(pcbImg, bx, by, bw, bh);
-      } else {
-        ctx.fillStyle = '#0b3b24';
-        ctx.fillRect(bx, by, bw, bh);
-      }
+      if (pcbImgReady) ctx.drawImage(pcbImg, bx, by, bw, bh);
+      else { ctx.fillStyle = '#0b3b24'; ctx.fillRect(bx, by, bw, bh); }
       ctx.restore();
 
-      // ---- 镜头 1：认方向 ----
+      // ---- ① 认方向 ----
       if (shotKey === 'orient') {
         const [ux, uy, uw, uh] = rectMm(39, 68, 26, 11.5);
         ctx.save();
         ctx.strokeStyle = `rgba(56, 189, 248, ${0.55 + 0.45 * pulse})`;
-        ctx.lineWidth = 3;
-        ctx.setLineDash([7, 5]);
-        drawRoundRect(ux, uy, uw, uh, 8);
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
-        ctx.fill();
+        ctx.lineWidth = 3; ctx.setLineDash([7, 5]);
+        drawRoundRect(ux, uy, uw, uh, 8); ctx.stroke();
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.16)'; ctx.fill();
 
-        const [mx, my, mw, mh] = rectMm(8.2, 68.8, 11.2, 10.4);
+        const [jx, jy, jw, jh] = rectMm(4.8, 9.8, 16.2, 3.6);
         ctx.strokeStyle = `rgba(250, 204, 21, ${0.55 + 0.45 * pulse})`;
         ctx.setLineDash([]);
-        drawRoundRect(mx, my, mw, mh, 6);
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.18)';
-        ctx.fill();
+        drawRoundRect(jx, jy, jw, jh, 5); ctx.stroke();
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.18)'; ctx.fill();
         ctx.restore();
 
-        drawTag(ux + uw / 2, uy - 18, '① 底部：ESP32-S3 双 Type-C 朝下', '#38bdf8');
-        drawTag(mx + mw / 2 + 12, my - 18, '② 左下角：J_MOTOR 电机端子', '#facc15');
+        drawTag(ux + uw / 2, uy - 18, '底部：ESP32-S3 双 Type-C 朝下', '#38bdf8');
+        drawTag(jx + jw / 2 + 28, jy + jh + 18, '左上：J_MENC (6线编码器电机口)', '#facc15');
         drawTag(bx + bw / 2, by + 22, '顶部：Wi-Fi 天线禁铜区朝上', '#94a3b8');
       }
 
-      // ---- 镜头 2：插驱动（红色 16 针 DRV8833 元件面朝上插入） ----
+      // ---- ② 焊矮件：9 颗电阻 + 4 颗独石电容 + Q1 + D1 + 14P IC座 依次落位 ----
+      if (shotKey === 'passives') {
+        PASSIVE_PARTS.forEach((pt, idx) => {
+          const t = clamp01((p * (PASSIVE_PARTS.length + 2.5) - idx) / 2.2);
+          drawThtPart(pt, t, toPx, mmScale);
+        });
+        const doneCnt = PASSIVE_PARTS.filter((_, idx) => p * (PASSIVE_PARTS.length + 2.5) - idx > 1.2).length;
+        drawTag(bx + bw / 2, by - 14, `第 1 步焊矮件：电阻 / 独石电容 / Q1 / 立式 D1 / 14P座 (${doneCnt}/${PASSIVE_PARTS.length})`, '#fde047');
+        const [d1x, d1y] = toPx(36.5, 76.5);
+        if (p > 0.72) drawTag(d1x + 76, d1y + 6, 'D1 1N5822 银环朝下插 K 脚', '#fca5a5');
+      }
+
+      // ---- ③ 焊高件：全部排母/排针 + 3362P 电位器 + 5.08 端子 + 电解电容 + LED + BZ1 ----
+      if (shotKey === 'connectors') {
+        PASSIVE_PARTS.forEach(pt => drawThtPart(pt, 1, toPx, mmScale));
+        CONNECTOR_PARTS.forEach((pt, idx) => {
+          const t = clamp01((p * (CONNECTOR_PARTS.length + 2.5) - idx) / 2.2);
+          drawThtPart(pt, t, toPx, mmScale);
+        });
+        const doneCnt = CONNECTOR_PARTS.filter((_, idx) => p * (CONNECTOR_PARTS.length + 2.5) - idx > 1.2).length;
+        drawTag(bx + bw / 2, by - 14, `第 2 步焊高件：排母 / 排针 / 3362P / 端子 / 电解电容 / LED / BZ1 (${doneCnt}/${CONNECTOR_PARTS.length})`, '#7dd3fc');
+        const [c1x, c1y] = toPx(32.7, 45.5);
+        if (p > 0.75) drawTag(c1x - 10, c1y + 24, 'C1/C2 银色条纹朝负极(-)', '#cbd5e1');
+      }
+
+      // ---- ④ 插模块：全部直插件已焊好，依次插上 5 大核心模块 + 高亮 DRV8833 ----
+      if (shotKey === 'modules') {
+        PASSIVE_PARTS.forEach(pt => drawThtPart(pt, 1, toPx, mmScale));
+        CONNECTOR_PARTS.forEach(pt => drawThtPart(pt, 1, toPx, mmScale));
+        drawPluggedModules(p, toPx, rectMm, mmScale, true);
+        drawTag(bx + bw / 2, by - 14, '第 3 步插装核心模块：XL63070 → 74AHCT125N → 红色 DRV8833 → MPU6050 → ESP32-S3', '#4ade80');
+        const [vmx, vmy] = toPx(10, 30.5);
+        if (p > 0.38) drawTag(vmx + 42, vmy - 18, 'DRV8833 · 双桥并联驱动一路电机 (左1脚VM)', '#fde047');
+      }
+
+      // ---- 放大特写：单独插红色 DRV8833（USB 台架步骤 2 使用） ----
       if (shotKey === 'drv') {
-        // 先高亮左右两排 1x8P 排母 (U_DRV_L X=10, U_DRV_R X=25.24, Y=30.5..48.28)
-        const sockGlow = 0.55 + 0.45 * pulse;
+        PASSIVE_PARTS.forEach(pt => drawThtPart(pt, 1, toPx, mmScale));
+        CONNECTOR_PARTS.forEach(pt => drawThtPart(pt, 1, toPx, mmScale));
+        const insT = easeOutCubic(clamp01((p - 0.15) / 0.65));
+        const dyMm = (1 - insT) * -14;
+        const [dx, dy, dw, dh] = rectMm(8.2, 29.2 + dyMm, 18.8, 20.4);
         ctx.save();
-        for (const sx of [8.5, 23.74]) {
-          const [rx, ry, rw, rh] = rectMm(sx, 29.0, 3.0, 20.8);
-          ctx.strokeStyle = `rgba(250, 204, 21, ${sockGlow})`;
-          ctx.lineWidth = 2.6;
-          drawRoundRect(rx, ry, rw, rh, 4);
-          ctx.stroke();
-          ctx.fillStyle = 'rgba(250, 204, 21, 0.18)';
-          ctx.fill();
-        }
+        ctx.globalAlpha = 0.25 + 0.70 * insT;
+        ctx.fillStyle = '#b91c1c'; drawRoundRect(dx, dy, dw, dh, 5); ctx.fill();
+        ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.fillStyle = '#111827'; ctx.fillRect(dx + dw * 0.30, dy + dh * 0.34, dw * 0.40, dh * 0.32);
+        ctx.fillStyle = '#fef08a'; ctx.font = `700 ${Math.max(10, Math.round(mmScale * 1.35))}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.fillText('DRV8833 (元件面朝上)', dx + dw / 2, dy + dh * 0.22);
         ctx.restore();
-
-        // 红色 DRV8833 模块动画：前半段高亮插座，后半段模块从上方滑入对准两排孔
-        const insT = easeOutCubic(clamp01((p - 0.22) / 0.58));
-        if (insT > 0) {
-          const dyMm = (1 - insT) * -14;
-          const [dx, dy, dw, dh] = rectMm(8.2, 29.2 + dyMm, 18.8, 20.4);
-          ctx.save();
-          ctx.globalAlpha = 0.25 + 0.65 * insT;
-          ctx.fillStyle = '#b91c1c';
-          drawRoundRect(dx, dy, dw, dh, 5);
-          ctx.fill();
-          ctx.strokeStyle = '#fca5a5';
-          ctx.lineWidth = 2.2;
-          ctx.stroke();
-          // 模块中央黑色 DRV8833 芯片与顶部 1 脚圆点
-          ctx.fillStyle = '#111827';
-          ctx.fillRect(dx + dw * 0.30, dy + dh * 0.32, dw * 0.40, dh * 0.36);
-          ctx.fillStyle = '#fef08a';
-          ctx.font = `700 ${Math.max(10, Math.round(mmScale * 1.4))}px sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.fillText('DRV8833 (元件面朝上)', dx + dw / 2, dy + dh * 0.22);
-          ctx.fillStyle = '#fecaca';
-          ctx.font = `600 ${Math.max(9, Math.round(mmScale * 1.15))}px monospace`;
-          ctx.fillText('双桥并联驱动一路电机', dx + dw / 2, dy + dh * 0.84);
-          ctx.restore();
-        }
-
-        // 关键引脚一一对应标注（左排 VM/GND/AO/BO，右排 AIN/STBY/BIN）
         const [vmx, vmy] = toPx(10, 30.5);
         const [g1x, g1y] = toPx(10, 35.58);
-        const [aox, aoy] = toPx(10, 41.9);
         const [stx, sty] = toPx(25.24, 38.12);
-        const [r1x, r1y] = toPx(25.24, 34.3);
-
-        ctx.save();
-        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(vmx, vmy, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(g1x, g1y, 5.5, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-
         drawTag(vmx - 76, vmy - 4, '左1脚 VM (2S正极)', '#fca5a5');
         drawTag(g1x - 76, g1y + 4, '左3/8脚 GND', '#7dd3fc');
-        drawTag(aox - 78, aoy + 10, '左4~7脚 AO/BO 并联', '#fde047');
-        drawTag(r1x + 92, r1y - 10, '右2/3/5/6脚 AIN/BIN', '#86efac');
-        drawTag(stx + 86, sty + 14, '右4脚 STBY → JP_SLP', '#f59e0b');
-        const [tx, ty] = toPx(17.6, 23.5);
+        drawTag(stx + 86, sty + 10, '右4脚 STBY → JP_SLP', '#f59e0b');
+        const [tx, ty] = toPx(17.6, 23.0);
         drawTag(tx, ty, 'DRV8833 · 双桥并联驱动一路电机', '#fde047');
       }
 
-      // ---- 镜头 3：接电机（两根线从电机画到 J_MOTOR 的 M+ / M-） ----
-      if (shotKey === 'motor') {
-        // 左侧绘制 JGA25-370 两线电机示意
-        const [motX, motY, motW, motH] = rectMm(-9.5, 65.5, 11.5, 13.5);
+      // ---- ⑤ 接 6 线 JGA25-370 编码器电机至 J_MENC + 完整成品实物全图 ----
+      if (shotKey === 'motor6') {
+        PASSIVE_PARTS.forEach(pt => drawThtPart(pt, 1, toPx, mmScale));
+        CONNECTOR_PARTS.forEach(pt => drawThtPart(pt, 1, toPx, mmScale));
+        drawPluggedModules(1, toPx, rectMm, mmScale, false);
+
+        // 左侧绘制 6 线 JGA25-370 编码器电机
+        const [motX, motY, motW, motH] = rectMm(-14, 4.0, 12.0, 16.5);
         ctx.save();
-        ctx.fillStyle = '#334155';
-        drawRoundRect(motX, motY, motW, motH, 6);
-        ctx.fill();
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = '700 12px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('推进电机', motX + motW / 2, motY + motH * 0.44);
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '11px sans-serif';
-        ctx.fillText('(两线直连)', motX + motW / 2, motY + motH * 0.68);
+        ctx.fillStyle = '#334155'; drawRoundRect(motX, motY, motW, motH, 5); ctx.fill();
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('JGA25-370', motX + motW / 2, motY + motH * 0.42);
+        ctx.fillStyle = '#93c5fd'; ctx.font = '10px sans-serif';
+        ctx.fillText('6线编码器', motX + motW / 2, motY + motH * 0.68);
         ctx.restore();
 
-        // 高亮 J_MOTOR 两个 Ø1.5mm 焊盘与丝印 (M+ 在 11.2, 74; M- 在 16.28, 74)
-        const [jx, jy, jw, jh] = rectMm(8.4, 69.0, 10.7, 10.0);
+        // 高亮 J_MENC 6P 插座 (X=6.5..19.2, Y=11.5) 并画出 6 色线束！
+        const [jx, jy, jw, jh] = rectMm(4.8, 9.6, 16.2, 3.8);
         ctx.save();
         ctx.strokeStyle = `rgba(250, 204, 21, ${0.6 + 0.4 * pulse})`;
-        ctx.lineWidth = 3;
-        drawRoundRect(jx, jy, jw, jh, 5);
-        ctx.stroke();
+        ctx.lineWidth = 2.6; drawRoundRect(jx, jy, jw, jh, 4); ctx.stroke();
         ctx.restore();
 
-        const [mpX, mpY] = toPx(11.2, 74.0);
-        const [mmX, mmY] = toPx(16.28, 74.0);
-        const w1Start = [motX + motW, motY + motH * 0.30];
-        const w2Start = [motX + motW, motY + motH * 0.72];
+        const wireCols = ['#f8fafc', '#38bdf8', '#22c55e', '#facc15', '#475569', '#ef4444'];
+        wireCols.forEach((wcol, i) => {
+          const [px, py] = toPx(6.5 + i * 2.54, 11.5);
+          const wy = motY + motH * (0.14 + i * 0.14);
+          const wp = clamp01((ep - i * 0.08) / 0.55);
+          drawAnimatedWire([[motX + motW, wy], [px, motY - 6 - i * 2.2], [px, py]], wp, wcol, 2.8);
+        });
 
-        // 红线 M+ -> J_MOTOR 1 脚，黑/蓝线 M- -> J_MOTOR 2 脚
-        drawAnimatedWire([w1Start, [mpX - 24, w1Start[1]], [mpX, mpY - 34], [mpX, mpY]], ep, '#ef4444', 4.5);
-        drawAnimatedWire([w2Start, [mmX - 18, mmY + 34], [mmX, mmY + 34], [mmX, mmY]], clamp01((ep - 0.18) / 0.82), '#38bdf8', 4.5);
-
-        ctx.save();
-        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(mpX, mpY, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(mmX, mmY, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-
-        drawTag(mpX - 16, jy - 22, '1脚 M+ (电机正极线)', '#fca5a5');
-        drawTag(mmX + 68, mmY + 52, '2脚 M− (电机负极线)', '#7dd3fc');
-        const [jbatX, jbatY] = toPx(25.2, 65.5);
-        drawTag(jbatX + 26, jbatY, '右侧 J_BAT 仅接 2S 电池 (台架不接)', '#94a3b8');
-      }
-
-      // ---- 镜头 4：看实物（与手中 PCB 同方向的接线全图定格） ----
-      if (shotKey === 'overview') {
-        const overlays = [
-          { x: 38.5, y: 14.5, w: 26.8, h: 55.5, col: '#1e293b', bd: '#94a3b8', txt: 'ESP32-S3-N16R8\n(双Type-C朝下)' },
-          { x: 8.5,  y: 29.5, w: 18.2, h: 19.8, col: '#991b1b', bd: '#fca5a5', txt: 'DRV8833\n双桥并联' },
-          { x: 6.2,  y: 50.4, w: 29.6, h: 15.6, col: '#075985', bd: '#7dd3fc', txt: 'XL63070 5V\n(短接5V焊盘)' },
-          { x: 67.8, y: 2.8,  w: 17.8, h: 10.2, col: '#0f172a', bd: '#fde047', txt: '74AHCT125N' },
-          { x: 70.2, y: 16.0, w: 20.4, h: 3.6,  col: '#0369a1', bd: '#bae6fd', txt: 'MPU6050' },
-          { x: 82.0, y: 50.2, w: 8.2,  h: 3.0,  col: '#1e293b', bd: '#f59e0b', txt: 'MH-FMD' }
-        ];
-        ctx.save();
-        for (const o of overlays) {
-          const [ox, oy, ow, oh] = rectMm(o.x, o.y, o.w, o.h);
-          ctx.fillStyle = o.col;
-          ctx.globalAlpha = 0.78;
-          drawRoundRect(ox, oy, ow, oh, 4);
-          ctx.fill();
-          ctx.globalAlpha = 1;
-          ctx.strokeStyle = o.bd;
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = '600 10.5px sans-serif';
-          ctx.textAlign = 'center';
-          const lines = o.txt.split('\n');
-          lines.forEach((ln, li) => ctx.fillText(ln, ox + ow / 2, oy + oh / 2 + (li - (lines.length - 1) / 2) * 13 + 3));
-        }
-        ctx.restore();
-        // 电机两线示意接到 J_MOTOR
-        const [mpX, mpY] = toPx(11.2, 74.0);
-        const [mmX, mmY] = toPx(16.28, 74.0);
-        drawAnimatedWire([[bx - 30, mpY - 12], [mpX - 10, mpY - 12], [mpX, mpY]], 1, '#ef4444', 3.5);
-        drawAnimatedWire([[bx - 30, mmY + 12], [mmX, mmY + 12], [mmX, mmY]], 1, '#38bdf8', 3.5);
-        drawTag(bx - 34, mpY, '电机 M+/M−', '#fde047');
-        drawTag(bx + bw / 2, by + bh + 18, '✅ 定格全图：与手中 PCB 元件面方向完全一致，可逐线核对', '#4ade80');
+        drawTag(jx + jw / 2 + 26, by - 14, '6线 JGA25 直插 J_MENC：1白M+ 2蓝3V 3绿A 4黄B 5黑G 6红M−', '#fde047');
+        const [jmX, jmY] = toPx(13.7, 74.0);
+        drawTag(jmX + 26, by + bh + 18, '左下 J_MOTOR 留空（两线电机备用） · 全板 42 器件装配完成 ✅', '#4ade80');
       }
 
       // ---- USB 台架步骤 1：跳过电池，拔除 JP_5V / JP_SLP / JP_LCD ----
       if (shotKey === 'bench_jumpers') {
+        PASSIVE_PARTS.forEach(pt => drawThtPart(pt, 1, toPx, mmScale));
+        CONNECTOR_PARTS.forEach(pt => drawThtPart(pt, 1, toPx, mmScale));
         const jps = [
           { x: 29.0, y: 37.0, w: 5.8, h: 3.2, name: '拔掉 JP_SLP (硬切断电机)', dy: -22 },
           { x: 67.5, y: 72.0, w: 5.8, h: 3.2, name: '拔掉 JP_5V (防 USB 倒灌)', dy: -22 },
@@ -788,38 +973,31 @@
         for (const j of jps) {
           const [jx, jy, jw, jh] = rectMm(j.x, j.y, j.w, j.h);
           ctx.strokeStyle = `rgba(239, 68, 68, ${0.55 + 0.45 * pulse})`;
-          ctx.lineWidth = 3;
-          drawRoundRect(jx - 3, jy - 3, jw + 6, jh + 6, 5);
-          ctx.stroke();
-          ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
-          ctx.fill();
+          ctx.lineWidth = 3; drawRoundRect(jx - 3, jy - 3, jw + 6, jh + 6, 5); ctx.stroke();
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.22)'; ctx.fill();
           drawTag(jx + jw / 2, jy + j.dy, j.name, '#fca5a5');
         }
-        // J_BAT 标出「台架测试不接电池」
         const [jbx, jby, jbw, jbh] = rectMm(19.8, 69.0, 10.7, 10.0);
-        ctx.strokeStyle = '#94a3b8';
-        ctx.setLineDash([5, 4]);
-        drawRoundRect(jbx, jby, jbw, jbh, 5);
-        ctx.stroke();
+        ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([5, 4]);
+        drawRoundRect(jbx, jby, jbw, jbh, 5); ctx.stroke();
         ctx.restore();
         drawTag(jbx + jbw / 2, jby - 20, 'J_BAT 留空 (不接电池)', '#cbd5e1');
       }
 
       // ---- USB 台架步骤 4：USB 逻辑自检完成 ----
       if (shotKey === 'bench_done') {
+        PASSIVE_PARTS.forEach(pt => drawThtPart(pt, 1, toPx, mmScale));
+        CONNECTOR_PARTS.forEach(pt => drawThtPart(pt, 1, toPx, mmScale));
+        drawPluggedModules(1, toPx, rectMm, mmScale, false);
         const [ux, uy, uw, uh] = rectMm(39, 68, 26, 11.5);
         ctx.save();
         ctx.strokeStyle = `rgba(34, 197, 94, ${0.55 + 0.45 * pulse})`;
-        ctx.lineWidth = 3;
-        drawRoundRect(ux, uy, uw, uh, 8);
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(34, 197, 94, 0.18)';
-        ctx.fill();
-        // Type-C 线从底部接入
+        ctx.lineWidth = 3; drawRoundRect(ux, uy, uw, uh, 8); ctx.stroke();
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.18)'; ctx.fill();
         drawAnimatedWire([[ux + uw / 2, by + bh + 34], [ux + uw / 2, uy + uh * 0.65]], ep, '#22c55e', 5);
         ctx.restore();
         drawTag(ux + uw / 2, by + bh + 18, 'Type-C 接电脑 USB 供电与调试', '#4ade80');
-        drawTag(bx + bw / 2, by + bh * 0.36, '✅ USB 逻辑自检完成（串口/Wi-Fi · MPU6050 · 舵机 · LED/蜂鸣器）', '#4ade80', 'rgba(5, 46, 22, 0.94)');
+        drawTag(bx + bw / 2, by - 14, '✅ USB 逻辑自检完成（串口/Wi-Fi · 编码器 · MPU6050 · 舵机 · 声光报警）', '#4ade80', 'rgba(5, 46, 22, 0.94)');
       }
     }
 
