@@ -1,6 +1,6 @@
 # STM32F103C8T6（蓝板）+ Keil5 桌面实物联调指南
 
-本指南专为**你手头现有的器材**定制，配套固件为 [main.c](file:///home/why/smart_boat_system/firmware/stm32f103_keil/main.c)，通过 **USB 转 TTL 串口（115200 bps）** 无缝接入现有的 Flask 上位机与网页 3D 数字孪生平台。
+本指南专为**你手头现有的器材**定制，配套固件为 [main.c](../firmware/stm32f103_keil/main.c)，通过 **USB 转 TTL 串口（115200 bps）** 无缝接入现有的 Flask 上位机与网页 3D 数字孪生平台。
 
 ---
 
@@ -47,11 +47,11 @@
 
 ## 三、 Keil5 工程快速建立与烧录步骤（零缺文件报错）
 
-[main.c](file:///home/why/smart_boat_system/firmware/stm32f103_keil/main.c) 仅使用了 CMSIS 核心寄存器定义 `stm32f10x.h`，**任选以下一种方式即可在 1 分钟内编译通过**：
+[main.c](../firmware/stm32f103_keil/main.c) 仅使用了 CMSIS 核心寄存器定义 `stm32f10x.h`，**任选以下一种方式即可在 1 分钟内编译通过**：
 
 ### 方法 A：直接复用你现有的标准库工程模板（江协科技 / 正点原子 / 野火）
 1. 复制一份你平时跑得通的 `STM32F103C8T6` 空白工程模板。
-2. 用 [main.c](file:///home/why/smart_boat_system/firmware/stm32f103_keil/main.c) 替换工程里的 `User/main.c` 内容。
+2. 用 [main.c](../firmware/stm32f103_keil/main.c) 替换工程里的 `User/main.c` 内容。
 3. 打开 **Options for Target (魔术棒)** → **C/C++** 选项卡，勾选 **`Use MicroLIB`**（在 **Target** 选项卡中勾选 `Use MicroLIB` 可大幅减小 `snprintf` 体积并避免半主机卡死）。
 4. 点击 **Build (F7)** 编译，通过 ST-Link **Download (F8)** 烧录即可！
 
@@ -60,7 +60,7 @@
 2. 在弹出的 *Manage Run-Time Environment* 窗口中，只勾选两项：
    - **`CMSIS -> CORE`**
    - **`Device -> Startup`**
-3. 右键 `Source Group 1` 添加 [main.c](file:///home/why/smart_boat_system/firmware/stm32f103_keil/main.c)。
+3. 右键 `Source Group 1` 添加 [main.c](../firmware/stm32f103_keil/main.c)。
 4. 魔术棒 → **Target** 勾选 **`Use MicroLIB`**，**Debug** 选择 **`ST-Link Debugger`**（Settings 里勾选 `Reset and Run`），编译烧录即可。
 
 ---
@@ -75,4 +75,4 @@
    - **演示 3（拔线模拟传感器断线故障）**：直接拔掉 MPU6050 的 `PB7 (SDA)` 杜邦线，本地红灯亮、蜂鸣器响，网页同步弹出 **`横摇角/纵摇角 传感器断线`** 红色报警；插回杜邦线后自动重连恢复正常！
    - **演示 4（水位/高温越限故障）**：把接在 `PA2`（水位）的杜邦线从 `GND` 拔出改插到 `3.3V`，网页水位飙升至 100%，立即触发 **`舱底水位严重超上限`** 声光报警。
 
-> **关于电池切换补充**：后续如果确定使用 **7.4V 电池**，本地单片机已自带自动识别 `6.8V` 欠压线；同时只需把上位机 [protocol.py](file:///home/why/smart_boat_system/backend/protocol.py#L67) 第 67 行的 `warn_low=10.8, crit_low=10.0` 改为 `warn_low=7.0, crit_low=6.6`，网页端也不会误报欠压。
+> **关于电池切换补充**：后续如果确定使用 **7.4V 电池**，本地单片机已自带自动识别 `6.8V` 欠压线；同时只需把上位机 [protocol.py](../backend/protocol.py#L67) 第 67 行的 `warn_low=10.8, crit_low=10.0` 改为 `warn_low=7.0, crit_low=6.6`，网页端也不会误报欠压。

@@ -1,6 +1,6 @@
 # 微型船体控制系统 — 元器件准备清单（颜色区分版）
 
-本清单对应 [ship_mcu_controller.ino](file:///home/why/smart_boat_system/firmware/ship_mcu_controller/ship_mcu_controller.ino) 与 [HARDWARE_GUIDE.md](file:///home/why/smart_boat_system/docs/HARDWARE_GUIDE.md)，结合实验室/课程提供的《可提供元器件表》，按来源使用不同颜色标注：
+本清单对应 [ship_mcu_controller.ino](../firmware/ship_mcu_controller/ship_mcu_controller.ino) 与 [HARDWARE_GUIDE.md](HARDWARE_GUIDE.md)，结合实验室/课程提供的《可提供元器件表》，按来源使用不同颜色标注：
 
 - <span style="color:#16a34a;font-weight:700;">🟢 绿色【表格已有】</span>：可直接从提供的元器件表中领用
 - <span style="color:#dc2626;font-weight:700;">🔴 红色【需额外准备】</span>：表格中没有，需要自行购买/准备的核心器件
@@ -39,7 +39,7 @@
 
 | 来源状态 | 器件名称 | 推荐规格 / 表格对应项 | 数量 | 在本项目中的作用与接线说明 |
 | :--- | :--- | :--- | :---: | :--- |
-| <span style="color:#dc2626;font-weight:700;">🔴 需额外准备</span> | **动力锂电池** | 2S 7.4V 或 3S 12V 航模电池 + 充电器 | 1套 | 给直流电机及降压模块供电（表格 `5v电池` 仅适合桌面轻载测试，带电机易掉电） |
+| <span style="color:#dc2626;font-weight:700;">🔴 需额外准备</span> | **动力锂电池** | 2S 7.4V 航模锂电池 + 充电器（v2.3 载板 DRV8833 耐压上限 10.8V，严禁接 3S 12V！） | 1套 | 给直流电机及降压模块供电（表格 `5v电池` 仅适合桌面轻载测试，带电机易掉电） |
 | <span style="color:#16a34a;font-weight:700;">🟢 表格已有</span> | **稳压与滤波** | `稳压模块`、`5v电池`、`10uF/22μF/1uF电容` | 若干 | 稳压输出 5V 给舵机/ESP32 供电；电容跨接电源正负极防电机启动重启 |
 | <span style="color:#16a34a;font-weight:700;">🟢 表格已有</span> | **电路板与线材** | `洞洞板`、`杜邦线`、`焊锡丝` | 若干 | 焊接核心电路底板与连接各模块 |
 | <span style="color:#16a34a;font-weight:700;">🟢 表格已有</span> | **排针排母与开关** | `30P单排母`、`30P单排针`、`Header2电源接口`、`电源开关`、`轻触开关` | 若干 | 插接 30Pin ESP32、电源总开关、本地复位/消音按键 |
@@ -63,5 +63,5 @@
 3. **带霍尔编码器的直流减速电机** × 1
 4. **TB6612FNG 电机驱动模块** × 1
 5. **舵机** × 2（1 个转向舵机 + 1 个 SG90/MG90S 减摇鳍舵机）
-6. **2S/3S 航模锂电池** × 1（若仅桌面临时调试且不带大负载，可先用 USB + 表格 `5v电池` 测试舵机与传感器）
+6. **2S 7.4V 航模锂电池（v2.3 载板严禁接 3S！）** × 1（若仅桌面临时调试且不带大负载，可先用 USB + 表格 `5v电池` 测试舵机与传感器）
 7. **模拟量水位传感器** × 1（桌面阶段可先用表格 `10kΩ可变电阻` 代替）

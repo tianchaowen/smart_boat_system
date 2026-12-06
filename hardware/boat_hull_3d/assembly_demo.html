@@ -93,7 +93,7 @@
     <header>
       <div>
         <h1>智能报警船体 · 3D 装船演示与交互拆解预览</h1>
-        <p>适配 240 × 130 × 65 mm 3D 打印船壳 · ESP32 Carrier PCB v1.1 (100 × 80 mm) · ST7920 12864 屏</p>
+        <p>适配 240 × 130 × 65 mm 3D 打印船壳 · ESP32-S3 Carrier PCB v2.3 (100 × 80 mm) · ST7920 12864 屏</p>
       </div>
       <div class="tabs">
         <button id="tabAnim" class="btn active">🎬 6 步装船动画</button>
@@ -136,7 +136,7 @@
         <div class="legend">
           <span><b style="color:#38bdf8">■</b> 船壳/甲板盖</span>
           <span><b style="color:#eab308">■</b> 穿舱轴系</span>
-          <span><b style="color:#22c55e">■</b> ESP32 PCB v1.1</span>
+          <span><b style="color:#22c55e">■</b> ESP32-S3 PCB v2.3</span>
           <span><b style="color:#a855f7">■</b> 12864 屏</span>
           <span><b style="color:#f59e0b">■</b> 电池/马达/舵桨</span>
         </div>
@@ -168,13 +168,13 @@
       {
         title: '步骤 3 / 6 · 龙骨底层固定锂电池（压低重心）',
         short: '重心越低航行越稳',
-        desc: '将 2S (7.4V) 或 3S (12V) 锂电池放入龙骨正中央电池槽，用扎带穿过两侧槽孔绑牢。此阶段先不要把电池线接到 PCB 的 J_BAT 端子上，防止后续装板短路。',
+        desc: '将 2S (7.4V) 锂电池（v2.3 DRV8833 严禁接 3S！）放入龙骨正中央电池槽，用扎带穿过两侧槽孔绑牢。此阶段先不要把电池线接到 PCB 的 J_BAT 端子上，防止后续装板短路。',
         cam: { yaw: -0.58, pitch: 0.56, zoom: 1.12 }
       },
       {
-        title: '步骤 4 / 6 · 固定 ESP32 Carrier PCB v1.1',
-        short: '拔掉 JP_5V 与 JP_STBY',
-        desc: '将焊好接插件的 100 × 80 mm PCB 对准 4 根 M3 支撑柱（90 × 70 mm 孔距），用 4 颗 M3 × 6 mm 螺丝固定。首装前务必先拔掉 JP_5V（防 USB 倒灌）与 JP_STBY（防电机误转）！',
+        title: '步骤 4 / 6 · 固定 ESP32-S3 Carrier PCB v2.3',
+        short: '拔掉 JP_5V 与 JP_SLP',
+        desc: '将焊好接插件的 100 × 80 mm PCB 对准 4 根 M3 支撑柱（90 × 70 mm 孔距），用 4 颗 M3 × 6 mm 螺丝固定。首装前务必先拔掉 JP_5V（防 USB 倒灌）与 JP_SLP（防电机误转）！',
         cam: { yaw: -0.52, pitch: 0.62, zoom: 1.14 }
       },
       {
@@ -186,7 +186,7 @@
       {
         title: '步骤 6 / 6 · 装入 12864 屏并扣合防水甲板盖',
         short: '插回跳帽、合盖下水',
-        desc: '用 4 颗 M2.5 螺丝将 ST7920 12864 液晶屏固定在 25° 仪表台，20P 排线从下方穿入接至 PCB 的 J_LCD；逻辑测试无误后拔掉 USB、插上 JP_5V 与 JP_STBY，扣紧防水甲板盖即可盆水试航！',
+        desc: '用 4 颗 M2.5 螺丝将 ST7920 12864 液晶屏固定在 25° 仪表台，20P 排线从下方穿入接至 PCB 的 J_LCD；逻辑测试无误后拔掉 USB、插上 JP_5V 与 JP_SLP，扣紧防水甲板盖即可盆水试航！',
         cam: { yaw: -0.62, pitch: 0.40, zoom: 1.06 }
       }
     ];

@@ -1,5 +1,5 @@
 /**
- * 微型船体控制系统 - 单片机下位机固件 (ESP32-S3-N16R8 专属版，配套 Carrier PCB v2.0)
+ * 微型船体控制系统 - 单片机下位机固件 (ESP32-S3-N16R8 专属版，配套 Carrier PCB v2.3)
  * 适配实际采购硬件：
  *  1. 主控：YD-ESP32-S3-N16R8 双 Type-C 44Pin（严禁占用 GPIO35/36/37 OPI PSRAM、GPIO0/45/46 Strapping、GPIO19/20 USB）
  *  2. 电机驱动：DRV8833 双 H 桥（仅限 2S 7.4V 锂电 ≤10.8V！AIN1=GPIO6, AIN2=GPIO7, EEP/nSLEEP=GPIO16 默认下拉防自转）
@@ -51,7 +51,7 @@ const float VOLT_DIVIDER_RATIO = 5.545f;
   bool wifiConnected = false;
 #endif
 
-// ================= 引脚定义 (完全对应 ESP32-S3-N16R8 Carrier PCB v2.0) =================
+// ================= 引脚定义 (完全对应 ESP32-S3-N16R8 Carrier PCB v2.3) =================
 const int PIN_DRV_IN1    = 6;   // DRV8833 AIN1 (PWM 正转调速)
 const int PIN_DRV_IN2    = 7;   // DRV8833 AIN2 (LOW 正转滑行)
 const int PIN_DRV_SLEEP  = 16;  // 经 JP_SLP 接 DRV8833 EEP/nSLEEP（板载 10k 下拉，上电默认休眠防自转）
@@ -295,7 +295,7 @@ void lcdRefreshStep() {
   const String& flt = (localFaultMsg != "NONE") ? localFaultMsg : remoteFaultMsg;
   switch (lcdRowPhase) {
     case 0:
-      snprintf(buf, sizeof(buf), "%s", localAlarm ? "!! ALARM !!" : "S3 BOAT v2.0 OK ");
+      snprintf(buf, sizeof(buf), "%s", localAlarm ? "!! ALARM !!" : "S3 BOAT v2.3 OK ");
       st7920PrintRow(0, buf);
       break;
     case 1:
@@ -572,7 +572,7 @@ void setup() {
 
 #if USE_LCD12864
   st7920Init();
-  st7920PrintRow(0, "ESP32-S3  v2.0  ");
+  st7920PrintRow(0, "ESP32-S3  v2.3  ");
   st7920PrintRow(1, "DRV8833 SAFE OFF");
 #endif
 

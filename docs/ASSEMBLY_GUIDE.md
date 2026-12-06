@@ -1,6 +1,6 @@
 # 微型智能船体硬件组装与联调完全指南（详版）
 
-> 本指南对应 [ship_mcu_controller.ino](file:///home/why/smart_boat_system/firmware/ship_mcu_controller/ship_mcu_controller.ino) 与 [BOM_CHECKLIST.md](file:///home/why/smart_boat_system/docs/BOM_CHECKLIST.md)，采用**“先桌面电路台架联调，后船体机械装船”**的两步走策略。
+> 本指南对应 [ship_mcu_controller.ino](../firmware/ship_mcu_controller/ship_mcu_controller.ino) 与 [BOM_CHECKLIST.md](BOM_CHECKLIST.md)，采用**“先桌面电路台架联调，后船体机械装船”**的两步走策略。
 
 ---
 
@@ -75,7 +75,7 @@ flowchart LR
 
 1. **断电测短路**：不插 ESP32、不接电池，万用表蜂鸣档测 `5V-GND`、`3.3V-GND`、`VBAT-GND` 均不导通。
 2. **空载调压**：接电池调 LM2596 输出至 **`5.00V ± 0.05V`**，断电后再插 ESP32。
-3. **烧录与姿态联调**：在 [ship_mcu_controller.ino](file:///home/why/smart_boat_system/firmware/ship_mcu_controller/ship_mcu_controller.ino) 填入 Wi-Fi 与电脑 IP 并烧录，倾斜 MPU6050 验证网页 3D 模型与 `GPIO 19` 减摇鳍舵机同步动作。
+3. **烧录与姿态联调**：在 [ship_mcu_controller.ino](../firmware/ship_mcu_controller/ship_mcu_controller.ino) 填入 Wi-Fi 与电脑 IP 并烧录，倾斜 MPU6050 验证网页 3D 模型与 `GPIO 19` 减摇鳍舵机同步动作。
 4. **电机与报警联调**：网页设定 `1200 RPM` 验证电机闭环；旋转 `GPIO 32` 电位器验证声光与网页报警。
 
 ---

@@ -1,6 +1,6 @@
 # 微型智能船体硬件搭建与接线调试方案
 
-本方案配套 [ship_mcu_controller.ino](file:///home/why/.gemini/antigravity/scratch/auto_boat_system/firmware/ship_mcu_controller/ship_mcu_controller.ino) 固件与上位机平台，面向《自动控制原理》课程实践，总硬件预算约 **150 ~ 220 元**，可在宿舍/实验室快速完成焊接与下水联调。
+本方案配套 [ship_mcu_controller.ino](../firmware/ship_mcu_controller/ship_mcu_controller.ino) 固件与上位机平台，面向《自动控制原理》课程实践，总硬件预算约 **150 ~ 220 元**，可在宿舍/实验室快速完成焊接与下水联调。
 
 ---
 
@@ -30,7 +30,7 @@
 | **水位** | 液位传感器 | **模拟量水深/雨水传感器** | 1 | ¥4 | 监测船底进水（0~100%） |
 | **电压** | 电压检测模块 | **0~25V 电阻分压模块**（或自焊 10k+2.2k 电阻） | 1 | ¥3 | 监测锂电池电压防过放 |
 | **报警** | 声光报警器 | **有源蜂鸣器模块 + 红/绿 LED + 220Ω 电阻** | 1套 | ¥5 | 本地超限声光报警 |
-| **电源** | 锂电池 + 降压模块 | **3S 12V（或 2S 7.4V）航模锂电池 + LM2596 降压模块** | 1套 | ¥45 | 电机用电池直供，降压 5V 给舵机与 ESP32 |
+| **电源** | 锂电池 + 降压模块 | **2S 7.4V 航模锂电池 + XL63070 5V 自动升降压模块**（v2.3 载板 DRV8833 上限 10.8V，严禁接 3S 12V！） | 1套 | ¥45 | 电机用电池直供，降压 5V 给舵机与 ESP32 |
 | **辅材** | 面包板/洞洞板/杜邦线 | 400孔面包板 + 公母杜邦线若干 | 1套 | ¥15 | 免焊/快速搭接 |
 
 ---
@@ -56,7 +56,7 @@
 
 ## 四、 详细引脚接线表（完全对应下位机固件）
 
-以下引脚与 [ship_mcu_controller.ino](file:///home/why/.gemini/antigravity/scratch/auto_boat_system/firmware/ship_mcu_controller/ship_mcu_controller.ino) 一一对应（ESP32 的 ADC1 通道 `32/33/34/35` 与 Wi-Fi 互不冲突）：
+以下引脚与 [ship_mcu_controller.ino](../firmware/ship_mcu_controller/ship_mcu_controller.ino) 一一对应（ESP32 的 ADC1 通道 `32/33/34/35` 与 Wi-Fi 互不冲突）：
 
 | 外设模块 | 模块引脚 | 接 ESP32 引脚 | 供电 / 注意事项 |
 | :--- | :--- | :--- | :--- |
@@ -89,7 +89,7 @@
 
 1. **阶段 1：空板 Wi-Fi 通信测试**
    - 先不接电机和舵机，仅用 USB 线给 ESP32 供电。
-   - 在 [ship_mcu_controller.ino](file:///home/why/.gemini/antigravity/scratch/auto_boat_system/firmware/ship_mcu_controller/ship_mcu_controller.ino) 中填入 Wi-Fi 账号密码和电脑 IP，烧录程序。
+   - 在 [ship_mcu_controller.ino](../firmware/ship_mcu_controller/ship_mcu_controller.ino) 中填入 Wi-Fi 账号密码和电脑 IP，烧录程序。
    - 打开电脑上位机网页，点击 **📡 开启 Wi-Fi 接收**，确认网页右上角显示 `Wi-Fi 无线 (已连 192.168.x.x)` 且数据正常刷新。
 2. **阶段 2：传感器与 3D 姿态联调**
    - 接上 MPU6050、温度、水位和电压分压模块。

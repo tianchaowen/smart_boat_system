@@ -59,7 +59,7 @@
      - 横摇（减摇鳍）环：$K_p=2.0, K_i=0.60, K_d=0.35$，鳍角限幅 $[-30^\circ, +30^\circ]$。
 
 2. **仿真器二阶横摇动力学模型**：
-   在 [simulator.py](file:///home/why/smart_boat_system/backend/simulator.py) 中，横摇角 $\phi$ 受海浪正弦波、转向离心力、阶跃风浪扰动及减摇鳍扶正力矩共同作用：
+   在 [simulator.py](../backend/simulator.py) 中，横摇角 $\phi$ 受海浪正弦波、转向离心力、阶跃风浪扰动及减摇鳍扶正力矩共同作用：
    $$\ddot{\phi} = \tau_{\text{wave}} + \tau_{\text{fin}} - 4.2\phi - 2.6\dot{\phi}$$
    其中减摇鳍力矩 $\tau_{\text{fin}} = 2.4 \cdot \delta_{\text{fin}} \cdot (0.4 + 0.6 \cdot \frac{\text{RPM}}{2000})$，体现流体升力随航速增强的物理特性。
 
@@ -106,9 +106,9 @@ flowchart LR
 
 ### 3.4 软件程序设计
 
-- **下位机固件**（[ship_mcu_controller.ino](file:///home/why/smart_boat_system/firmware/ship_mcu_controller/ship_mcu_controller.ino)）：`setup()` 初始化 I2C、编码器中断与 Wi-Fi UDP（8888/8889 端口）；`loop()` 非阻塞调度串口/UDP 指令解析、50 ms 三路 PID 控制闭环、本地越限声光报警以及 100 ms JSON 遥测上报。
-- **上位机服务与故障诊断**（[app.py](file:///home/why/smart_boat_system/backend/app.py)、[fault_detector.py](file:///home/why/smart_boat_system/backend/fault_detector.py)）：基于 `FaultDetector` 对 7 路传感器实现**断线**（空值）、**越限**（预警/严重阈值）、**卡死**（滑动窗口方差近似为 0）、**突变**（单周期跳变超 `max_delta`）与**漂移**（窗口线性趋势超限）五类故障实时辨识。
-- **前端 3D 数字孪生**（[boat3d.js](file:///home/why/smart_boat_system/frontend/boat3d.js)、[app.js](file:///home/why/smart_boat_system/frontend/app.js)）：订阅 `/api/stream` SSE 数据流，同步驱动 3D 船体欧拉角旋转、尾舵与水下差动减摇鳍偏转、多通道波形示波器及在线 PID 下发。
+- **下位机固件**（[ship_mcu_controller.ino](../firmware/ship_mcu_controller/ship_mcu_controller.ino)）：`setup()` 初始化 I2C、编码器中断与 Wi-Fi UDP（8888/8889 端口）；`loop()` 非阻塞调度串口/UDP 指令解析、50 ms 三路 PID 控制闭环、本地越限声光报警以及 100 ms JSON 遥测上报。
+- **上位机服务与故障诊断**（[app.py](../backend/app.py)、[fault_detector.py](../backend/fault_detector.py)）：基于 `FaultDetector` 对 7 路传感器实现**断线**（空值）、**越限**（预警/严重阈值）、**卡死**（滑动窗口方差近似为 0）、**突变**（单周期跳变超 `max_delta`）与**漂移**（窗口线性趋势超限）五类故障实时辨识。
+- **前端 3D 数字孪生**（[boat3d.js](../frontend/boat3d.js)、[app.js](../frontend/app.js)）：订阅 `/api/stream` SSE 数据流，同步驱动 3D 船体欧拉角旋转、尾舵与水下差动减摇鳍偏转、多通道波形示波器及在线 PID 下发。
 
 ---
 
