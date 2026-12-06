@@ -102,7 +102,6 @@
     </header>
 
     <div class="card">
-      <!-- 动画模式控制栏 -->
       <div id="animBar" class="toolbar">
         <div class="toolbar-group">
           <button id="playBtn" class="btn btn-sm active">⏸ 暂停</button>
@@ -115,7 +114,6 @@
         <div id="stepPills" class="toolbar-group"></div>
       </div>
 
-      <!-- 拆解预览模式控制栏 -->
       <div id="explodeBar" class="toolbar hidden">
         <div class="toolbar-group">
           <button data-view="iso" class="btn btn-sm view-btn active">3D 全景</button>
@@ -131,10 +129,9 @@
         </label>
       </div>
 
-      <!-- 3D 渲染画布 -->
       <div class="stage">
         <canvas id="cv"></canvas>
-        <div id="stageTitle" class="badge-tl">步骤 1 / 6 · 船体与穿舱轴系密封</div>
+        <div id="stageTitle" class="badge-tl">步骤 1 / 6 · 船体与错开穿舱轴系密封</div>
         <div class="badge-tr">鼠标拖拽旋转 · 滚轮缩放</div>
         <div class="legend">
           <span><b style="color:#38bdf8">■</b> 船壳/甲板盖</span>
@@ -146,11 +143,9 @@
         </div>
       </div>
 
-      <!-- 当前步骤说明 -->
       <div id="stepBox" class="step-box"></div>
     </div>
 
-    <!-- 底部 6 步快速跳转卡片 -->
     <div id="stepCards" class="step-list"></div>
   </div>
 
@@ -161,37 +156,37 @@
         title: '步骤 1 / 6 · 船体与错开穿舱轴系密封',
         short: '先封水，再装电（v2.3 零相交轴系）',
         desc: 'Ø8 mm 黄铜推进轴管（Y=0 中心线下倾 8°）、Ø6 mm 舵轴管（左舷错开 X=16, Y=-14，与推进轴留 6.8 mm 实心壁）与 Ø3 mm 减摇鳍横轴依次入位，内外涂 704 硅橡胶/AB 胶密封并注防水黄油。',
-        cam: { yaw: -2.42, pitch: 0.36, zoom: 1.15 }
+        cam: { yaw: -2.42, pitch: 0.42, zoom: 1.15 }
       },
       {
         title: '步骤 2 / 6 · 8° 同轴电机与双镂空舵机/舵桨安装',
         short: '同轴对中、舵桨联动无干涉',
         desc: 'JGA25-370 电机沿 8° 同轴放入托槽并扎带绑紧，联轴器接推进轴装桨；船艉右舷装 SG90（镂空深腔 31.7 mm）拉动左舷方向舵，船艏装抬高的 MG90S（安装面 Z=48，避开横轴）驱动双侧减摇鳍。',
-        cam: { yaw: -2.55, pitch: 0.34, zoom: 1.18 }
+        cam: { yaw: -2.48, pitch: 0.40, zoom: 1.16 }
       },
       {
         title: '步骤 3 / 6 · 龙骨底层固定 2S 7.4V 锂电池',
         short: '仅限 2S 7.4V（严禁接 3S！）',
         desc: '将 2S (7.4V) 锂电池放入龙骨正中央电池槽，用扎带穿过两侧槽孔绑牢压低重心。DRV8833 耐压上限 10.8V，严禁接 3S 12V！此阶段先不要把电池线接到 PCB 的 J_BAT 端子。',
-        cam: { yaw: -0.58, pitch: 0.56, zoom: 1.12 }
+        cam: { yaw: -0.60, pitch: 0.54, zoom: 1.12 }
       },
       {
         title: '步骤 4 / 6 · 固定 ESP32-S3 Carrier PCB v2.3',
         short: '首装先拔掉 JP_5V 与 JP_SLP',
         desc: '将焊好接插件、3362P 电位器与 Ø1.5 mm 端子的 100 × 80 mm PCB 对准 4 根 M3 铜柱（90 × 70 mm 孔距），用 4 颗 M3 × 6 mm 螺丝固定。务必先拔掉 JP_5V（防 USB 倒灌）与 JP_SLP（防电机误转）。',
-        cam: { yaw: -0.52, pitch: 0.62, zoom: 1.14 }
+        cam: { yaw: -0.54, pitch: 0.60, zoom: 1.14 }
       },
       {
         title: '步骤 5 / 6 · 插接 v2.3 核心模块与电平转换',
         short: '短接 XL63070 5V 焊盘，确认 JP_LCD 档位',
         desc: '依次插上 ESP32-S3-N16R8（天线朝顶部禁铜区）、红色 16 针 DRV8833（并联 3A）、XL63070 5V 自动升降压模块、SN74AHCT125N 电平转换芯片（5V 屏插芯片+JP_LCD 选 5V）、MPU6050 与 MH-FMD/BZ1 蜂鸣器。',
-        cam: { yaw: -0.68, pitch: 0.52, zoom: 1.18 }
+        cam: { yaw: -0.66, pitch: 0.56, zoom: 1.18 }
       },
       {
         title: '步骤 6 / 6 · 装入 12864 屏并扣合防水甲板盖',
         short: '拔掉 USB、插回跳帽、合盖下水',
         desc: '用 4 颗 M2.5 螺丝将 ST7920 12864 屏固定在 25° 仪表台，20P 排线从下方穿入接至 PCB 的 J_LCD；逻辑自检无误后拔掉 USB、插回 JP_5V 与 JP_SLP，扣紧防水甲板盖即可盆水试航！',
-        cam: { yaw: -0.62, pitch: 0.40, zoom: 1.06 }
+        cam: { yaw: -0.62, pitch: 0.42, zoom: 1.06 }
       }
     ];
 
@@ -314,7 +309,7 @@
       if (v === 'iso')   { targetYaw = -0.62; targetPitch = 0.42; targetZoom = 1.08; }
       if (v === 'top')   { targetYaw = -Math.PI / 2; targetPitch = 1.48; targetZoom = 1.05; }
       if (v === 'side')  { targetYaw = 0.02; targetPitch = 0.08; targetZoom = 1.12; }
-      if (v === 'stern') { targetYaw = -Math.PI + 0.35; targetPitch = 0.30; targetZoom = 1.28; }
+      if (v === 'stern') { targetYaw = -Math.PI + 0.35; targetPitch = 0.32; targetZoom = 1.28; }
       document.querySelectorAll('.view-btn').forEach(x => x.classList.toggle('active', x === b));
     }));
     explodeRange.addEventListener('input', () => {
@@ -328,38 +323,77 @@
 
     const clamp01 = t => Math.max(0, Math.min(1, t));
     const easeOutCubic = t => 1 - Math.pow(1 - clamp01(t), 3);
-    const easeOutBack = t => {
-      const x = clamp01(t), c1 = 1.2, c3 = c1 + 1;
-      return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
-    };
     const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
     const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
     const dot = (a, b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
     const norm = a => { const l = Math.hypot(...a) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
 
-    // 支持绕 Y (俯仰) + 绕 Z (舵偏) + 绕 X (桨叶自转) 的通用长方体构建
-    function addBox(faces, cx, cy, cz, dx, dy, dz, color, alpha = 1, rotY = 0, edge = null, rotZ = 0, rotX = 0) {
-      const hx = dx/2, hy = dy/2, hz = dz/2;
+    // 旋转变换工具（绕枢轴 pivot，顺序 Rx -> Ry -> Rz）
+    function transformPts(pts, cx, cy, cz, rotX = 0, rotY = 0, rotZ = 0) {
       const cxr = Math.cos(rotX), sxr = Math.sin(rotX);
       const cyr = Math.cos(rotY), syr = Math.sin(rotY);
       const czr = Math.cos(rotZ), szr = Math.sin(rotZ);
-      const raw = [
-        [-hx,-hy,-hz],[hx,-hy,-hz],[hx,hy,-hz],[-hx,hy,-hz],
-        [-hx,-hy, hz],[hx,-hy, hz],[hx,hy, hz],[-hx,hy, hz],
-      ].map(([x,y,z]) => {
-        // Rx -> Ry -> Rz
+      return pts.map(([x, y, z]) => {
         const y1 = y*cxr - z*sxr, z1 = y*sxr + z*cxr;
         const x2 = x*cyr + z1*syr, z2 = -x*syr + z1*cyr;
         const x3 = x2*czr - y1*szr, y3 = x2*szr + y1*czr;
         return [cx + x3, cy + y3, cz + z2];
       });
-      const idx = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,4,7,3]];
-      for (const q of idx) faces.push({ pts: q.map(i => raw[i]), color, alpha, edge });
     }
 
+    // 通用长方体（layer 参数用于严格分层防穿模！）
+    function addBox(faces, cx, cy, cz, dx, dy, dz, color, alpha = 1, rotY = 0, edge = null, rotZ = 0, rotX = 0, layer = 2, ox = 0, oy = 0, oz = 0) {
+      const hx = dx/2, hy = dy/2, hz = dz/2;
+      const local = [
+        [ox-hx,oy-hy,oz-hz],[ox+hx,oy-hy,oz-hz],[ox+hx,oy+hy,oz-hz],[ox-hx,oy+hy,oz-hz],
+        [ox-hx,oy-hy,oz+hz],[ox+hx,oy-hy,oz+hz],[ox+hx,oy+hy,oz+hz],[ox-hx,oy+hy,oz+hz],
+      ];
+      const raw = transformPts(local, cx, cy, cz, rotX, rotY, rotZ);
+      const idx = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[2,3,7,6],[1,2,6,5],[0,4,7,3]];
+      for (const q of idx) faces.push({ pts: q.map(i => raw[i]), color, alpha, edge, layer });
+    }
+
+    // 真实八棱柱圆柱（用于轴管、电机、联轴器、铜柱，消除方柱违和感）
+    function addCyl(faces, cx, cy, cz, radius, len, axis = 'x', color = '#eab308', alpha = 1, rotY = 0, edge = null, layer = 2, segs = 10) {
+      const hl = len / 2;
+      const ringA = [], ringB = [];
+      for (let i = 0; i < segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const c = Math.cos(a) * radius, s = Math.sin(a) * radius;
+        if (axis === 'x') { ringA.push([-hl, c, s]); ringB.push([hl, c, s]); }
+        else if (axis === 'y') { ringA.push([c, -hl, s]); ringB.push([c, hl, s]); }
+        else { ringA.push([c, s, -hl]); ringB.push([c, s, hl]); }
+      }
+      const pA = transformPts(ringA, cx, cy, cz, 0, rotY, 0);
+      const pB = transformPts(ringB, cx, cy, cz, 0, rotY, 0);
+      for (let i = 0; i < segs; i++) {
+        const ni = (i + 1) % segs;
+        faces.push({ pts: [pA[i], pB[i], pB[ni], pA[ni]], color, alpha, edge, layer });
+      }
+      faces.push({ pts: pA.slice().reverse(), color, alpha, edge, layer });
+      faces.push({ pts: pB, color, alpha, edge, layer });
+    }
+
+    // 共享局部坐标系的 25° 倾斜 12864 驾驶舱仪表台（彻底消除各部件剪切错位）
+    function addCockpitLid(faces, lidZ, lidAlpha, hiEdge, layer) {
+      // 平板甲板盖（细分成 2x2 块避免深度穿模）
+      for (const sx of [-44, 44]) {
+        for (const sy of [-27, 27]) {
+          addBox(faces, -14 + sx, sy, lidZ + 1.3, 88, 54, 2.6, '#0ea5e9', lidAlpha, 0, hiEdge, 0, 0, layer);
+        }
+      }
+      // 整个 25° 仪表罩、12864 边框与屏幕共享同一枢轴 (-20, 0, lidZ + 15) 与同一倾角 0.42 rad
+      const px = -20, py = 0, pz = lidZ + 15, tilt = 0.42;
+      addBox(faces, px, py, pz, 62, 92, 18, '#0369a1', Math.min(0.95, lidAlpha + 0.08), tilt, '#7dd3fc', 0, 0, layer, 0, 0, -2);
+      addBox(faces, px, py, pz, 46, 78, 3.5, '#3b0764', 0.98, tilt, '#ddd6fe', 0, 0, layer, 0, 0, 8.8);
+      addBox(faces, px, py, pz, 36, 66, 1.2, '#a855f7', 0.99, tilt, '#f3e8ff', 0, 0, layer, 0, 0, 11.2);
+    }
+
+    // 船壳外表面：自动按面向相机正反面拆成 hullBack(layer=0，永远在内部件后面) 与 hullFront(layer=5，永远在内部件前面)
     function addHull(faces, alpha) {
       const stations = [
         { x: -120, hk: 22, hc: 46, cz: 22, hd: 63, dz: 60, zb: 0 },
+        { x:  -45, hk: 22, hc: 47, cz: 22, hd: 64, dz: 60, zb: 0 },
         { x:   35, hk: 22, hc: 48, cz: 22, hd: 65, dz: 60, zb: 0 },
         { x:   85, hk: 10, hc: 28, cz: 28, hd: 38, dz: 62, zb: 8 },
         { x:  120, hk: 1.5, hc: 2.5, cz: 36, hd: 3.5, dz: 65, zb: 28 },
@@ -368,110 +402,115 @@
         [st.x,-st.hk,st.zb],[st.x,st.hk,st.zb],[st.x,st.hc,st.cz],
         [st.x,st.hd,st.dz],[st.x,-st.hd,st.dz],[st.x,-st.hc,st.cz]
       ]);
-      const colEdge = 'rgba(147,197,253,0.42)';
+      const colEdge = 'rgba(147,197,253,0.40)';
       for (let i = 0; i < rings.length - 1; i++) {
         for (let k = 0; k < 6; k++) {
-          if (k === 3) continue;
+          if (k === 3) continue; // 顶部敞开舱口
           const kn = (k + 1) % 6;
-          faces.push({ pts: [rings[i][k], rings[i][kn], rings[i+1][kn], rings[i+1][k]], color: '#1d4ed8', alpha, edge: colEdge });
+          // 统一外法线逆时针绕序，标记 hullSplit=true，渲染时按屏幕朝向自动分入 back/front 层
+          faces.push({ pts: [rings[i][k], rings[i][kn], rings[i+1][kn], rings[i+1][k]], color: '#1d4ed8', alpha, edge: colEdge, hullSplit: true });
         }
       }
-      faces.push({ pts: rings[0].slice().reverse(), color: '#1e40af', alpha, edge: colEdge });
-      // 5mm 防水围堰
-      addBox(faces, -14, -49, 62.5, 168, 2.5, 5, '#0284c7', Math.min(1, alpha + 0.18), 0, colEdge);
-      addBox(faces, -14,  49, 62.5, 168, 2.5, 5, '#0284c7', Math.min(1, alpha + 0.18), 0, colEdge);
-      addBox(faces, -98,   0, 62.5, 2.5, 100, 5, '#0284c7', Math.min(1, alpha + 0.18), 0, colEdge);
-      addBox(faces,  70,   0, 62.5, 2.5, 100, 5, '#0284c7', Math.min(1, alpha + 0.18), 0, colEdge);
-      // 4x M3 PCB 铜柱座 (90x70mm)
+      // 船艉封板
+      faces.push({ pts: rings[0].slice().reverse(), color: '#1e40af', alpha, edge: colEdge, hullSplit: true });
+
+      // 5mm 防水围堰（属于船壳顶边，layer=4 放在内部件之后）
+      const coamA = Math.min(0.95, alpha + 0.25);
+      addBox(faces, -14, -49, 62.5, 168, 2.5, 5, '#0284c7', coamA, 0, colEdge, 0, 0, 4);
+      addBox(faces, -14,  49, 62.5, 168, 2.5, 5, '#0284c7', coamA, 0, colEdge, 0, 0, 4);
+      addBox(faces, -98,   0, 62.5, 2.5, 100, 5, '#0284c7', coamA, 0, colEdge, 0, 0, 4);
+      addBox(faces,  70,   0, 62.5, 2.5, 100, 5, '#0284c7', coamA, 0, colEdge, 0, 0, 4);
+
+      // 4x M3 PCB 圆形铜柱座 (90x70mm)，layer=1（在船壳内部底面之上、PCB 之下）
       for (const sx of [-60, 30]) {
         for (const sy of [-35, 35]) {
-          addBox(faces, sx, sy, 15.5, 7, 7, 25, '#64748b', 0.88, 0, '#94a3b8');
+          addCyl(faces, sx, sy, 15.5, 3.8, 25, 'z', '#64748b', 0.92, 0, '#94a3b8', 1, 8);
         }
       }
     }
 
-    // 分段错峰动画进度（每个零件按延迟依次落位）
-    function subProg(stepIdx, now, delayMs = 0, durMs = 900, spring = false) {
+    function subProg(stepIdx, now, delayMs = 0, durMs = 950) {
       if (stepIdx < currentStep) return 1;
       if (stepIdx > currentStep) return 0;
       const spd = SPEEDS[speedIdx];
       const elapsed = (now - stepStartMs) * spd - delayMs;
-      const t = clamp01(elapsed / durMs);
-      return spring ? easeOutBack(t) : easeOutCubic(t);
+      return easeOutCubic(elapsed / durMs);
     }
 
     function buildScene(now) {
       const faces = [];
-      const guides = []; // 装配虚线引导 [p1, p2, color]
-      const labels = []; // 3D 悬浮标注 [pt3d, text, color]
+      const guides = [];
+      const labels = [];
 
-      // 实时动态演示（螺旋桨微转、方向舵与减摇鳍轻摆）
       const propSpin = (now * 0.0045) % (Math.PI * 2);
       const rudderSwing = Math.sin(now * 0.0022) * 0.35;
       const finSwing = Math.sin(now * 0.0026) * 0.28;
 
+      // ================= 拆解模式 =================
       if (mode === 'explode') {
         const ex = explode;
-        addHull(faces, xray ? 0.28 : 0.92);
-        // Step 1: v2.3 错开轴系 (推进轴 Y=0 倾 8°, 舵轴 X=16/Y=-14)
-        addBox(faces, -108, 0, 14, 34, 7, 7, '#eab308', 0.96, 0.14);
-        addBox(faces, -104, -14, 13, 6, 6, 26, '#eab308', 0.96);
-        addBox(faces, 52, 0, 22, 4.5, 108, 4.5, '#eab308', 0.95);
-        // Step 2: 8° 同轴电机 + 桨 + 左舷舵 + 右舷舵机 + 抬高减摇鳍舵机(Z=39) + 双鳍
-        addBox(faces, -80, 0, 18, 30, 25, 25, '#94a3b8', 0.96, 0.14, '#e2e8f0');
-        addBox(faces, -128, 0, 11.2, 5, 24, 5.5, '#f97316', 0.98, 0.14, null, 0, propSpin);
-        addBox(faces, -128, 0, 11.2, 5, 5.5, 24, '#f97316', 0.98, 0.14, null, 0, propSpin);
-        addBox(faces, -98, 26, 31, 23, 12.5, 22, '#3b82f6', 0.96, 0, '#bfdbfe');
-        addBox(faces, -110, -14, -14 - ex * 10, 26, 4.5, 36, '#f59e0b', 0.98, 0, '#fef08a', rudderSwing);
-        addBox(faces, 52, 0, 39, 12.5, 23, 22, '#3b82f6', 0.96, 0, '#bfdbfe');
-        addBox(faces, 52, -62 - ex * 12, 22, 20, 22, 3.8, '#fb923c', 0.98, finSwing, '#ffedd5');
-        addBox(faces, 52,  62 + ex * 12, 22, 20, 22, 3.8, '#fb923c', 0.98, -finSwing, '#ffedd5');
-        // Step 3: 2S 7.4V 电池
-        addBox(faces, -15, 0, 14 + ex * 6, 74, 36, 20, '#f59e0b', 0.96, 0, '#fef3c7');
-        // Step 4 & 5: PCB v2.3 + 核心模块
+        addHull(faces, xray ? 0.22 : 0.90);
+        // Layer 1: 底部轴系 + 舵桨 + 电池 + 电机 + 舵机
+        addCyl(faces, -108, 0, 14, 4.1, 34, 'x', '#eab308', 0.98, 0.14, '#fef08a', 1);
+        addCyl(faces, -104, -14, 13, 3.1, 26, 'z', '#eab308', 0.98, 0, '#fef08a', 1);
+        addCyl(faces, 52, 0, 22, 2.2, 108, 'y', '#eab308', 0.96, 0, '#fef08a', 1);
+
+        addCyl(faces, -80, 0, 17.9, 12.5, 30, 'x', '#94a3b8', 0.98, 0.14, '#e2e8f0', 1, 12);
+        addCyl(faces, -95, 0, 15.8, 4.5, 10, 'x', '#cbd5e1', 0.98, 0.14, null, 1, 8);
+        addBox(faces, -128, 0, 11.2, 4.5, 24, 5, '#f97316', 0.99, 0.14, null, 0, propSpin, 1);
+        addBox(faces, -128, 0, 11.2, 4.5, 5, 24, '#f97316', 0.99, 0.14, null, 0, propSpin, 1);
+        // 方向舵以舵轴 (-104, -14) 为精确转轴（向船艉偏移 ox = -8mm）
+        addBox(faces, -104, -14, -14 - ex * 10, 26, 4.2, 36, '#f59e0b', 0.98, 0, '#fef08a', rudderSwing, 0, 1, -8, 0, 0);
+        addBox(faces, -98, 26, 31, 23, 12.5, 22, '#3b82f6', 0.96, 0, '#bfdbfe', 0, 0, 1);
+        addBox(faces, 52, 0, 39, 12.5, 23, 22, '#3b82f6', 0.96, 0, '#bfdbfe', 0, 0, 1);
+        addBox(faces, 52, -62 - ex * 12, 22, 20, 22, 3.8, '#fb923c', 0.98, finSwing, '#ffedd5', 0, 0, 1);
+        addBox(faces, 52,  62 + ex * 12, 22, 20, 22, 3.8, '#fb923c', 0.98, -finSwing, '#ffedd5', 0, 0, 1);
+        addBox(faces, -15, 0, 14 + ex * 6, 74, 36, 20, '#f59e0b', 0.97, 0, '#fef3c7', 0, 0, 1);
+
+        // Layer 2: PCB v2.3（细分为 2x2 避免模块穿模）
         const pcbZ = 29 + ex * 26;
-        addBox(faces, -15, 0, pcbZ, 100, 80, 2.2, '#15803d', 0.98, 0, '#86efac');
-        addBox(faces, -13, 0, pcbZ + 6.5, 56, 28, 10, '#1e293b', 0.98, 0, '#94a3b8'); // ESP32-S3
-        addBox(faces, -2, 0, pcbZ + 12, 18, 18, 2.5, '#cbd5e1', 0.98);                 // 屏蔽罩
-        addBox(faces, -47, -14, pcbZ + 5, 20, 20, 8, '#dc2626', 0.98, 0, '#fecaca');  // 红色 DRV8833
-        addBox(faces, -44, 16, pcbZ + 4, 28, 16, 6, '#0369a1', 0.98, 0, '#bae6fd');   // XL63070 5V
-        addBox(faces, 14, -28, pcbZ + 4, 18, 8, 5, '#0f172a', 0.98, 0, '#94a3b8');    // 74AHCT125N
-        addBox(faces, 16, -14, pcbZ + 4, 16, 20, 6, '#0284c7', 0.98, 0, '#bae6fd');   // MPU6050
-        addBox(faces, 14, 18, pcbZ + 6, 12, 12, 10, '#0f172a', 0.98, 0, '#64748b');   // BZ1/MH-FMD
-        addBox(faces, 20, 2, pcbZ + 5, 5, 5, 7, '#ef4444', 1);
-        addBox(faces, 20, -6, pcbZ + 5, 5, 5, 7, '#22c55e', 1);
-        // Step 6: 12864 仪表甲板盖
-        const lidZ = 65 + ex * 56;
-        const lidAlpha = xray ? 0.58 : 0.94;
-        addBox(faces, -14, 0, lidZ + 1.3, 176, 108, 2.6, '#0ea5e9', lidAlpha, 0, '#bae6fd');
-        addBox(faces, -22, 0, lidZ + 14, 68, 94, 22, '#0369a1', lidAlpha, 0.38, '#7dd3fc');
-        addBox(faces, -20, 0, lidZ + 21, 44, 76, 5, '#4c1d95', 0.98, 0.38, '#ddd6fe');
-        addBox(faces, -18, 0, lidZ + 24, 36, 66, 1.5, '#a855f7', 0.98, 0.38, '#f3e8ff');
+        for (const sx of [-25, 25]) for (const sy of [-20, 20]) {
+          addBox(faces, -15 + sx, sy, pcbZ, 50, 40, 2.2, '#15803d', 0.99, 0, '#86efac', 0, 0, 2);
+        }
+        // Layer 3: PCB 核心模块（严格绘制在 PCB 之上）
+        addBox(faces, -13, 0, pcbZ + 6.5, 56, 28, 10, '#1e293b', 0.99, 0, '#94a3b8', 0, 0, 3);
+        addBox(faces, -2, 0, pcbZ + 12, 18, 18, 2.5, '#cbd5e1', 0.99, 0, null, 0, 0, 3);
+        addBox(faces, -47, -14, pcbZ + 5, 20, 20, 8, '#dc2626', 0.99, 0, '#fecaca', 0, 0, 3);
+        addBox(faces, -44, 16, pcbZ + 4, 28, 16, 6, '#0369a1', 0.99, 0, '#bae6fd', 0, 0, 3);
+        addBox(faces, 14, -28, pcbZ + 4, 18, 8, 5, '#0f172a', 0.99, 0, '#94a3b8', 0, 0, 3);
+        addBox(faces, 16, -14, pcbZ + 4, 16, 20, 6, '#0284c7', 0.99, 0, '#bae6fd', 0, 0, 3);
+        addBox(faces, 14, 18, pcbZ + 6, 12, 12, 10, '#0f172a', 0.99, 0, '#64748b', 0, 0, 3);
+        addBox(faces, 20, 2, pcbZ + 5, 5, 5, 7, '#ef4444', 1, 0, null, 0, 0, 3);
+        addBox(faces, 20, -6, pcbZ + 5, 5, 5, 7, '#22c55e', 1, 0, null, 0, 0, 3);
+
+        // Layer 6: 12864 仪表甲板盖（永远在最顶层）
+        const lidZ = 65 + ex * 54;
+        addCockpitLid(faces, lidZ, xray ? 0.52 : 0.92, '#bae6fd', 6);
         return { faces, guides, labels };
       }
 
-      // ================= 6 步错峰装配动画模式 =================
-      addHull(faces, currentStep === 5 ? 0.52 : 0.26);
+      // ================= 6 步错峰装船动画模式 =================
+      addHull(faces, currentStep === 5 ? 0.45 : 0.22);
 
-      // Step 1: 轴系错峰滑入（推进轴 -> 左舷舵轴 -> 减摇鳍横轴）
+      // Step 1: 错开轴系（推进轴 -> 左舷舵轴 -> 减摇鳍横轴）
       const s0a = subProg(0, now, 0, 850);
       const s0b = subProg(0, now, 320, 850);
       const s0c = subProg(0, now, 640, 850);
       if (s0a > 0) {
         const hi = currentStep === 0 ? '#fde047' : '#cbd5e1';
         const px = -108 - (1 - s0a) * 44;
-        addBox(faces, px, 0, 14, 34, 7, 7, '#eab308', 0.96, 0.14, hi);
-        if (currentStep === 0 && s0a < 0.99) guides.push([[-145, 0, 9], [-92, 0, 16], '#fde047']);
+        addCyl(faces, px, 0, 14 - (1 - s0a) * 6.2, 4.1, 34, 'x', '#eab308', 0.98, 0.14, hi, 1);
+        if (currentStep === 0 && s0a < 0.99) guides.push([[-146, 0, 8.6], [-92, 0, 16.2], '#fde047']);
       }
       if (s0b > 0) {
         const hi = currentStep === 0 ? '#fde047' : '#cbd5e1';
         const rz = 13 - (1 - s0b) * 34;
-        addBox(faces, -104, -14, rz, 6, 6, 26, '#eab308', 0.96, 0, hi);
-        if (currentStep === 0 && s0b < 0.99) guides.push([[-104, -14, -22], [-104, -14, 24], '#fde047']);
+        addCyl(faces, -104, -14, rz, 3.1, 26, 'z', '#eab308', 0.98, 0, hi, 1);
+        if (currentStep === 0 && s0b < 0.99) guides.push([[-104, -14, -22], [-104, -14, 24], '#38bdf8']);
       }
       if (s0c > 0) {
         const hi = currentStep === 0 ? '#fde047' : '#cbd5e1';
-        addBox(faces, 52, 0, 22, 4.5, 108 + (1 - s0c) * 42, 4.5, '#eab308', 0.95, 0, hi);
+        addCyl(faces, 52, 0, 22, 2.2, 108 + (1 - s0c) * 42, 'y', '#eab308', 0.96, 0, hi, 1);
       }
       if (currentStep === 0) {
         labels.push([[-108, 0, 22], 'Ø8 推进轴 (Y=0 倾8°)', '#fde047']);
@@ -479,41 +518,43 @@
         labels.push([[52, 0, 30], 'Ø3 减摇鳍横轴', '#fde047']);
       }
 
-      // Step 2: 电机 -> 桨与舵 -> 双舵机 -> 双减摇鳍（依次入位 + 实动演示）
-      const s1a = subProg(1, now, 0, 850, true);
+      // Step 2: 电机 -> 桨与舵 -> 双舵机 -> 双减摇鳍（无过冲，精准落位）
+      const s1a = subProg(1, now, 0, 850);
       const s1b = subProg(1, now, 320, 800);
-      const s1c = subProg(1, now, 620, 850, true);
-      const s1d = subProg(1, now, 950, 800);
+      const s1c = subProg(1, now, 640, 850);
+      const s1d = subProg(1, now, 980, 800);
       if (s1a > 0) {
         const hi = currentStep === 1 ? '#fef08a' : '#e2e8f0';
-        const mz = 18 + (1 - s1a) * 52;
-        addBox(faces, -80, 0, mz, 30, 25, 25, '#94a3b8', 0.96, 0.14, hi);
+        const mz = 17.9 + (1 - s1a) * 46;
+        addCyl(faces, -80, 0, mz, 12.5, 30, 'x', '#94a3b8', 0.98, 0.14, hi, 1, 12);
+        addCyl(faces, -95, 0, mz - 2.1, 4.5, 10, 'x', '#cbd5e1', 0.98, 0.14, null, 1, 8);
         if (currentStep === 1 && s1a < 0.98) guides.push([[-80, 0, mz - 12], [-80, 0, 12], '#38bdf8']);
       }
       if (s1b > 0) {
         const hi = currentStep === 1 ? '#fef08a' : '#e2e8f0';
         const spin = s1b >= 0.99 ? propSpin : 0;
         const rAng = s1b >= 0.99 ? rudderSwing : 0;
-        addBox(faces, -128 - (1 - s1b) * 26, 0, 11.2, 5, 24, 5.5, '#f97316', 0.98, 0.14, hi, 0, spin);
-        addBox(faces, -128 - (1 - s1b) * 26, 0, 11.2, 5, 5.5, 24, '#f97316', 0.98, 0.14, hi, 0, spin);
-        addBox(faces, -110, -14, -14 - (1 - s1b) * 28, 26, 4.5, 36, '#f59e0b', 0.98, 0, hi, rAng);
+        const px = -128 - (1 - s1b) * 24;
+        addBox(faces, px, 0, 11.2, 4.5, 24, 5, '#f97316', 0.99, 0.14, hi, 0, spin, 1);
+        addBox(faces, px, 0, 11.2, 4.5, 5, 24, '#f97316', 0.99, 0.14, hi, 0, spin, 1);
+        addBox(faces, -104, -14, -14 - (1 - s1b) * 26, 26, 4.2, 36, '#f59e0b', 0.98, 0, hi, rAng, 0, 1, -8, 0, 0);
       }
       if (s1c > 0) {
         const hi = currentStep === 1 ? '#fef08a' : '#bfdbfe';
-        const dz = (1 - s1c) * 48;
-        addBox(faces, -98, 26, 31 + dz, 23, 12.5, 22, '#3b82f6', 0.96, 0, hi);
-        addBox(faces, 52, 0, 39 + dz, 12.5, 23, 22, '#3b82f6', 0.96, 0, hi);
+        const dz = (1 - s1c) * 44;
+        addBox(faces, -98, 26, 31 + dz, 23, 12.5, 22, '#3b82f6', 0.96, 0, hi, 0, 0, 1);
+        addBox(faces, 52, 0, 39 + dz, 12.5, 23, 22, '#3b82f6', 0.96, 0, hi, 0, 0, 1);
         if (currentStep === 1 && s1c < 0.98) {
-          guides.push([[-98, 26, 31 + dz], [-98, 26, 20], '#60a5fa']);
-          guides.push([[52, 0, 39 + dz], [52, 0, 28], '#60a5fa']);
+          guides.push([[-98, 26, 31 + dz], [-98, 26, 22], '#60a5fa']);
+          guides.push([[52, 0, 39 + dz], [52, 0, 30], '#60a5fa']);
         }
       }
       if (s1d > 0) {
         const hi = currentStep === 1 ? '#fef08a' : '#ffedd5';
-        const fy = (1 - s1d) * 26;
+        const fy = (1 - s1d) * 24;
         const fAng = s1d >= 0.99 ? finSwing : 0.18;
-        addBox(faces, 52, -62 - fy, 22, 20, 22, 3.8, '#fb923c', 0.98, fAng, hi);
-        addBox(faces, 52,  62 + fy, 22, 20, 22, 3.8, '#fb923c', 0.98, -fAng, hi);
+        addBox(faces, 52, -62 - fy, 22, 20, 22, 3.8, '#fb923c', 0.98, fAng, hi, 0, 0, 1);
+        addBox(faces, 52,  62 + fy, 22, 20, 22, 3.8, '#fb923c', 0.98, -fAng, hi, 0, 0, 1);
       }
       if (currentStep === 1) {
         labels.push([[-80, 0, 34], 'JGA25-370 (8° 同轴)', '#e2e8f0']);
@@ -521,11 +562,11 @@
         labels.push([[52, 0, 54], 'MG90S (抬高Z=48 避横轴)', '#93c5fd']);
       }
 
-      // Step 3: 2S 7.4V 电池落位
-      const s2 = subProg(2, now, 0, 1000, true);
+      // Step 3: 2S 7.4V 电池
+      const s2 = subProg(2, now, 0, 950);
       if (s2 > 0) {
-        const bz = 14 + (1 - s2) * 66;
-        addBox(faces, -15, 0, bz, 74, 36, 20, '#f59e0b', 0.96, 0, currentStep === 2 ? '#fef08a' : '#fef3c7');
+        const bz = 14 + (1 - s2) * 58;
+        addBox(faces, -15, 0, bz, 74, 36, 20, '#f59e0b', 0.97, 0, currentStep === 2 ? '#fef08a' : '#fef3c7', 0, 0, 1);
         if (currentStep === 2 && s2 < 0.98) {
           guides.push([[-48, -16, bz - 10], [-48, -16, 4], '#fbbf24']);
           guides.push([[ 18,  16, bz - 10], [ 18,  16, 4], '#fbbf24']);
@@ -535,11 +576,14 @@
         labels.push([[-15, 0, 28], '2S 7.4V 锂电池 (严禁3S!)', '#fcd34d']);
       }
 
-      // Step 4: ESP32-S3 Carrier PCB v2.3 落位
-      const s3 = subProg(3, now, 0, 1000, true);
+      // Step 4: ESP32-S3 Carrier PCB v2.3 (Layer 2)
+      const s3 = subProg(3, now, 0, 950);
       if (s3 > 0) {
-        const pz = 29 + (1 - s3) * 62;
-        addBox(faces, -15, 0, pz, 100, 80, 2.2, '#15803d', 0.98, 0, currentStep === 3 ? '#bbf7d0' : '#86efac');
+        const pz = 29 + (1 - s3) * 56;
+        const hi = currentStep === 3 ? '#bbf7d0' : '#86efac';
+        for (const sx of [-25, 25]) for (const sy of [-20, 20]) {
+          addBox(faces, -15 + sx, sy, pz, 50, 40, 2.2, '#15803d', 0.99, 0, hi, 0, 0, 2);
+        }
         if (currentStep === 3 && s3 < 0.98) {
           for (const sx of [-60, 30]) for (const sy of [-35, 35]) {
             guides.push([[sx, sy, pz], [sx, sy, 28], '#4ade80']);
@@ -550,27 +594,27 @@
         labels.push([[-15, 0, 36], 'PCB v2.3 (100×80mm · 先拔JP_5V/JP_SLP)', '#86efac']);
       }
 
-      // Step 5: 核心模块错峰插装（ESP32-S3 -> 红色DRV8833 & XL63070 -> 74AHCT125 & MPU6050 & 蜂鸣器）
-      const s4a = subProg(4, now, 0, 800, true);
-      const s4b = subProg(4, now, 320, 800, true);
-      const s4c = subProg(4, now, 650, 800, true);
+      // Step 5: 核心模块 (Layer 3，永远清晰叠在 PCB 上方不穿模)
+      const s4a = subProg(4, now, 0, 800);
+      const s4b = subProg(4, now, 320, 800);
+      const s4c = subProg(4, now, 640, 800);
       if (s4a > 0) {
-        const dz = (1 - s4a) * 48, hi = currentStep === 4 ? '#fde047' : '#94a3b8';
-        addBox(faces, -13, 0, 35.5 + dz, 56, 28, 10, '#1e293b', 0.98, 0, hi);
-        addBox(faces, -2, 0, 41 + dz, 18, 18, 2.5, '#cbd5e1', 0.98);
+        const dz = (1 - s4a) * 44, hi = currentStep === 4 ? '#fde047' : '#94a3b8';
+        addBox(faces, -13, 0, 35.5 + dz, 56, 28, 10, '#1e293b', 0.99, 0, hi, 0, 0, 3);
+        addBox(faces, -2, 0, 41 + dz, 18, 18, 2.5, '#cbd5e1', 0.99, 0, null, 0, 0, 3);
       }
       if (s4b > 0) {
-        const dz = (1 - s4b) * 48, hi = currentStep === 4 ? '#fde047' : '#fecaca';
-        addBox(faces, -47, -14, 34 + dz, 20, 20, 8, '#dc2626', 0.98, 0, hi);
-        addBox(faces, -44, 16, 33 + dz, 28, 16, 6, '#0369a1', 0.98, 0, '#bae6fd');
+        const dz = (1 - s4b) * 44, hi = currentStep === 4 ? '#fde047' : '#fecaca';
+        addBox(faces, -47, -14, 34 + dz, 20, 20, 8, '#dc2626', 0.99, 0, hi, 0, 0, 3);
+        addBox(faces, -44, 16, 33 + dz, 28, 16, 6, '#0369a1', 0.99, 0, '#bae6fd', 0, 0, 3);
       }
       if (s4c > 0) {
-        const dz = (1 - s4c) * 48, hi = currentStep === 4 ? '#fde047' : '#bae6fd';
-        addBox(faces, 14, -28, 33 + dz, 18, 8, 5, '#0f172a', 0.98, 0, hi);
-        addBox(faces, 16, -14, 33 + dz, 16, 20, 6, '#0284c7', 0.98, 0, hi);
-        addBox(faces, 14, 18, 35 + dz, 12, 12, 10, '#0f172a', 0.98, 0, '#64748b');
-        addBox(faces, 20, 2, 34 + dz, 5, 5, 7, '#ef4444', 1);
-        addBox(faces, 20, -6, 34 + dz, 5, 5, 7, '#22c55e', 1);
+        const dz = (1 - s4c) * 44, hi = currentStep === 4 ? '#fde047' : '#bae6fd';
+        addBox(faces, 14, -28, 33 + dz, 18, 8, 5, '#0f172a', 0.99, 0, hi, 0, 0, 3);
+        addBox(faces, 16, -14, 33 + dz, 16, 20, 6, '#0284c7', 0.99, 0, hi, 0, 0, 3);
+        addBox(faces, 14, 18, 35 + dz, 12, 12, 10, '#0f172a', 0.99, 0, '#64748b', 0, 0, 3);
+        addBox(faces, 20, 2, 34 + dz, 5, 5, 7, '#ef4444', 1, 0, null, 0, 0, 3);
+        addBox(faces, 20, -6, 34 + dz, 5, 5, 7, '#22c55e', 1, 0, null, 0, 0, 3);
       }
       if (currentStep === 4) {
         labels.push([[-13, 0, 48], 'ESP32-S3-N16R8', '#e2e8f0']);
@@ -579,14 +623,11 @@
         labels.push([[14, -28, 43], '74AHCT125N + JP_LCD', '#fde047']);
       }
 
-      // Step 6: 12864 仪表甲板盖扣合
-      const s5 = subProg(5, now, 0, 1100);
+      // Step 6: 12864 仪表甲板盖 (Layer 6，共享倾斜框架)
+      const s5 = subProg(5, now, 0, 1050);
       if (s5 > 0) {
-        const dz = (1 - s5) * 60, hi = currentStep === 5 ? '#e0f2fe' : '#bae6fd';
-        addBox(faces, -14, 0, 66.3 + dz, 176, 108, 2.6, '#0ea5e9', 0.78, 0, hi);
-        addBox(faces, -22, 0, 79 + dz, 68, 94, 22, '#0369a1', 0.82, 0.38, hi);
-        addBox(faces, -20, 0, 86 + dz, 44, 76, 5, '#4c1d95', 0.98, 0.38, '#ddd6fe');
-        addBox(faces, -18, 0, 89 + dz, 36, 66, 1.5, '#a855f7', 0.98, 0.38, '#f3e8ff');
+        const dz = (1 - s5) * 56, hi = currentStep === 5 ? '#e0f2fe' : '#bae6fd';
+        addCockpitLid(faces, 65 + dz, 0.72, hi, 6);
         if (currentStep === 5 && s5 < 0.98) {
           guides.push([[-96, -46, 65 + dz], [-96, -46, 65], '#38bdf8']);
           guides.push([[ 68,  46, 65 + dz], [ 68,  46, 65], '#38bdf8']);
@@ -658,9 +699,16 @@
         const depth = p2.reduce((s, p) => s + p[2], 0) / p2.length;
         const n = norm(cross(sub(f.pts[1], f.pts[0]), sub(f.pts[2], f.pts[0])));
         const shade = 0.55 + 0.45 * Math.abs(dot(n, light));
-        return { ...f, p2, depth, shade };
+        let layer = f.layer ?? 2;
+        if (f.hullSplit) {
+          // 屏幕空间有向面积判断船壳面朝向：背向相机(内壁, area<0)=layer 0，朝向相机(前外壁, area>=0)=layer 5
+          const area = (p2[1][0] - p2[0][0]) * (p2[2][1] - p2[0][1]) - (p2[1][1] - p2[0][1]) * (p2[2][0] - p2[0][0]);
+          layer = area < 0 ? 0 : 5;
+        }
+        return { ...f, p2, depth, shade, layer };
       });
-      faces.sort((a, b) => a.depth - b.depth);
+      // 严格按物理装配层级排序，同层内再按相机深度排序 -> 彻底消除船壳与内部件穿模错位！
+      faces.sort((a, b) => (a.layer !== b.layer ? a.layer - b.layer : a.depth - b.depth));
 
       for (const f of faces) {
         ctx.beginPath();
@@ -681,7 +729,6 @@
       }
       ctx.globalAlpha = 1;
 
-      // 装配虚线引导线
       if (scene.guides.length) {
         ctx.save();
         ctx.setLineDash([5, 4]);
@@ -694,29 +741,40 @@
         ctx.restore();
       }
 
-      // 3D 悬浮标注
+      // 3D 悬浮标注（带自动垂直防重叠排布）
       if (mode === 'anim' && showLabels && scene.labels.length) {
         ctx.save();
         ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
-        for (const [pt, text, col] of scene.labels) {
+        const items = scene.labels.map(([pt, text, col]) => {
           const [sx, sy] = project(pt);
           const tw = ctx.measureText(text).width;
-          const bx = sx - tw / 2 - 6, by = sy - 24;
-          ctx.strokeStyle = col;
+          return { sx, sy, text, col, tw, by: sy - 26 };
+        }).sort((a, b) => a.by - b.by);
+        for (let i = 1; i < items.length; i++) {
+          for (let j = 0; j < i; j++) {
+            const dx = Math.abs(items[i].sx - items[j].sx);
+            if (dx < (items[i].tw + items[j].tw) / 2 + 16 && Math.abs(items[i].by - items[j].by) < 24) {
+              items[i].by = items[j].by + 24;
+            }
+          }
+        }
+        for (const it of items) {
+          const bx = Math.max(8, Math.min(w - it.tw - 20, it.sx - it.tw / 2 - 6));
+          const by = Math.max(46, Math.min(h - 52, it.by));
+          ctx.strokeStyle = it.col;
           ctx.lineWidth = 1.1;
-          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, by + 18); ctx.stroke();
-          ctx.fillStyle = 'rgba(7, 17, 31, 0.86)';
+          ctx.beginPath(); ctx.moveTo(it.sx, it.sy); ctx.lineTo(bx + it.tw / 2 + 6, by + 18); ctx.stroke();
+          ctx.fillStyle = 'rgba(7, 17, 31, 0.88)';
           ctx.beginPath();
-          ctx.roundRect ? ctx.roundRect(bx, by, tw + 12, 20, 5) : ctx.rect(bx, by, tw + 12, 20);
+          ctx.roundRect ? ctx.roundRect(bx, by, it.tw + 12, 20, 5) : ctx.rect(bx, by, it.tw + 12, 20);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = col;
-          ctx.fillText(text, bx + 6, by + 14);
+          ctx.fillStyle = it.col;
+          ctx.fillText(it.text, bx + 6, by + 14);
         }
         ctx.restore();
       }
 
-      // 底部步骤进度条
       if (mode === 'anim' && playing) {
         const pct = Math.min(1, (now - stepStartMs) / stepDur);
         ctx.fillStyle = 'rgba(56,189,248,0.88)';
