@@ -1,5 +1,5 @@
 // ============================================================================
-// 智能报警船体系统 —— 240x130x65mm 紧凑一体 3D 打印船模 (OpenSCAD 参数化源码 v3.1)
+// 智能报警船体系统 —— 240x130x65mm 紧凑一体 3D 打印船模 (OpenSCAD 参数化源码 v3.2)
 // 设计基准：ESP32 方案 B v3.0 (100x80mm, 4xM3 90x70mm 孔距)
 //          + ST7920 12864 液晶屏 + JGA25-370 推进电机 + 双 SG90/MG90S 舵机 + 2S 7.4V 锂电池
 //
@@ -184,6 +184,54 @@ module sg90_mount_pedestal(top_z, leg_h, wire_dir = 1) {
     }
 }
 
+module fin_cradle(){
+    difference(){
+        union(){
+            translate([178,-9.5,3]) cube([13,19,28]);
+            for(side=[-1,1])
+                translate([184.5,8*side,36]) cube([13,3,16],center=true);
+        }
+        for(x=[181.25,187.75])
+            translate([x,0,27.5]) cube([3.7,22,2.6],center=true);
+    }
+}
+// Two identical flat cranks. Local +Z = shaft direction; -X points aft.
+module fin_crank(){
+    difference(){
+        union(){
+            hull(){
+                cylinder(d=9,h=4);
+                translate([-8,0,0]) cylinder(d=6,h=4);
+            }
+        }
+        translate([0,0,-1]) cylinder(d=3.15,h=6);
+        translate([-8,0,-1]) cylinder(d=2.2,h=6);
+        translate([0,0,2]) rotate([0,90,0]) cylinder(d=1.6,h=7);
+    }
+}
+module fin_fit(){
+    intersection(){
+        boat_hull_part();
+        translate([176,0,33]) cube([48,140,72],center=true);
+    }
+}
+function fin_error(a,b,k)=pow(172-8*cos(b)-161.5,2)+pow(10-8*cos(a),2)+pow(26+k*8*sin(a)-8*sin(b),2)-686.25;
+function fin_beta(a,k,lo=-45,hi=45,n=22)=let(mid=(lo+hi)/2)
+    n==0?mid:(fin_error(a,mid,k)>0?fin_beta(a,k,mid,hi,n-1):fin_beta(a,k,lo,mid,n-1));
+module fin_preview(a){
+    color("royalblue") translate([168,-6.05,31]) cube([24,12.1,22.8]);
+    color("orange") translate([165,0,48]) rotate([a,0,0]) cube([2,20,4],center=true);
+    for(k=[-1,1]){
+        b=fin_beta(a,k);
+        color("silver") translate([172,3*k,22]) rotate([-90*k,0,0]) cylinder(h=67,d=3);
+        color("teal") translate([172,3*k,22]) rotate([0,b,0]) rotate([-90*k,0,0]) fin_crank();
+        u=[161.5,k*8*cos(a),48+k*8*sin(a)];
+        v=[172-8*cos(b),10*k,22+8*sin(b)];
+        color("gold") hull() for(pt=[u,v]) translate(pt) sphere(d=2);
+        color("orange") for(pt=[u,v]) translate(pt) sphere(d=4.5);
+        color("teal") translate([172,k*79,22]) rotate([0,b,0]) rotate([90*k,0,0]) translate([-6,0,0]) fin_blade();
+    }
+}
 module internal_mounts() {
     pcb_standoffs();
     battery_tray();
@@ -194,14 +242,8 @@ module internal_mounts() {
     translate([22, 26, 0])
         sg90_mount_pedestal(top_z = 40, leg_h = 38, wire_dir = 1);
 
-    // 2. 主动减摇鳍舵机座（X=172，安装面抬高至 Z=48，下方净深 >=20mm，完全避开 Z=22 横轴）
-    translate([172, 0, 0])
-        rotate([0, 0, 90])
-        sg90_mount_pedestal(top_z = 48, leg_h = 20, wire_dir = 1);
-    // 减摇鳍舵机座两侧立柱直达船底（落在 Y=±14.35，避开中央横轴摆臂区）
-    for (sy = [-14.35, 14.35])
-        translate([172, sy, 16])
-            cube([18, 5.3, 28], center = true);
+    // v3.2: horizontal servo cradle, shaft facing aft. Two strap passages.
+    fin_cradle();
 
     // 3. 船艉推进轴管加强座（Ø8.2mm 轴套孔，Y=0 中心线）
     translate([SHAFT_X0, 0, SHAFT_Z0])
@@ -373,11 +415,7 @@ module rudder_blade() {
     }
 
 }
-module rudder_and_fins_part() {
-    rudder_blade();
-    // 2. 主动减摇鳍 x2 (弦长 24mm, 展长 22mm, Ø3.2mm 轴孔)
-    for (idx = [0, 1]) {
-        translate([45 + idx * 35, 0, 0]) {
+module fin_blade(){
             difference() {
                 union() {
                     hydrofoil(24, 22, 4.2);
@@ -385,6 +423,13 @@ module rudder_and_fins_part() {
                 }
                 translate([6, 0, 8]) cylinder(h = 20, d = 3.2);
             }
+}
+module rudder_and_fins_part() {
+    rudder_blade();
+    // 2. 主动减摇鳍 x2 (弦长 24mm, 展长 22mm, Ø3.2mm 轴孔)
+    for (idx = [0, 1]) {
+        translate([45 + idx * 35, 0, 0]) {
+            fin_blade();
         }
     }
 
@@ -436,7 +481,11 @@ module steering_preview(a=0) {
 
 // ---------------- 导出路由 ----------------
 STEER = 0; // servo offset, degrees, -34..34
-if (PART == "tiller") tiller();
+FIN = 0; // servo command from -30 to +30 deg
+if (PART == "fin_crank") fin_crank();
+else if(PART=="fin_fit") fin_fit();
+else if(PART=="fin_motion"){fin_fit(); fin_preview(-FIN);}
+else if (PART == "tiller") tiller();
 else if (PART == "boot") boot_seat();
 else if (PART == "steering") {
     test_stern_part();
@@ -459,6 +508,7 @@ else if (PART == "steering") {
     color("#a0aab6") translate([30,0,SHAFT_Z0+(30-SHAFT_X0)*tan(SHAFT_ANG)])
         rotate([0,90-SHAFT_ANG,0]) cylinder(d=25,h=MOTOR_LEN);
     steering_preview(STEER);
+    fin_preview(-FIN);
     // 整船装配预览
     color("#1e3a5f") boat_hull_part();
     color("#f59e0b") translate([0, 0, BRKT_Z - 8]) transom_rudder_bracket();

@@ -67,7 +67,7 @@ for x in (50, 62):
 stack = box(105, 0, 52.1, 100, 80, 21)
 chk('module envelope 21mm', stack, h + l + b)
 chk('rudder servo', box(22, 26, 29.5, 22.8, 12.1, 21), h)
-chk('fin servo', box(172, 0, 37.5, 12.1, 22.8, 21), h)
+chk('fin servo', box(180, 0, 42.4, 24, 12.1, 22.8), h)
 lcd = box(0, 0, -8, 70, 93, 15.8).rotate((0, 25, 0)).translate((98, 0, 97))
 chk('LCD envelope', lcd, h + l + stack)
 chk('frame fit', box(105, 0, 8.8, 100, 80, 1.6), parts['pcb_fit_jig'])
