@@ -1,0 +1,108 @@
+(footprint "J_EC11"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "J_EC11"
+		(at 3.8 -2.5 0)
+		(layer "F.Fab")
+		(uuid "a08ad6a0-e2f1-4cb8-b7d5-291f25ea3484")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Header_1x04_M"
+		(at 3.81 3 0)
+		(layer "F.Fab")
+		(uuid "6e4836c7-b221-402a-a6ee-e733d1c6e225")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "867b9f3c-9e99-4dbc-b4d3-14191ce16e1a")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "502d7f29-939a-4678-bb80-bb2451104913")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -1.5 -1.5)
+		(end 9.12 1.5)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "acbfda09-0877-4f01-86c0-c0f3b4f89f72")
+	)
+	(fp_text user "3V G A B"
+		(at 3.8 -2.5 0)
+		(layer "F.SilkS")
+		(uuid "b7fd970a-87ae-45d6-b628-92aee90d1ebb")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "4e5b38ba-d3c8-4fa5-bd1b-48c424bcfd13")
+	)
+	(pad "2" thru_hole circle
+		(at 2.54 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "ca743930-3934-4605-8728-2deaeb354073")
+	)
+	(pad "3" thru_hole circle
+		(at 5.08 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "532f5a57-0ddb-49ce-bf76-dc8c296d2409")
+	)
+	(pad "4" thru_hole circle
+		(at 7.62 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "2611cabb-ce0d-45e3-bfcb-40768c98f746")
+	)
+	(embedded_fonts no)
+)

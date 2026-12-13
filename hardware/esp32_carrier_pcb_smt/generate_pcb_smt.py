@@ -1,25 +1,7 @@
 #!/usr/bin/env python3
+"""Generate the 100 x 80 mm option B v3.0 board, schematic and split assembly lists.
+KiCad must refill zones and pass DRC after routing. JLC files assume a 5 V LCD.
 """
-ESP32-S3 Smart Boat Carrier PCB Generator — Option B: JLCPCB Economic SMT + THT Hybrid (KiCad 7.0, Rev v2.3-SMT)
-
-Based on Option A (hardware/esp32_carrier_pcb/ v2.3) with identical:
-  - 100 x 80 mm board outline & 4x M3 mounting holes (90 x 70 mm) — 100% drop-in compatible with 3D hull v2.4
-  - All schematics, nets, GPIOs, and THT connectors/modules/terminals/pots/electrolytic caps/LEDs/buzzer
-
-Option B converts the 16 low-profile passives/semiconductors/IC to Top-side (F.Cu) SMD for JLCPCB Economic PCBA:
-  - 9x 0805 Resistors (R1..R7, R9, R12) — all JLCPCB Basic UNI-ROYAL parts
-  - 4x 0805 100nF X7R Capacitors (C3..C6) — JLCPCB Basic YAGEO C49678
-  - 1x SOT-23 NPN Transistor (Q1: S9013 J3, C6749, Basic; Pin 1=B, 2=E, 3=C)
-  - 1x SMA 3A/40V Schottky Diode (D1: SS34, C8678, Basic; Pin 1=K, 2=A)
-  - 1x SOIC-14 3.3V->5V Level Shifter (U_LVL: SN74AHCT125DR, C155176, Extended)
-
-Outputs:
-  - smart_boat_esp32_smt.kicad_pro / .kicad_sch / .kicad_pcb
-  - JLCPCB_BOM.csv         (16 SMD parts only, verified LCSC C-numbers, JLCPCB PCBA format)
-  - JLCPCB_CPL.csv         (16 SMD parts Pick-and-Place coordinates matching KiCad Gerber origin)
-  - THT_HAND_SOLDER_BOM.csv (26 remaining THT connectors/modules for user hand-soldering)
-"""
-
 from __future__ import annotations
 
 import csv
@@ -34,6 +16,11 @@ from typing import Dict, List, Optional, Set, Tuple
 OUT_DIR = Path(__file__).resolve().parent
 BOARD_W = 100.0
 BOARD_H = 80.0
+LCD_LINK_PINS = {"2", "3", "5", "6", "8", "9", "11", "12"}
+
+
+def symbol_id(ref: str) -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "urn:smart-boat:v3:" + ref))
 
 
 def uid() -> str:
@@ -263,13 +250,13 @@ def make_smd_sma(
     ]
     cy = (-1.50, -3.20, 1.50, 3.20)
     extra = (
-        '    (fp_line (start -1.4 0.85) (end 1.4 0.85) (stroke (width 0.35) (type solid)) (layer "F.SilkS"))',
+        '    (fp_line (start -1.4 0.74) (end 1.4 0.74) (stroke (width 0.2) (type solid)) (layer "F.SilkS"))',
         '    (fp_text user "A" (at -2.2 -2.0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))',
         '    (fp_text user "K" (at -2.2 2.0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))',
     )
     return CompDef(
         ref, value, "Diode_SMD:D_SMA", x, y, pads, cy,
-        f"{ref} SS34", (3.6, 0.0), desc, lcsc, extra,
+        "D1", (0.0, 0.0), desc, lcsc, extra,
         is_smt=True, cpl_rot=90.0, jlc_part_type=jlc_part_type
     )
 
@@ -440,21 +427,21 @@ def build_components() -> List[CompDef]:
         "J_MENC", "Header_1x06_M", 6.5, 11.5,
         ["MOT_A+", "+3V3", "ENC_A", "ENC_B", "GND", "MOT_A-"], vertical=False,
         silk_label="JGA25 1M+ 2V3 3A 4B 5G 6M-", label_offset=(6.3, -2.5),
-        desc="1x6P 2.54mm 排针/XH座（手焊，接 JGA25-370 6线电机编码器）", lcsc=""
+        desc="1x6P 2.54mm 排针（手焊，接 JGA25-370 6线电机编码器）", lcsc=""
     ))
     comps.append(make_header(
         "J_EC11", "Header_1x04_M", 25.5, 11.5, ["+3V3", "GND", "ENC_A", "ENC_B"], vertical=False,
-        silk_label="EC11", label_offset=(3.8, -2.5),
+        silk_label="3V G A B", label_offset=(3.8, -2.5),
         desc="1x4P 2.54mm 直插排针（手焊，备选 EC11 编码器）", lcsc=""
     ))
     comps.append(make_trimpot_3362p(
         "J_WATER", "10k_3362P", 6.5, 17.5, "+3V3", "WATER_ADC", "GND",
-        silk_label="WATER(G4)", label_offset=(2.54, -2.7),
+        silk_label="WATER", label_offset=(2.54, -3.15),
         desc="10kΩ 3362P 蓝白可调电位器（手焊，模拟舱底水位）", lcsc="C118956"
     ))
     comps.append(make_header(
         "J_TEMP", "Header_1x03_M", 18.0, 18.5, ["+3V3", "TEMP_DQ", "GND"], vertical=False,
-        silk_label="DS18B20(G15)", label_offset=(2.5, -2.4),
+        silk_label="T 3V D G", label_offset=(2.5, -2.4),
         desc="1x3P 2.54mm 直插排针（手焊，接 DS18B20 温度传感器）", lcsc="C49257"
     ))
     comps.append(make_smd_0805(
@@ -463,7 +450,7 @@ def build_components() -> List[CompDef]:
         lcsc="C17673", jlc_part_type="Basic"
     ))
     comps.append(make_smd_0805(
-        "R1", "10k", 10.5, 25.0, "VBAT_PROT", "VOLT_ADC", is_cap=False, vertical=False,
+        "R1", "10k", 14.0, 25.0, "VBAT_PROT", "VOLT_ADC", is_cap=False, vertical=False,
         desc="10kΩ ±1% 125mW 0805 贴片电阻（电池分压上臂，嘉立创基础库）",
         lcsc="C17414", jlc_part_type="Basic"
     ))
@@ -483,7 +470,7 @@ def build_components() -> List[CompDef]:
     drv_right_nets = ["", "DRV_IN2", "DRV_IN1", "DRV_SLP", "DRV_IN1", "DRV_IN2", "", "GND"]
     comps.append(make_header(
         "U_DRV_L", "Socket_1x08_F", 10.0, 30.5, drv_left_nets, vertical=True,
-        silk_label="DRV8833 PARALLEL", label_offset=(7.62, -2.4),
+        silk_label="VM  DRV8833", label_offset=(7.62, -2.4),
         desc="1x8P 2.54mm 直插排母（手焊，红色 16 针 DRV8833 左排）", lcsc=""
     ))
     comps.append(make_header(
@@ -492,14 +479,14 @@ def build_components() -> List[CompDef]:
         desc="1x8P 2.54mm 直插排母（手焊，红色 16 针 DRV8833 右排，排距 15.24mm）", lcsc=""
     ))
     comps.append(make_smd_0805(
-        "R9", "10k", 32.0, 32.0, "DRV_SLP", "GND", is_cap=False, vertical=False,
+        "R9", "10k", 19.5, 37.5, "DRV_SLP", "GND", is_cap=False, vertical=False,
         desc="10kΩ ±1% 125mW 0805 贴片电阻（DRV8833 STBY 默认下拉，嘉立创基础库）",
         lcsc="C17414", jlc_part_type="Basic"
     ))
     comps.append(make_header(
-        "JP_SLP", "Jumper_2P", 30.5, 38.5, ["DRV_SLP_MCU", "DRV_SLP"], vertical=False,
-        silk_label="JP_SLP", label_offset=(1.27, -2.3),
-        desc="1x2P 2.54mm 排针+短路帽（手焊，拔掉=硬切断电机输出）", lcsc=""
+        "JP_SLP", "Jumper_2P", 4.0, 40.0, ["DRV_SLP_MCU", "DRV_SLP"], vertical=True,
+        silk_label="JP_SLP", label_offset=(0, -2.5),
+        desc="1x2P 2.54mm 排针+短路帽（手焊，拔掉后检查 TP5 为低，须排除模块自带上拉）", lcsc=""
     ))
 
     # 5. Lower-Left: XL63070 Buck-Boost Module (THT)
@@ -521,7 +508,7 @@ def build_components() -> List[CompDef]:
     comps.append(CompDef(
         "U_BUCK", "XL63070_5V", "Converter_DCDC:TPS63070_XL63070_30x16mm", 7.5, 51.8,
         buck_pads, (-1.6, -1.65, 28.42, 14.35),
-        "U_BUCK XL63070", (13.4, -2.2),
+        "XL63070", (13.4, 10.7),
         "TPS63070/XL63070 自动升降压模块（手焊，装板前仅短接 5V 焊盘）", "", buck_silk
     ))
 
@@ -529,7 +516,7 @@ def build_components() -> List[CompDef]:
     terminal_cy = (-2.8, -5.0, 7.88, 5.0)
     comps.append(make_header(
         "J_MOTOR", "Terminal_2P_5.08", 11.2, 74.0, ["MOT_A+", "MOT_A-"], vertical=False, pitch=5.08,
-        drill=1.5, size=2.8, silk_label="J_MOTOR", label_offset=(2.54, -7.1),
+        drill=1.5, size=2.8, silk_label="MOTOR", label_offset=(2.54, -7.1),
         desc="2P 5.08mm 螺钉接线端子 Ø1.5mm孔（手焊，备选两线马达接口）", lcsc="C8465",
         extra_silk=(
             '    (fp_text user "M+" (at 0 -5.8) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.15))))',
@@ -539,7 +526,7 @@ def build_components() -> List[CompDef]:
     comps[-1].courtyard = terminal_cy
     comps.append(make_header(
         "J_BAT", "Terminal_2P_5.08", 22.6, 74.0, ["VBAT_RAW", "GND"], vertical=False, pitch=5.08,
-        drill=1.5, size=2.8, silk_label="2S 7.4V ONLY!", label_offset=(2.54, -7.1),
+        drill=1.5, size=2.8, silk_label="BAT 2S", label_offset=(2.54, -7.1),
         desc="2P 5.08mm 螺钉接线端子 Ø1.5mm孔（手焊，仅限 2S 7.4V 锂电池！）", lcsc="C8465",
         extra_silk=(
             '    (fp_text user "+" (at 0 -5.8) (layer "F.SilkS") (effects (font (size 0.95 0.95) (thickness 0.17))))',
@@ -548,21 +535,23 @@ def build_components() -> List[CompDef]:
     ))
     comps[-1].courtyard = terminal_cy
     comps.append(make_header(
-        "SW_PWR", "Header_1x02_M", 32.5, 70.0, ["VBAT_RAW", "VBAT"], vertical=True,
-        drill=1.1, size=2.0, silk_label="SW", label_offset=(0.0, 4.6),
+        "SW_PWR", "Header_1x02_M", 32.5, 69.5, ["VBAT_FUSED", "VBAT"], vertical=True,
+        drill=1.1, size=2.0, silk_label="SW", label_offset=(0.0, -2.3),
         desc="1x2P 2.54mm 电源总开关接口（手焊）", lcsc=""
     ))
     comps[-1].courtyard = (-1.3, -1.3, 1.05, 3.84)
     comps.append(make_smd_sma(
-        "D1", "SS34", 36.5, 73.0, "VBAT", "VBAT_PROT",
+        "D1", "SS34", 36.5, 71.6, "VBAT", "VBAT_PROT",
         desc="SS34 3A 40V SMA(DO-214AC) 贴片肖特基防反接二极管（嘉立创基础库）",
         lcsc="C8678", jlc_part_type="Basic"
     ))
     comps.append(make_radial_cap(
-        "C1", "470uF/25V", 31.0, 45.5, "VBAT_PROT", "GND", pitch=3.5, radius=4.0,
+        "C1", "470uF/25V", 3.25, 26.5, "VBAT_PROT", "GND", pitch=3.5, radius=4.0,
         desc="470uF 25V 直插电解电容 Ø8x12mm P3.5mm（手焊，电机母线滤波）", lcsc=""
     ))
-    comps[-1].label_offset = (1.75, -5.2)
+    comps[-1].extra_silk = tuple(line.replace("-1.6 -1.6", "-0.2 -2.1") for line in comps[-1].extra_silk)
+    comps[-1].silk_label = "C1"
+    comps[-1].label_offset = (1.75, 2.1)
     comps.append(make_header(
         "JP_5V", "Jumper_2P", 69.0, 73.5, ["+5V_BUCK", "+5V_ESP"], vertical=False,
         silk_label="JP_5V(USB:OFF)", label_offset=(1.27, -2.5),
@@ -573,7 +562,7 @@ def build_components() -> List[CompDef]:
         desc="470uF 16V 直插电解电容 Ø8x12mm P3.5mm（手焊，5V 舵机储能）", lcsc=""
     ))
     comps.append(make_smd_0805(
-        "C3", "100nF", 87.5, 73.5, "+5V_BUCK", "GND", is_cap=True, vertical=False,
+        "C3", "100nF", 87.0, 74.5, "+5V_BUCK", "GND", is_cap=True, vertical=False,
         desc="100nF 50V X7R 0805 贴片电容（5V 高频退耦，嘉立创基础库）",
         lcsc="C49678", jlc_part_type="Basic"
     ))
@@ -583,6 +572,38 @@ def build_components() -> List[CompDef]:
         lcsc="C49678", jlc_part_type="Basic"
     ))
 
+    # J_BAT+ -> F1 (external, insulated inline fuse) -> switch -> SS34.
+    comps.append(make_header(
+        "F1", "Inline_fuse", 32.5, 77.0, ["VBAT_RAW", "VBAT_FUSED"],
+        pitch=5.08, size=2.6, drill=1.4, silk_label="F1", label_offset=(2.54, 0),
+        desc="外置串联带线保险座，两个线端焊至 F1，线束固定在船体。按电机起动电流、导线及最弱器件选保险丝，禁止用跳线代替。",
+    ))
+    comps[-1].footprint = "Boat:Inline_Fuse_Leads_P5.08"
+    comps.append(make_smd_0805(
+        "C7", "100nF", 4.0, 32.5, "VBAT_PROT", "GND", is_cap=True,
+        desc="DRV8833 VM 旁路", lcsc="C49678", label_offset=(0, 1.9)
+    ))
+    comps.append(make_radial_cap(
+        "C8", "470uF/16V", 31.0, 45.5, "+5V_BUCK", "GND",
+        desc="舵机局部储能，低阻电解，直径不超过 8 mm，脚距 3.5 mm，高度不超过 13 mm"
+    ))
+    comps[-1].silk_label = "C8"
+    comps[-1].label_offset = (1.75, 2.2)
+    # Bare, plated probe holes. Exclude them from procurement and placement.
+    for ref, net, x, y, label in [
+        ("TP1", "VBAT_PROT", 3.0, 54.0, "VM"),
+        ("TP2", "+5V_BUCK", 90.5, 69.0, "5V"),
+        ("TP3", "+3V3", 35.5, 5.5, "3V3"),
+        ("TP4", "GND", 90.8, 74.5, "G"),
+        ("TP5", "DRV_SLP", 4.0, 47.0, "SLP"),
+        ("TP6", "VOLT_ADC", 35.5, 25.0, "ADC"),
+    ]:
+        comps.append(CompDef(
+            ref, label, "Boat:Probe_1.8mm", x, y,
+            [PadDef("1", 0, 0, net, 0.8, 1.8)], (-1.15, -1.15, 1.15, 1.15),
+            label, (0, -1.95)
+        ))
+
     # 7. Right-Mid Column: MPU6050 / Servos / LEDs / Buzzers (THT) + R3..R6 (0805 SMD) + Q1 (SOT-23 SMD)
     mpu_nets = ["+3V3", "GND", "I2C_SCL", "I2C_SDA", "", "", "GND", ""]
     comps.append(make_header(
@@ -591,13 +612,13 @@ def build_components() -> List[CompDef]:
         desc="1x8P 2.54mm 直插排母（手焊，GY-521 MPU6050）", lcsc=""
     ))
     comps.append(make_header(
-        "J_FIN", "Header_1x03_M", 72.0, 24.5, ["GND", "+5V_BUCK", "FIN_PWM"], vertical=False,
-        silk_label="FIN(G18)", label_offset=(2.5, -2.3),
+        "J_FIN", "Header_1x03_M", 30.0, 33.0, ["GND", "+5V_BUCK", "FIN_PWM"], vertical=False,
+        silk_label="FIN G 5 S", label_offset=(2.5, -2.3),
         desc="1x3P 舵机排针（手焊，主动减摇鳍 MG90S）", lcsc="C49257"
     ))
     comps.append(make_header(
-        "J_RUDDER", "Header_1x03_M", 82.0, 24.5, ["GND", "+5V_BUCK", "SERVO_PWM"], vertical=False,
-        silk_label="RUD(G17)", label_offset=(2.5, -2.3),
+        "J_RUDDER", "Header_1x03_M", 30.0, 39.0, ["GND", "+5V_BUCK", "SERVO_PWM"], vertical=False,
+        silk_label="RUD G 5 S", label_offset=(2.5, -2.3),
         desc="1x3P 舵机排针（手焊，转向舵 SG90）", lcsc="C49257"
     ))
     comps.append(make_smd_0805(
@@ -637,7 +658,7 @@ def build_components() -> List[CompDef]:
     ))
     comps.append(make_header(
         "J_BUZZER", "Header_1x03_M", 83.5, 51.5, ["GND", "BZ_NEG", "+5V_BUCK"], vertical=False,
-        silk_label="MH-FMD(G/IO/5)", label_offset=(2.54, -2.3),
+        silk_label="BZ G IO 5", label_offset=(2.54, -2.3),
         desc="1x3P 2.54mm 排针（手焊，兼容 MH-FMD 三针蜂鸣器模块）",
         lcsc="C49257"
     ))
@@ -704,6 +725,8 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
         for p in c.pads:
             px, py = round(c.x + p.rx, 3), round(c.y + p.ry, 3)
             all_pads.append((px, py, p.pad_w / 2.0, p.pad_h / 2.0, p.net, p.shape, p.smd))
+            if c.ref == "U_LVL" and p.num in LCD_LINK_PINS:
+                all_pads.append((px, c.y + math.copysign(1.475, p.ry), 0.5, 0.625, p.net, "rect", True))
             if p.net:
                 net_pads.setdefault(p.net, []).append((px, py, p.smd))
 
@@ -757,9 +780,9 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
         m = half + 0.05
         return (KO_X0 - m) < mx < (KO_X1 + m) and my < (KO_Y1 + m)
 
-    power_nets = {"VBAT_RAW", "VBAT", "VBAT_PROT", "+5V_BUCK", "+5V_ESP", "+3V3", "LCD_VDD", "MOT_A+", "MOT_A-"}
-    heavy_nets = {"VBAT_RAW", "VBAT", "VBAT_PROT", "MOT_A+", "MOT_A-"}
-    route_order = [n for n in ["VBAT_RAW", "VBAT", "VBAT_PROT", "MOT_A+", "MOT_A-", "+5V_BUCK", "LCD_VDD", "+5V_ESP", "+3V3"] if n in net_pads]
+    power_nets = {"VBAT_RAW", "VBAT_FUSED", "VBAT", "VBAT_PROT", "+5V_BUCK", "+5V_ESP", "+3V3", "LCD_VDD", "MOT_A+", "MOT_A-"}
+    heavy_nets = {"VBAT_RAW", "VBAT_FUSED", "VBAT", "VBAT_PROT", "MOT_A+", "MOT_A-"}
+    route_order = [n for n in ["VBAT_RAW", "VBAT_FUSED", "VBAT", "VBAT_PROT", "MOT_A+", "MOT_A-", "+5V_BUCK", "LCD_VDD", "+5V_ESP", "+3V3"] if n in net_pads]
     signal_nets = [n for n in sorted(net_pads.keys()) if n not in power_nets and n != "GND"]
 
     def net_span(n: str) -> float:
@@ -773,7 +796,7 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
     route_order = heavy_first + priority + [n for n in route_order if n not in heavy_nets]
     route_order.extend(early_sig)
     route_order.extend(n for n in signal_nets if n not in priority and n not in early_sig)
-    route_order.append("GND")
+    # Use both planes for GND. Local SMD returns get a via rather than a daisy chain.
 
     tracks: List[TrackSeg] = []
     vias: List[ViaDef] = []
@@ -822,6 +845,15 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
                 if o is not None and o != net:
                     return True
         return False
+
+    def via_fits(gx: int, gy: int, net: str) -> bool:
+        # A 0.8 mm via needs 1.10 mm center spacing to a 1.0 mm power trace.
+        for layer in occ:
+            for dx, dy in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+                other = layer.get((gx + dx, gy + dy))
+                if other in power_nets and other != net:
+                    return False
+        return True
 
     def astar(
         start: Tuple[int, int],
@@ -882,7 +914,7 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
             nl = 1 - cl
             if (cx, cy) != start and (cx, cy) != goal and (cx, cy) not in via_pad_blocked:
                 via_half = (1.0 if net in power_nets else 0.8) / 2.0
-                if not is_blocked(cx, cy, nl, net, width) and not in_keepout(cx, cy, via_half):
+                if not in_keepout(cx, cy, via_half) and not is_blocked(cx, cy, nl, net, width) and via_fits(cx, cy, net):
                     via_ok = True
                     for vx in range(-2, 3):
                         for vy in range(-2, 3):
@@ -904,6 +936,9 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
 
     for net in route_order:
         pts = net_pads[net]
+        if net == "+5V_BUCK":
+            # Start the servo trunk at the converter, not the LCD supply selector.
+            pts = sorted(pts, key=lambda p: math.hypot(p[0]-34.32, p[1]-51.8))
         if len(pts) < 2:
             continue
         width = 1.0 if net in heavy_nets else (0.75 if net in power_nets else (0.5 if net == "GND" else 0.35))
@@ -922,6 +957,8 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
             p1, p2 = best_pair
             g1, g2 = to_g(p1[0], p1[1]), to_g(p2[0], p2[1])
             seg_w = 0.35 if (net == "GND" and (p1[2] or p2[2])) else width
+            if net == "+5V_BUCK" and max(p1[0], p2[0]) < 37:
+                seg_w = 1.0
             path = astar(g1, g2, p1[2], p2[2], net, seg_w, prefer_layer=0)
             if path is None:
                 if net != "GND":
@@ -1017,7 +1054,7 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
                     gx, gy = gx0 + dx, gy0 + dy
                     if (gx, gy) in via_pad_blocked or in_keepout(gx, gy, 0.45):
                         continue
-                    if is_blocked(gx, gy, 0, "GND", 0.35) or is_blocked(gx, gy, 1, "GND", 0.35):
+                    if not via_fits(gx, gy, "GND") or any(is_blocked(gx, gy, layer, "GND", 0.35) for layer in (0, 1)):
                         continue
                     via_ok = True
                     for vx in range(-3, 4):
@@ -1052,11 +1089,78 @@ def route_board(comps: List[CompDef]) -> Tuple[List[TrackSeg], List[ViaDef], Lis
             if placed:
                 break
 
-    return tracks, vias, failed_nets
+    return smooth_tracks(tracks, vias, all_pads), vias, failed_nets
+
+
+def smooth_tracks(tracks, vias, pads):
+    """Merge overlapping grid paths. Only trim clear bends away from branch points."""
+    from collections import defaultdict
+    from shapely import LineString, Point, STRtree, box, line_merge, union_all
+
+    groups = defaultdict(list)
+    fixed = {(v.x, v.y) for v in vias}
+    obstacles = {"F.Cu": [], "B.Cu": []}
+    for x, y, hw, hh, net, shape, smd in pads:
+        fixed.add((x, y))
+        geom = box(x-hw, y-hh, x+hw, y+hh) if shape == "rect" else Point(x, y).buffer(hw)
+        for layer in ("F.Cu",) if smd else obstacles:
+            obstacles[layer].append((net, geom))
+    for layer in obstacles:
+        obstacles[layer].append(("", box(41, 0, 62.5, 13.2)))
+        for x in (5, 95):
+            for y in (5, 75):
+                obstacles[layer].append(("", Point(x, y).buffer(3.0)))
+        for v in vias:
+            obstacles[layer].append((v.net, Point(v.x, v.y).buffer(v.size/2)))
+    for t in tracks:
+        path = LineString([(t.x1, t.y1), (t.x2, t.y2)])
+        groups[t.layer, t.net, t.width].append(path)
+        obstacles[t.layer].append((t.net, path.buffer(t.width/2)))
+    trees = {layer: STRtree([g for _, g in items]) for layer, items in obstacles.items()}
+    result = []
+    for (layer, net, width), paths in groups.items():
+        merged = line_merge(union_all(paths))
+        for path in getattr(merged, "geoms", [merged]):
+            points = list(path.coords)
+            if len(points) < 2:
+                continue
+            simplified = [points[0]]
+            for a, b, c in zip(points, points[1:], points[2:]):
+                if b in fixed:
+                    simplified.append(b)
+                    continue
+                ux, uy = a[0]-b[0], a[1]-b[1]
+                vx, vy = c[0]-b[0], c[1]-b[1]
+                if ux*vy == uy*vx:
+                    continue
+                if ux*vx + uy*vy or ux*uy or vx*vy:
+                    simplified.append(b)
+                    continue
+                for cut in (1.5, 1.0, 0.5, 0.25):
+                    if cut*2 > min(abs(ux+uy), abs(vx+vy)):
+                        continue
+                    start = (b[0]+cut*math.copysign(1, ux) if ux else b[0],
+                             b[1]+cut*math.copysign(1, uy) if uy else b[1])
+                    end = (b[0]+cut*math.copysign(1, vx) if vx else b[0],
+                           b[1]+cut*math.copysign(1, vy) if vy else b[1])
+                    corridor = LineString([start, end]).buffer(width/2 + 0.22)
+                    hits = trees[layer].query(corridor, predicate="intersects")
+                    if all(obstacles[layer][i][0] == net for i in hits):
+                        simplified.extend([start, end])
+                        break
+                else:
+                    simplified.append(b)
+            simplified.append(points[-1])
+            for a, b in zip(simplified, simplified[1:]):
+                if a != b:
+                    result.append(TrackSeg(*a, *b, width, layer, net))
+    return result
+
+
 
 
 # =============================================================================
-# 3. KiCad 7 Project, Schematic, PCB, JLCPCB BOM / CPL & THT Hand-Solder BOM
+# 3. KiCad Project, Schematic, PCB, JLCPCB BOM / CPL & THT Hand-Solder BOM
 # =============================================================================
 
 def write_kicad_pro() -> None:
@@ -1096,8 +1200,8 @@ def write_kicad_pcb(comps: List[CompDef], tracks: List[TrackSeg], vias: List[Via
         '  (paper "A4")',
         '  (title_block',
         '    (title "Smart Boat System - ESP32-S3 Carrier PCB (Option B: JLCPCB SMT+THT)")',
-        '    (date "2026-12-06")',
-        '    (rev "v2.3-SMT")',
+        '    (date "2026-12-12")',
+        '    (rev "v3.0-SMT")',
         '    (company "HEU Smart Boat System")',
         '  )',
         '  (layers',
@@ -1118,7 +1222,7 @@ def write_kicad_pcb(comps: List[CompDef], tracks: List[TrackSeg], vias: List[Via
         '    (49 "F.Fab" user)',
         '  )',
         '  (setup',
-        '    (pad_to_mask_clearance 0.05)',
+        '    (pad_to_mask_clearance 0.025)',
         '    (pcbplotparams (layerselection 0x00010fc_ffffffff) (plot_on_all_layers_selection 0x0000000_00000000)',
         '      (disableapertmacros false) (usegerberextensions true) (usegerberattributes true)',
         '      (usegerberadvancedattributes true) (creategerberjobfile true) (svgprecision 4)',
@@ -1132,17 +1236,18 @@ def write_kicad_pcb(comps: List[CompDef], tracks: List[TrackSeg], vias: List[Via
     ]
     for n, nid in net_id.items():
         if nid > 0:
-            lines.append(f'  (net {nid} "{n}")')
+            lines.append(f'  (net {nid} "/{n}")')
 
     lines.append(f'  (gr_rect (start 0 0) (end {BOARD_W} {BOARD_H}) (stroke (width 0.15) (type solid)) (fill none) (layer "Edge.Cuts") (tstamp {uid()}))')
-    lines.append(f'  (gr_text "S3-N16R8 v2.3-SMT" (at 18 3.0) (layer "F.SilkS") (effects (font (size 1.15 1.15) (thickness 0.20))) (tstamp {uid()}))')
+    lines.append(f'  (gr_text "S3-N16R8 v3.0-SMT" (at 18 3.0) (layer "F.SilkS") (effects (font (size 1.15 1.15) (thickness 0.20))) (tstamp {uid()}))')
     lines.append(f'  (gr_text "WIFI ANTENNA KEEPOUT" (at 51.7 6.8) (layer "F.SilkS") (effects (font (size 0.95 0.95) (thickness 0.17))) (tstamp {uid()}))')
     lines.append(f'  (gr_rect (start 41.0 0.8) (end 62.5 13.0) (stroke (width 0.15) (type dash)) (fill none) (layer "F.SilkS") (tstamp {uid()}))')
-    lines.append(f'  (gr_text "ESP32-S3-N16R8 | Option B: JLCPCB Economic SMT (16 SMD) + THT | v2.3-SMT" (at 50 79.0) (layer "B.SilkS") (effects (font (size 0.95 0.95) (thickness 0.18)) (justify mirror)) (tstamp {uid()}))')
+    lines.append(f'  (gr_text "ESP32-S3-N16R8 | Option B: JLCPCB Economic SMT (17 SMT) + THT | v3.0-SMT" (at 50 79.0) (layer "B.SilkS") (effects (font (size 0.95 0.95) (thickness 0.18)) (justify mirror)) (tstamp {uid()}))')
 
     for idx, (hx, hy) in enumerate([(5.0, 5.0), (95.0, 5.0), (5.0, 75.0), (95.0, 75.0)], start=1):
         lines.extend([
-            f'  (footprint "MountingHole:MountingHole_3.2mm_M3" (layer "F.Cu") (tstamp {uid()}) (at {hx} {hy})',
+            f'  (footprint "BoatV3:M3" (layer "F.Cu") (tstamp {uid()}) (at {hx} {hy})',
+            '    (attr through_hole board_only exclude_from_pos_files exclude_from_bom)',
             f'    (fp_text reference "H{idx}" (at 0 -3.2) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
             f'    (fp_text value "M3" (at 0 3.2) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
             f'    (fp_circle (center 0 0) (end 2.8 0) (stroke (width 0.15) (type solid)) (fill none) (layer "F.SilkS"))',
@@ -1155,7 +1260,8 @@ def write_kicad_pcb(comps: List[CompDef], tracks: List[TrackSeg], vias: List[Via
         lx, ly = c.label_offset
         attr_line = '    (attr smd)' if c.is_smt else '    (attr through_hole)'
         lines.extend([
-            f'  (footprint "{c.footprint}" (layer "F.Cu") (tstamp {uid()}) (at {c.x} {c.y})',
+            f'  (footprint "BoatV3:{c.ref}" (layer "F.Cu") (tstamp {uid()}) (at {c.x} {c.y})',
+            f'    (path "/{symbol_id(c.ref)}")',
             attr_line,
         ])
         label = c.silk_label or c.ref
@@ -1167,19 +1273,29 @@ def write_kicad_pcb(comps: List[CompDef], tracks: List[TrackSeg], vias: List[Via
             lines.append(
                 f'    (fp_text user "{label}" (at {lx} {ly}) (layer "F.SilkS") (effects (font (size 0.85 0.85) (thickness 0.15))))'
             )
+        outline_layer = "F.Fab" if c.ref in {"U_LVL", "Q1", "D1", "SW_PWR", "C1", "U_S3_L", "TP4"} else "F.SilkS"
         lines.extend([
             f'    (fp_text value "{c.value}" (at {(x0+x1)/2:.2f} {y1+1.5:.2f}) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
-            f'    (fp_rect (start {x0:.2f} {y0:.2f}) (end {x1:.2f} {y1:.2f}) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS"))',
+            f'    (fp_rect (start {x0:.2f} {y0:.2f}) (end {x1:.2f} {y1:.2f}) (stroke (width 0.12) (type solid)) (fill none) (layer "{outline_layer}"))',
         ])
+        if c.ref == "C1":
+            lines.append('    (fp_circle (center 1.75 0) (end 5.75 0) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS"))')
         for s_line in c.extra_silk:
             lines.append(s_line)
         for p in c.pads:
             nid = net_id.get(p.net, 0)
-            net_clause = f' (net {nid} "{p.net}")' if nid > 0 else ""
+            net_clause = f' (net {nid} "/{p.net}")' if nid > 0 else ""
             if p.smd:
                 lines.append(
                     f'    (pad "{p.num}" smd rect (at {p.rx} {p.ry}) (size {p.pad_w} {p.pad_h}) (layers "F.Cu" "F.Paste" "F.Mask"){net_clause})'
                 )
+                # Four open pairs inside SOIC body, no stencil openings. Each tab
+                # connects through a mask-covered neck to keep solder on the SOIC leads.
+                if c.ref == "U_LVL" and p.num in LCD_LINK_PINS:
+                    y = math.copysign(1.25, p.ry)
+                    neck = math.copysign(1.75, p.ry)
+                    lines.append(f'    (pad "{p.num}" smd rect (at {p.rx} {neck}) (size 0.60 0.70) (layers "F.Cu"){net_clause})')
+                    lines.append(f'    (pad "{p.num}" smd rect (at {p.rx} {y}) (size 1.0 0.8) (layers "F.Cu" "F.Mask"){net_clause})')
             else:
                 lines.append(
                     f'    (pad "{p.num}" thru_hole {p.shape} (at {p.rx} {p.ry}) (size {p.size} {p.size}) (drill {p.drill}) (layers "*.Cu" "*.Mask"){net_clause})'
@@ -1199,10 +1315,10 @@ def write_kicad_pcb(comps: List[CompDef], tracks: List[TrackSeg], vias: List[Via
         )
 
     gnd_id = net_id["GND"]
-    for zlayer in ("B.Cu",):
+    for zlayer in ("B.Cu", "F.Cu"):
         lines.extend([
-            f'  (zone (net {gnd_id}) (net_name "GND") (layer "{zlayer}") (tstamp {uid()}) (hatch edge 0.5)',
-            '    (connect_pads thru_hole_only (clearance 0.3))',
+            f'  (zone (net {gnd_id}) (net_name "/GND") (layer "{zlayer}") (tstamp {uid()}) (hatch edge 0.5)',
+            '    (connect_pads yes (clearance 0.3))',
             '    (min_thickness 0.25)',
             '    (filled_areas_thickness no)',
             '    (fill yes (thermal_gap 0.20) (thermal_bridge_width 0.30))',
@@ -1223,12 +1339,12 @@ def write_kicad_pcb(comps: List[CompDef], tracks: List[TrackSeg], vias: List[Via
 def write_kicad_sch(comps: List[CompDef]) -> None:
     lines: List[str] = [
         '(kicad_sch (version 20230121) (generator smart_boat_esp32s3_smt_gen)',
-        f'  (uuid {uid()})',
+        f'  (uuid {symbol_id("sheet")})',
         '  (paper "A3")',
         '  (title_block',
-        '    (title "Smart Boat System - ESP32-S3 Carrier Schematic (Option B: SMT+THT)")',
-        '    (date "2026-12-06")',
-        '    (rev "v2.3-SMT")',
+        '    (title "Smart Boat | ESP32-S3 | Option B")',
+        '    (date "2026-12-12")',
+        '    (rev "v3.0-SMT")',
         '    (company "HEU Smart Boat System")',
         '  )',
         '  (lib_symbols',
@@ -1255,9 +1371,25 @@ def write_kicad_sch(comps: List[CompDef]) -> None:
             )
         lines.extend(['      )', '    )'])
 
+    sym_defs = "\n".join(lines[lines.index("  (lib_symbols")+1:]).replace('"BoatLib:', '"')
+    (OUT_DIR / "BoatLib.kicad_sym").write_text(
+        '(kicad_symbol_lib (version 20220914) (generator smart_boat)\n' + sym_defs + '\n)\n', encoding="utf-8"
+    )
+    for kind, name, suffix in [("sym", "BoatLib", "kicad_sym"), ("fp", "BoatV3", "pretty")]:
+        table = f'({kind}_lib_table\n  (version 7)\n  (lib (name "{name}")(type "KiCad")(uri "${{KIPRJMOD}}/{name}.{suffix}")(options "")(descr "Boat v3"))\n)\n'
+        (OUT_DIR / f"{kind}-lib-table").write_text(table, encoding="utf-8")
     lines.append('  )')
 
     placements: Dict[str, Tuple[float, float]] = {
+        "F1": (30.48, 256.54),
+        "C7": (86.36, 203.20),
+        "C8": (127.00, 203.20),
+        "TP1": (182.88, 125.73),
+        "TP2": (233.68, 125.73),
+        "TP3": (182.88, 144.78),
+        "TP4": (233.68, 144.78),
+        "TP5": (182.88, 163.83),
+        "TP6": (233.68, 163.83),
         "J_BAT": (30.48, 35.56),
         "SW_PWR": (30.48, 53.34),
         "D1": (30.48, 71.12),
@@ -1303,29 +1435,38 @@ def write_kicad_sch(comps: List[CompDef]) -> None:
     }
 
     for title, tx, ty in [
-        ("1. 2S POWER (SS34 SMA) & XL63070 & DRV8833-16P", 20.32, 22.86),
+        ("1. 2S POWER / XL63070", 20.32, 22.86),
         ("2. JGA25-370 / DS18B20 / MPU6050 (0805 SMD)", 83.82, 22.86),
         ("3. YD-ESP32-S3-N16R8 (44-PIN THT)", 177.8, 22.86),
         ("4. LCD12864 (SOIC-14 74AHCT125) / SERVOS / ALARM (SOT-23)", 287.02, 22.86),
     ]:
         lines.append(f'  (text "{title}" (at {tx} {ty} 0) (effects (font (size 1.65 1.65) bold) (justify left)) (uuid {uid()}))')
 
+    for i, note in enumerate([
+        "F1: INSULATED INLINE FUSE REQUIRED",
+        "USB: REMOVE JP_5V AND JP_SLP",
+        "LCD 5V: U_LVL FITTED / BRIDGES OPEN",
+        "LCD 3V3: OMIT U_LVL / LINK 2-3, 5-6, 8-9, 11-12",
+        "MOTOR: USE ONE OF J_MOTOR / J_MENC",
+        "SERVOS: 1 GND / 2 +5V / 3 PWM",
+    ]):
+        lines.append(f'  (text "{note}" (at 178 {190+i*6} 0) (effects (font (size 1.25 1.25)) (justify left)) (uuid {uid()}))')
     for c in comps:
         sx, sy = placements[c.ref]
         n = len(c.pads)
         sym_name = f"BoatLib:BLK_{n}P"
         lines.extend([
-            f'  (symbol (lib_id "{sym_name}") (at {sx:.2f} {sy:.2f} 0) (unit 1) (in_bom yes) (on_board yes) (uuid {uid()})',
+            f'  (symbol (lib_id "{sym_name}") (at {sx:.2f} {sy:.2f} 0) (unit 1) (in_bom yes) (on_board yes) (uuid {symbol_id(c.ref)})',
             f'    (property "Reference" "{c.ref}" (at {sx:.2f} {sy - 5.08:.2f} 0) (effects (font (size 1.27 1.27))))',
             f'    (property "Value" "{c.value}" (at {sx:.2f} {sy + n * 2.54 + 2.54:.2f} 0) (effects (font (size 1.27 1.27))))',
-            f'    (property "Footprint" "{c.footprint}" (at {sx:.2f} {sy:.2f} 0) (effects (font (size 1.0 1.0)) hide))',
+            f'    (property "Footprint" "BoatV3:{c.ref}" (at {sx:.2f} {sy:.2f} 0) (effects (font (size 1.0 1.0)) hide))',
             '  )',
         ])
         for i, p in enumerate(c.pads):
             px = sx + 7.62
             py = sy + i * 2.54
             if p.net:
-                lines.append(f'  (wire (pts (xy {px:.2f} {py:.2f}) (xy {px + 10.16:.2f} {py:.2f})) (stroke (width 0.1524) (type default)) (uuid {uid()}))')
+                lines.append(f'  (wire (pts (xy {px:.2f} {py:.2f}) (xy {px + 2.54:.2f} {py:.2f})) (stroke (width 0.1524) (type default)) (uuid {uid()}))')
                 lines.append(f'  (label "{p.net}" (at {px + 2.54:.2f} {py:.2f} 0) (effects (font (size 1.1 1.1)) (justify left bottom)) (uuid {uid()}))')
             else:
                 lines.append(f'  (no_connect (at {px:.2f} {py:.2f}) (uuid {uid()}))')
@@ -1336,7 +1477,7 @@ def write_kicad_sch(comps: List[CompDef]) -> None:
 
 def write_boms_and_cpl(comps: List[CompDef]) -> None:
     smt_comps = [c for c in comps if c.is_smt]
-    tht_comps = [c for c in comps if not c.is_smt]
+    tht_comps = [c for c in comps if not c.is_smt and not c.ref.startswith("TP")]
 
     # 1. JLCPCB_BOM.csv (Standard JLCPCB SMT columns: Comment, Designator, Footprint, LCSC Part #)
     grouped_smt: Dict[Tuple[str, str, str, str], List[str]] = {}
@@ -1359,7 +1500,7 @@ def write_boms_and_cpl(comps: List[CompDef]) -> None:
         for c in smt_comps:
             w.writerow([c.ref, f"{c.x:.3f}mm", f"{-c.y:.3f}mm", "top", f"{int(c.cpl_rot)}"])
 
-    # 3. THT_HAND_SOLDER_BOM.csv (Remaining 26 THT connectors/modules for user hand-soldering)
+    # 3. THT_HAND_SOLDER_BOM.csv (Remaining hand-soldered connectors/modules for user hand-soldering)
     grouped_tht: Dict[Tuple[str, str, str, str], List[str]] = {}
     for c in tht_comps:
         key = (c.value, c.footprint, c.desc, c.lcsc)
@@ -1375,17 +1516,16 @@ def write_boms_and_cpl(comps: List[CompDef]) -> None:
 def main() -> None:
     comps = build_components()
     smt_count = sum(1 for c in comps if c.is_smt)
-    tht_count = len(comps) - smt_count
+    tht_count = sum(not c.is_smt and not c.ref.startswith("TP") for c in comps)
     tracks, vias, failed = route_board(comps)
+    if failed:
+        raise RuntimeError(f"Unrouted: {failed}")
     write_kicad_pro()
     write_kicad_sch(comps)
     write_kicad_pcb(comps, tracks, vias)
     write_boms_and_cpl(comps)
-    print(f"Generated v2.3-SMT: {len(comps)} comps ({smt_count} SMD + {tht_count} THT), {len(tracks)} segs, {len(vias)} vias.")
-    if failed:
-        print("FAILED ROUTES:", failed)
-    else:
-        print("ALL NON-GND NETS ROUTED CLEANLY (0 failures)!")
+    print(f"Generated v3.0-SMT: {len(comps)} comps ({smt_count} SMD + {tht_count} THT + 6 TP), {len(tracks)} segs, {len(vias)} vias.")
+    print("Refill both zones in KiCad and run DRC before fabrication.")
 
 
 if __name__ == "__main__":

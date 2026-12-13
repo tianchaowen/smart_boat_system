@@ -1,0 +1,100 @@
+(footprint "J_BUZZER"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "J_BUZZER"
+		(at 2.54 -2.3 0)
+		(layer "F.Fab")
+		(uuid "8d5b2a36-de32-4c5c-8c7e-a51119360763")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Header_1x03_M"
+		(at 2.54 3 0)
+		(layer "F.Fab")
+		(uuid "2195fbc1-30e1-4933-8dfb-5fd164caecd9")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "391b257d-a582-4d83-9b27-4c525172a42e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3e1c3c0f-224d-4bf5-9c6d-b359757465b9")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -1.5 -1.5)
+		(end 6.58 1.5)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "196b99bf-0e1c-4ada-b736-3f82fce22e69")
+	)
+	(fp_text user "BZ G IO 5"
+		(at 2.54 -2.3 0)
+		(layer "F.SilkS")
+		(uuid "c83736f1-f7be-4b79-b11c-e6471e93d10c")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "c6dfcb7c-6351-41a2-a92d-095aca367cc2")
+	)
+	(pad "2" thru_hole circle
+		(at 2.54 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "dc6ef02c-03d1-420d-b94b-551167b5b707")
+	)
+	(pad "3" thru_hole circle
+		(at 5.08 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "6863702c-40fc-42ca-92a3-d0d07f4dfd14")
+	)
+	(embedded_fonts no)
+)

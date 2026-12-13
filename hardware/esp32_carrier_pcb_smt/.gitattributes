@@ -1,0 +1,5 @@
+# Preserve plotted binary files and the BOM writer's CRLF records.
+*.pdf binary
+*.zip binary
+*.csv -text whitespace=cr-at-eol
+*.kicad_pro text eol=lf

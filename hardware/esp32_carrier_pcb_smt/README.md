@@ -1,76 +1,44 @@
-# ESP32-S3 智能小船载板 PCB — 方案 B（嘉立创经济型 SMT + 手焊直插版，v2.3-SMT）
+# 智能小船载板 • 方案 B v3.0
 
-> **这是方案 A（全直插 DIY 版 [`hardware/esp32_carrier_pcb/`](../esp32_carrier_pcb/README.md)）的另选贴片版本。**  
-> **外形尺寸（`100 × 80 mm`）、4 颗 M3 安装孔（`90 × 70 mm`）、电路原理、GPIO 引脚与 3D 打印船壳 v2.4 完全一致，可直接互换！**
+ESP32-S3-N16R8 双 Type-C 44 针开发板，双层 100 × 80 mm，板厚按 1.6 mm 验算。四个 Ø3.2 mm 非金属化孔，中心距 90 × 70 mm。保留原固件引脚和原模块排距。方案 A 单独保留。
 
----
+先看 [1:1 安装及走线图](smart_boat_esp32_smt_pcb.pdf) 和 [原理图](smart_boat_esp32_smt_sch.pdf)。装船参见 [v3 船壳](../boat_hull_3d/README.md)。
 
-## 1. 方案 A vs 方案 B 对比
+## 交付及验证
 
-| 对比项 | 方案 A（全直插 DIY，[`esp32_carrier_pcb/`](../esp32_carrier_pcb/README.md)） | **方案 B（嘉立创 SMT + 手焊直插，本目录）** |
-|---|---|---|
-| **适合人群** | 已有全套直插阻容、喜欢全部自己烙铁手焊 | **想省掉 16 颗阻容/二极管/三极管/电平芯片手焊，到手只焊大件接插件** |
-| **嘉立创代贴元件** | 0 颗（仅打空 PCB 板） | **16 颗 Top 面贴片**（9 颗 0805 电阻 + 4 颗 0805 电容 + `Q1` SOT-23 + `D1` SMA + `U_LVL` SOIC-14） |
-| **到手手焊元件** | 42 颗（全部直插） | **26 颗大件接插件/排母/排针/端子/电解电容/电位器/LED** |
-| **立创基础库 / 扩展库** | — | **15 颗基础库（免换料费）** + 仅 `U_LVL`（`SN74AHCT125DR`）1 颗扩展库 |
-| **3D 船壳兼容性** | 100% 兼容 `boat_hull_3d` v2.4 | 100% 兼容 `boat_hull_3d` v2.4（完全相同板框与定位孔） |
-| **KiCad 7 DRC 验证** | 0 Error / 0 Unconnected | **0 Error / 0 Unconnected**（含 `F.Paste` 钢网层） |
-
----
-
-## 2. 本目录文件清单（可直接上传嘉立创下单）
-
-| 文件名 | 用途 |
+| 文件 | 用法 |
 |---|---|
-| **`smart_boat_esp32_smt_jlcpcb_gerber.zip`** | 嘉立创 SMT 完整制板文件（含 `F_Cu`, `B_Cu`, `F_Mask`, `B_Mask`, **`F_Paste.gtp` 钢网层**, `F_Silkscreen`, `B_Silkscreen`, `Edge_Cuts`, `.drl` 钻孔文件） |
-| **`JLCPCB_BOM.csv`** | 嘉立创经济型 SMT 专用 BOM（**仅含 16 颗贴片器件**，100% 实查立创编号，标准列 `Comment,Designator,Footprint,LCSC Part #`） |
-| **`JLCPCB_CPL.csv`** | 嘉立创经济型 SMT 专用坐标文件（与 KiCad Gerber 原点微米级对齐，标准列 `Designator,Mid X,Mid Y,Layer,Rotation`） |
-| **`THT_HAND_SOLDER_BOM.csv`** | 到手后需自备/手焊的 26 颗直插排母、排针、端子、电位器、电解电容清单 |
-| `smart_boat_esp32_smt.kicad_pro` / `.kicad_sch` / `.kicad_pcb` | KiCad 7.0.11 完整工程文件（已灌铜并完成 DRC 校验） |
-| `smart_boat_esp32_smt_pcb.pdf` / `smart_boat_esp32_smt_sch.pdf` | 顶底层走线 PDF 与原理图 PDF |
-| `generate_pcb_smt.py` | 一键可复现生成脚本（生成工程、走线、BOM 与 CPL） |
+| [Gerber 压缩包](smart_boat_esp32_smt_jlcpcb_gerber.zip) | 8 个图层和 PTH、NPTH 两份钻孔，共 10 个文件。制板只上传这个压缩包 |
+| [贴片 BOM](JLCPCB_BOM.csv) 和 [坐标 CPL](JLCPCB_CPL.csv) | 默认 5 V 屏，顶面 10 组共 17 颗，含 U_LVL |
+| [手焊清单](THT_HAND_SOLDER_BOM.csv) | 28 个位置，含选装件。另备模块、线束、开关、合适的带线保险座与保险丝 |
+| [KiCad 工程](smart_boat_esp32_smt.kicad_pro) | 使用 KiCad 9，保留同目录 BoatV3.pretty、BoatLib.kicad_sym 和两个库表 |
 
----
+KiCad 9.0.7 重灌双层地铜后，DRC、未连接、原理图与 PCB 一致性、ERC 均为 0 项。符号主要按连接器建模，ERC 无法确认模块内部电路。核对过 47 个钢网开口的中心、17 个贴片位号、218 个金属化孔（含过孔）和 4 个安装孔。没有做实物、带载、温升或工厂在线预览测试。
 
-## 3. 嘉立创 SMT 贴片清单一览（16 颗，100% 立创实查编号）
+| 对比 v2.3-SMT | 原板 | v3.0 |
+|---|---:|---:|
+| U_BUCK → J_FIN | 132.28 mm | 20.28 mm |
+| U_BUCK → J_RUDDER | 118.28 mm | 14.28 mm |
+| C1 正端 → U_DRV_L 的 VM | 54.00 mm | 11.25 mm |
+| 过孔 | 71 | 61 |
 
-| 位号 | 规格 / 值 | 封装 | 数量 | 立创编号 (LCSC) | 器件库类型 | 说明 |
-|---|---|---|---|---|---|---|
-| `R1, R6, R9` | `10kΩ ±1% 125mW` | `0805` | 3 | **`C17414`** | 基础库 | UNI-ROYAL `0805W8F1002T5E`（电池分压上臂 / 蜂鸣器下拉 / DRV8833 STBY 下拉） |
-| `R2` | `2.2kΩ ±1% 125mW` | `0805` | 1 | **`C17520`** | 基础库 | UNI-ROYAL `0805W8F2201T5E`（电池分压下臂，倍率 5.545） |
-| `R3, R4` | `470Ω ±1% 125mW` | `0805` | 2 | **`C17710`** | 基础库 | UNI-ROYAL `0805W8F4700T5E`（红/绿 5mm LED 限流，3.3V 下 ~2.8mA） |
-| `R5` | `1kΩ ±1% 125mW` | `0805` | 1 | **`C17513`** | 基础库 | UNI-ROYAL `0805W8F1001T5E`（`Q1` 基极限流） |
-| `R7` | `47Ω ±1% 125mW` | `0805` | 1 | **`C17714`** | 基础库 | UNI-ROYAL `0805W8F470JT5E`（12864 背光限流，5V 下 ~40mA / 0.076W 安全） |
-| `R12` | `4.7kΩ ±1% 125mW` | `0805` | 1 | **`C17673`** | 基础库 | UNI-ROYAL `0805W8F4701T5E`（DS18B20 单总线上拉） |
-| `C3, C4, C5, C6` | `100nF 50V X7R` | `0805` | 4 | **`C49678`** | 基础库 | YAGEO `CC0805KRX7R9BB104`（5V / 3.3V / ADC / `U_LVL` 高频退耦） |
-| `Q1` | `S9013 (J3) NPN` | `SOT-23` | 1 | **`C6749`** | 基础库 | JSCJ `S9013 J3`（Pin1=B, Pin2=E, Pin3=C，驱动 `BZ1` 与 `J_BUZZER` MH-FMD） |
-| `D1` | `SS34 3A 40V` | `SMA (DO-214AC)` | 1 | **`C8678`** | 基础库 | MDD `SS34`（2S 锂电池输入防反接肖特基二极管） |
-| `U_LVL` | `SN74AHCT125DR` | `SOIC-14` | 1 | **`C155176`** | 扩展库 | TI 四路 3.3V→5V 电平转换（用于 5V 12864 屏；**若暂不装 12864 或仅用 3.3V 屏，可在嘉立创下单页取消勾选此项以省去 1 项扩展库换料费**） |
+按板文件同网走线端点的平面中心线累计，未计孔壁长度。两路舵机在模块旁共用一段 1.0 mm 供电干线，电源仍共用同一块 XL63070。移近 C1，增加 VM 旁路 C7（100 nF）和舵机局部 C8（470 µF / 16 V）。在间距允许的普通转角做了 45° 倒角，保留焊盘入口、分叉及局部受限转角。新增 TP1 至 TP6。对比原有器件逐脚网络，仅 SW_PWR 第 1 脚因串入 F1 改接 VBAT_FUSED。
 
----
+## 下单前检查
 
-## 4. 嘉立创经济型 SMT 下单流程（4 步）
+1. 用 A4 实际大小打印安装图，量 100 mm 标尺。实测 ESP32 双排 22 针跨距 25.40 mm，DRV8833 双排 8 针跨距 15.24 mm。逐针核对 VM、GND、输入和输出，尤其是模块的并桥方向、休眠脚及板载上拉。相同外形不能保证同脚序。J_MENC 用 2.54 mm 排针，锁扣转接放在线束端，2.50 mm XH 座需另核孔距和边界。
+2. XL63070 按 30 × 16 mm、左右孔中心距 26.82 mm 布置，左侧 VIN、右侧 VOUT、下方两组 GND。模块离板安装，单独选 5 V 档并实测。C1、C2、C8 选直径不超过 8 mm、脚距 3.5 mm 的电解，长脚接左侧方焊盘。角落使用绝缘垫片。
+3. 工厂贴片预览以元件面天线向上为准。[D1](https://jlcpcb.com/partdetail/C8678) 阴极条朝下，[Q1](https://jlcpcb.com/partdetail/7216-S9013_J3_RANGE_200_350/C6749) 单脚朝上，[U_LVL](https://jlcpcb.com/partdetail/TexasInstruments-SN74AHCT125DR/C155176) 1 脚在左下。确认平台正确识别带下划线的位号及负 Y 坐标，库存、旋转和报价以平台为准。
+4. **屏幕供电互斥**。5 V ST7920 屏安装 SN74AHCT125DR，JP_LCD_PWR 短接 1–2，芯片腹部四对旁路全部断开。只有确认屏幕供电和逻辑均为 3.3 V 才可从 BOM 与 CPL 同时移除 U_LVL，短接 JP_LCD_PWR 的 2–3，再分别桥接 U_LVL 的 2–3、5–6、8–9、11–12。不要在装芯片时焊桥。暂不装屏可将屏幕跳帽留空。
 
-1. **上传 Gerber**：打开嘉立创下单助手 / 官网 → PCB 下单 → 上传本目录的 **`smart_boat_esp32_smt_jlcpcb_gerber.zip`**（双面板、1.6 mm 板厚、默认 1 oz 铜厚即可）。
-2. **勾选 SMT 贴片**：打开 **「需要 SMT 贴片」**，工艺选 **「经济型（单面 Top 贴片）」**，贴片数量选 **2 片**（省钱）或 5 片。
-3. **上传 BOM 与坐标**：
-   - BOM 文件上传 **`JLCPCB_BOM.csv`**
-   - 坐标文件上传 **`JLCPCB_CPL.csv`**
-   - 确认 10 行（共 16 颗元件）全部自动匹配立创料号；若暂不使用 5V 12864 液晶屏，可取消勾选 `U_LVL`（`C155176`），其余 15 颗均为**基础库零换料费**。
-4. **付款前务必核对 3D 贴片预览（关键！）**：
-   - **`D1` (`SS34` SMA)**：白色/银色**阴极横杠（K）朝下**（靠近丝印 `K` 与底部板边），阳极（A）朝上接 `SW_PWR`。
-   - **`Q1` (`S9013` SOT-23)**：单脚（Pin 3 集电极 C）朝上，双脚（Pin 1 基极 B 在左下、Pin 2 发射极 E 在右下）朝下，与丝印圆点对齐。
-   - **`U_LVL` (`SN74AHCT125DR` SOIC-14)**：芯片 **1 脚圆点 / 缺口在左下角**，与丝印圆点和左端缺口对齐。
-   - 如个别器件在预览中旋转偏差 90°/180°，直接在嘉立创网页预览界面点击该器件旋转对齐后提交即可。
+## 电源与首次调试
 
----
+- 仅按 2S 锂电设计，最高 8.4 V。J_BAT 正极 → F1 → SW_PWR → D1 → VM 和 U_BUCK 输入。F1 两孔间距 5.08 mm、孔径 1.4 mm，焊接外置绝缘保险座的两个引线端，用船内扎带耳固定。**F1 空置会断电，不要用导线跨接。** SW_PWR 和 F1 均经过总电流，开关和导线须有相应直流额定值。按实测起动电流、负载和最弱器件选择保险丝的额定电流及时间特性。F1 不能替代电池保护板。
+- [TI DRV8833](https://www.ti.com/product/DRV8833) 的可用电流取决于封装、散热和模块布线。电机直接取 VM，6 V 版本需确认能否承受满电电压。2S 不适用的电机须重新选型或独立稳压。整板还受 SS34、开关、接插件和升降压模块限制。若商品页的 6 V、15 W 同属所购电机，按输入功率已约 2.5 A，确认负载和启动电流前不要接入整船满载。
+- 先断开电池、USB、电机和舵机，拔下 JP_5V、JP_SLP。断电查极性、各电源对地短路和 F1 通断。未插主控时用限流电源模拟 2S，黑表笔接 TP4，量 TP1（保护后 VM）、TP2（5 V）、TP6（约 VM × 2.2 / 12.2）。断电后插模块。
+- USB 独立调试时断开电池，JP_5V 和 JP_SLP 保持拔下。正常电池运行前断开 USB，断电插 JP_5V，再检查 TP3（3.3 V）、TP5（驱动休眠脚）。拔下 JP_SLP 后必须实测 TP5 为低，若模块自带强上拉，先断开电机排查。空载确认停机指令和启动状态后再断电插 JP_SLP，拆桨试转。逐个接舵机，观察 TP2 压降与复位情况。
+- J_FIN 和 J_RUDDER 左至右均为 GND、5 V、PWM。MH-FMD 接 J_BUZZER 的 GND、I/O、5 V，Q1 做反相，使用模块时可不装 BZ1。两线电机接 J_MOTOR。六线接口 J_MENC 为 M+、3.3 V、A、B、GND、M−，须核实编码器供电及信号电平。两个电机口共用同一输出，只选一个。J_WATER 为模拟电位器。
 
-## 5. 到手后手焊直插件清单（26 颗）
+## 复现
 
-收到嘉立创寄回的半成品板后，只需按 [`THT_HAND_SOLDER_BOM.csv`](THT_HAND_SOLDER_BOM.csv) 焊上直插接插件与大件即可上电调试：
-
-- **排母与排针**：`U_S3_L / U_S3_R`（1×22P 排母×2）、`U_DRV_L / U_DRV_R`（1×8P 排母×2）、`J_MPU`（1×8P 排母）、`J_LCD`（1×20P 排母）、`J_MENC`（1×6P）、`J_EC11`（1×4P）、`J_TEMP / J_FIN / J_RUDDER / J_BUZZER / JP_LCD_PWR`（1×3P×5）、`SW_PWR / JP_SLP / JP_5V`（1×2P×3）
-- **大件与电源**：`J_BAT / J_MOTOR`（5.08 mm 2P 螺钉端子×2，**仅限 2S 7.4V 锂电池！**）、`U_BUCK`（XL63070 模块，装板前仅短接 5V 焊盘）、`C1`（470µF/25V）、`C2`（470µF/16V）
-- **电位器与声光**：`J_WATER / RV1`（10kΩ 3362P 电位器×2）、`D_OK / D_ALM`（5mm 绿/红 LED）、`BZ1`（5V 有源蜂鸣器，若使用三针 MH-FMD 模块接 `J_BUZZER` 可不焊 `BZ1`）
-
-> 装船与 USB 台架调试步骤请直接参考在线 3D 装船动画：**[assembly_demo.html](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html)** 与方案 A 文档 [`hardware/esp32_carrier_pcb/README.md`](../esp32_carrier_pcb/README.md)。
+在工程副本执行 python generate_pcb_smt.py（依赖 Shapely 2），再用 KiCad 9 自带 Python 执行 fill_board.py 生成封装库并灌铜。生成器会覆盖工程、BOM 和 CPL。用 kicad-cli pcb drc --all-track-errors --schematic-parity 和 sch erc 检查后，重新导出制板层、钻孔与 PDF。脚本不自动更新压缩包或 PDF，改版后切勿混用旧文件。

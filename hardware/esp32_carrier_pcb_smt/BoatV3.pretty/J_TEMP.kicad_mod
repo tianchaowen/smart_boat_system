@@ -1,0 +1,100 @@
+(footprint "J_TEMP"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "J_TEMP"
+		(at 2.5 -2.4 0)
+		(layer "F.Fab")
+		(uuid "3be547f8-e66d-452d-b87e-92bb76562874")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Header_1x03_M"
+		(at 2.54 3 0)
+		(layer "F.Fab")
+		(uuid "20a80b6f-c637-465c-a6d8-677bf6999c34")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1f1e956f-c830-498c-9075-996c0ae14137")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "35932e8f-cb62-4ea9-9865-73182411fe1f")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -1.5 -1.5)
+		(end 6.58 1.5)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "6eebea64-5d20-4c3e-9f51-21a5ecaf54b4")
+	)
+	(fp_text user "T 3V D G"
+		(at 2.5 -2.4 0)
+		(layer "F.SilkS")
+		(uuid "8ca1b5a4-c9e3-44a0-af14-839e7608b6a5")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "8209c5b6-0f93-4019-aa1c-e9b2df119f0e")
+	)
+	(pad "2" thru_hole circle
+		(at 2.54 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "bf9e9de9-4f46-464d-a858-796168945c6f")
+	)
+	(pad "3" thru_hole circle
+		(at 5.08 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "8d41a8f1-37e4-4395-95ab-b672925fe9be")
+	)
+	(embedded_fonts no)
+)

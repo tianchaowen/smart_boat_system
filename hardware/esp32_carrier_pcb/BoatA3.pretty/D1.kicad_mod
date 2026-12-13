@@ -1,0 +1,114 @@
+(footprint "D1"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "D1"
+		(at 4.25 3.8 0)
+		(layer "F.SilkS")
+		(uuid "2f9f4dc2-601f-414e-aa07-f83a79267e28")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "1N5822"
+		(at 0 10.8 0)
+		(layer "F.Fab")
+		(uuid "e75433e9-3fe5-4c34-bdb8-d27a87d46496")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "55657889-3452-4c14-8e77-8ec21843edfc")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c4e85b1c-0131-4695-8470-8c2a3c0a595f")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_circle
+		(center 0 5.08)
+		(end 2.7 5.08)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "4fcfe44a-40a3-4279-9fb5-d85839dc426a")
+	)
+	(fp_rect
+		(start -2.9 -1.5)
+		(end 2.9 9.3)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "6b3ebe45-c69e-4cd3-84ab-46b3b1714eb8")
+	)
+	(fp_text user "A"
+		(at 2.05 0 0)
+		(layer "F.SilkS")
+		(uuid "54c697ea-8cdf-4feb-ae66-a96e929680fd")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text user "K"
+		(at 3.6 5.08 0)
+		(layer "F.SilkS")
+		(uuid "6a48a4a2-8f84-4780-ac0a-a3b0b7b9f69c")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 2.6 2.6)
+		(drill 1.5)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "d7f0521a-6342-42f5-b6a3-ad21b4c82023")
+	)
+	(pad "2" thru_hole circle
+		(at 0 5.08)
+		(size 2.6 2.6)
+		(drill 1.5)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "9c28dd3b-9599-417d-85f1-30dff597b7fb")
+	)
+	(embedded_fonts no)
+)

@@ -1,0 +1,103 @@
+(footprint "C2"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "C2"
+		(at 1.75 -5.5 0)
+		(layer "F.Fab")
+		(uuid "16753d67-f551-4281-9910-dfad3d7d1f69")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "470uF/16V"
+		(at 1.75 5.5 0)
+		(layer "F.Fab")
+		(uuid "10b3284d-52e1-40cf-9c6e-ea003125357f")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f467a10f-35f2-433c-b572-32d87b585fc9")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a37a693f-7a65-403b-96a4-8ca2c3b26d81")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -2.25 -4)
+		(end 5.75 4)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "567aff60-3e58-4855-9750-2d077b3a2342")
+	)
+	(fp_text user "C2 470uF/16V"
+		(at 1.75 -5.5 0)
+		(layer "F.SilkS")
+		(uuid "6013aed3-205c-4546-b04c-7b4fc149800e")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text user "+"
+		(at -1.6 -1.6 0)
+		(layer "F.SilkS")
+		(uuid "ddddc6e5-884e-4e44-a48a-71765cc51519")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.18)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.8 1.8)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "f0bc09b1-ca39-48f0-9782-4c44927dc5aa")
+	)
+	(pad "2" thru_hole circle
+		(at 3.5 0)
+		(size 1.8 1.8)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "1d796351-81ac-4f3f-9cd6-8073689ddeb7")
+	)
+	(embedded_fonts no)
+)

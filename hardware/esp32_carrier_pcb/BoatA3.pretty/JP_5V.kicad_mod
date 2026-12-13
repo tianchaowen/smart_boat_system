@@ -1,0 +1,92 @@
+(footprint "JP_5V"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "JP_5V"
+		(at 1.27 -2.5 0)
+		(layer "F.Fab")
+		(uuid "d1a0e58c-f59d-47ea-ae63-9a2f18e9b7d5")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Jumper_2P"
+		(at 1.27 3 0)
+		(layer "F.Fab")
+		(uuid "a9207dc3-adeb-47d7-af8e-18e59eaede32")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "71090b5f-8be8-48cf-96b2-0371d4a2009e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f392c507-4b86-4e84-98e5-befb232768fb")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -1.5 -1.5)
+		(end 4.04 1.5)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "13ac00e8-f11d-41e2-b299-d99fbd4eb388")
+	)
+	(fp_text user "JP_5V(USB:OFF)"
+		(at 1.27 -2.5 0)
+		(layer "F.SilkS")
+		(uuid "15c28399-2526-4ef2-b9b5-c44ec391996a")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "00ce06e4-4d22-43ae-aae6-301e94a804b1")
+	)
+	(pad "2" thru_hole circle
+		(at 2.54 0)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "00080734-7b9c-499c-987e-1843f1dba0a0")
+	)
+	(embedded_fonts no)
+)

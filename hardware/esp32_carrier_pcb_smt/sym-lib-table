@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "BoatLib")(type "KiCad")(uri "${KIPRJMOD}/BoatLib.kicad_sym")(options "")(descr "Boat v3"))
+)

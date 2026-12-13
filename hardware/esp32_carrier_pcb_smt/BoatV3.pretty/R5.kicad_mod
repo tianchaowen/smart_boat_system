@@ -1,0 +1,88 @@
+(footprint "R5"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "R5"
+		(at 0 -1.85 0)
+		(layer "F.Fab")
+		(uuid "fbd72ddc-7fc8-45c9-9170-85d343b3aa71")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "1k"
+		(at 0 2.45 0)
+		(layer "F.Fab")
+		(uuid "9a017718-71fd-475b-8fd8-a1874f55894d")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d11cd616-acb5-428b-8f0f-bb812bea593a")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2a37d2d2-3339-4822-9e05-a7e29964d1f3")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_rect
+		(start -1.8 -0.95)
+		(end 1.8 0.95)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "6757d77b-f781-4840-a2ab-75e1552e780b")
+	)
+	(fp_text user "R5 1k"
+		(at 0 -1.85 0)
+		(layer "F.SilkS")
+		(uuid "d900989b-bde9-41bd-af54-b9f56f3e7d66")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" smd rect
+		(at -1 0)
+		(size 1.15 1.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "466e69d0-4010-4a08-ad16-f6ad7fcaea18")
+	)
+	(pad "2" smd rect
+		(at 1 0)
+		(size 1.15 1.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "b0c9ebcd-ce9b-47d2-8e17-ded1094829bb")
+	)
+	(embedded_fonts no)
+)

@@ -1,0 +1,81 @@
+(footprint "D_ALM"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "D_ALM"
+		(at 1.27 -3.25 0)
+		(layer "F.SilkS")
+		(uuid "5094438d-c4dc-4845-a702-340f0fffe28e")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "LED_RED_5mm"
+		(at 1.25 4.1 0)
+		(layer "F.Fab")
+		(uuid "702e94e0-52ce-4fb3-b7e0-2058dc0a23e4")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "21ae286a-3416-4633-8271-0d6d658c516c")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f1b58e2a-be43-485c-8932-9daf3572a8cf")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -1.8 -2.6)
+		(end 4.3 2.6)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "827ba45e-05ec-4035-af3f-72d42b53f306")
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.7 1.7)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "cb8c889d-5c96-4826-ac0f-e4b1a9700ad1")
+	)
+	(pad "2" thru_hole circle
+		(at 2.54 0)
+		(size 1.7 1.7)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "150185a5-5a14-4fc7-b228-304b2e9c7271")
+	)
+	(embedded_fonts no)
+)

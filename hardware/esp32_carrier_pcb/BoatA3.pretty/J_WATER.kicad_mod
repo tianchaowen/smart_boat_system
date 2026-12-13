@@ -1,0 +1,100 @@
+(footprint "J_WATER"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "J_WATER"
+		(at 2.54 -3.15 0)
+		(layer "F.Fab")
+		(uuid "2ba2c0d4-816e-407f-8031-236ac6c3c218")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "10k_3362P"
+		(at 2.54 6.1 0)
+		(layer "F.Fab")
+		(uuid "0ff1ef9a-be68-4ede-9661-700ddc8a145e")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "eb25fe28-9bea-4ce5-bf45-6f6d61737dd9")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "c18bef3e-4ece-434c-b35b-53a22794713c")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -1 -2)
+		(end 6.08 4.6)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "dbfea2b1-8229-4af8-a76a-8988cb2c62db")
+	)
+	(fp_text user "WATER"
+		(at 2.54 -3.15 0)
+		(layer "F.SilkS")
+		(uuid "6044599a-6c35-4ef4-9571-abda49d87df7")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 1.7 1.7)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "bd223ae8-e148-42ae-9cb9-202991b69c5d")
+	)
+	(pad "2" thru_hole circle
+		(at 2.54 2.54)
+		(size 1.7 1.7)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "0e4c66d4-8bdc-4522-a53c-9c397955cbdc")
+	)
+	(pad "3" thru_hole circle
+		(at 5.08 0)
+		(size 1.7 1.7)
+		(drill 0.9)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "c75917b8-b6b9-4c41-9fdc-bf43dfb21cc0")
+	)
+	(embedded_fonts no)
+)

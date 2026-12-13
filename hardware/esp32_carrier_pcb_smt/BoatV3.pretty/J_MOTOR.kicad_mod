@@ -1,0 +1,114 @@
+(footprint "J_MOTOR"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "J_MOTOR"
+		(at 2.54 -7.1 0)
+		(layer "F.Fab")
+		(uuid "6dfc6972-436d-4032-8b98-e889a78b5dc9")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Terminal_2P_5.08"
+		(at 2.54 6.5 0)
+		(layer "F.Fab")
+		(uuid "1c201466-9347-4a58-9feb-9f7e7c417377")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "75e0edd9-53a7-4b9b-af71-0cbcbf35be45")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9a08dcba-a768-4e7c-96d3-ec5f7f9d8a13")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -2.8 -5)
+		(end 7.88 5)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "3e2bb76d-0f5a-481f-9479-c6045ca122e5")
+	)
+	(fp_text user "M+"
+		(at 0 -5.8 0)
+		(layer "F.SilkS")
+		(uuid "5b28e823-cd64-4a99-a682-331e63436bbf")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text user "M-"
+		(at 5.08 -5.8 0)
+		(layer "F.SilkS")
+		(uuid "dd922642-2b26-4f37-a57b-ef460888cab5")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text user "MOTOR"
+		(at 2.54 -7.1 0)
+		(layer "F.SilkS")
+		(uuid "f44f171a-0870-45b4-aa00-42cb74f06d7d")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 2.8 2.8)
+		(drill 1.5)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "d745f0a9-91c9-4d1c-bfc9-36f18713ed08")
+	)
+	(pad "2" thru_hole circle
+		(at 5.08 0)
+		(size 2.8 2.8)
+		(drill 1.5)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "9256e09a-4512-4406-8509-018251fc5bff")
+	)
+	(embedded_fonts no)
+)

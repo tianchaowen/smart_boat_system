@@ -1,0 +1,114 @@
+(footprint "J_BAT"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "J_BAT"
+		(at 2.54 -7.1 0)
+		(layer "F.Fab")
+		(uuid "7dc74fe4-0657-493f-b710-a41880308aea")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Terminal_2P_5.08"
+		(at 2.54 6.5 0)
+		(layer "F.Fab")
+		(uuid "26826015-d96b-4e8e-bcf6-3b275add9313")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "79878214-862a-4297-b87f-e3e5b1b7c073")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "684045af-ad14-49df-8a1d-b89a8894f195")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -2.8 -5)
+		(end 7.88 5)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "94839821-0ef8-4c51-8000-443f72646636")
+	)
+	(fp_text user "BAT 2S"
+		(at 2.54 -7.1 0)
+		(layer "F.SilkS")
+		(uuid "5bb495c6-d833-4b32-8164-9247b8b8faf7")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text user "+"
+		(at 0 -5.8 0)
+		(layer "F.SilkS")
+		(uuid "9a245eec-9e84-4635-9b8c-6692f44d90f4")
+		(effects
+			(font
+				(size 0.95 0.95)
+				(thickness 0.17)
+			)
+		)
+	)
+	(fp_text user "-"
+		(at 5.08 -5.8 0)
+		(layer "F.SilkS")
+		(uuid "d9dc5918-2c52-4e5d-8e4c-5089b27dc16a")
+		(effects
+			(font
+				(size 0.95 0.95)
+				(thickness 0.17)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 2.8 2.8)
+		(drill 1.5)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "64b68aed-d5e3-4d7c-af10-6baa09331fa7")
+	)
+	(pad "2" thru_hole circle
+		(at 5.08 0)
+		(size 2.8 2.8)
+		(drill 1.5)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "9f456b4a-101c-407f-bbe5-2a1bd65c27f4")
+	)
+	(embedded_fonts no)
+)

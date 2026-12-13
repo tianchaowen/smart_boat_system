@@ -1,0 +1,103 @@
+(footprint "J_MOTOR"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "J_MOTOR"
+		(at 2.54 -7.1 0)
+		(layer "F.SilkS")
+		(uuid "db97ce28-6964-4dc5-b02b-f844c7a45c95")
+		(effects
+			(font
+				(size 0.85 0.85)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Terminal_2P_5.08"
+		(at 2.54 6.5 0)
+		(layer "F.Fab")
+		(uuid "864390d2-7c36-458e-9ad8-5c960fa2659f")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "dfc6a7b4-60b3-497a-baa5-4de18b8ec841")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9b883f36-a3dc-4fd2-aa54-a24f8ea0c711")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -2.8 -5)
+		(end 7.88 5)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "9fb944ed-54c1-4253-b561-3da3a8cc1fc5")
+	)
+	(fp_text user "M+"
+		(at 0 -5.8 0)
+		(layer "F.SilkS")
+		(uuid "0b4de64f-0253-4985-8bb8-7ac3747f9a03")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text user "M-"
+		(at 5.08 -5.8 0)
+		(layer "F.SilkS")
+		(uuid "b0a157b5-3864-41d8-b260-1cf4d8488cfc")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 0 0)
+		(size 2.8 2.8)
+		(drill 1.5)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "925bdd8b-e7da-4e07-823e-8b52657f7b1d")
+	)
+	(pad "2" thru_hole circle
+		(at 5.08 0)
+		(size 2.8 2.8)
+		(drill 1.5)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "57e991c4-6bf7-4e8a-833f-b578895a8536")
+	)
+	(embedded_fonts no)
+)
