@@ -1,14 +1,18 @@
-# 智能小船 • 3D 打印船壳 v3.0
+# 智能小船 • 3D 打印船壳 v3.1
 
-[**打开 v3.0 交互装配手册**](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html) · [播放 30 秒安装视频](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.mp4) · [查看安装剖面图](assembly_v3.pdf)
+[**打开 v3.1 交互装配手册**](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html?v=3.1) · [播放 40 秒安装视频](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.mp4?v=3.1) · [查看安装剖面图](assembly_v3.pdf)
 
-[![智能小船 v3.0 六步装配预览](assembly_demo.gif)](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html)
+[![智能小船 v3.1 转向及六步装配预览](assembly_demo.gif)](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html?v=3.1)
+
+**[船艉转向安装说明与五金清单](STEERING.md)** · 进入“转向联动”可拖动滑块、观察角度并回中。v3.0 已打印的旧壳需改孔或重打。剖面 PDF 沿用 v3.0，仅供核对舱内布局。
 
 选择“分步装配”播放六步动画，或在“整船拆解”中拖动滑块控制间距。支持旋转、缩放、侧剖、透视和四步 USB 台架演示。可切换 [A 全直插](../esp32_carrier_pcb/README.md) 和 [B 混装](../esp32_carrier_pcb_smt/README.md) 载板及两款舱盖。视频默认使用方案 B 和仪表盖。
 
-[下载交互网页](assembly_demo.html) 后可在支持 WebGL 2 的浏览器中离线打开。网页内嵌 Three.js r160（MIT）、船壳和附件网格。PDF、MP4 需保留原目录结构。外购件、线束和运动路径为示意。旧版 ASSEMBLY_WALKTHROUGH.md 仅供回看，电气连接请以对应 v3.0 载板说明为准。
+[下载交互网页](assembly_demo.html?v=3.1) 后可在支持 WebGL 2 的浏览器中离线打开。网页内嵌 Three.js r160（MIT）、船壳和附件网格。PDF、MP4 需保留原目录结构。外购件、线束和运动路径为示意。旧版 ASSEMBLY_WALKTHROUGH.md 仅供回看，电气连接请以对应 v3.0 载板说明为准。
 
 ## 打印顺序
+
+新增 [舵轴臂](rudder_tiller.stl) 和 [柔性密封套座](boot_seat.stl)，请与船艉试件一起打印。
 
 | 文件 | 尺寸 mm | 用途 |
 |---|---|---|
@@ -32,4 +36,4 @@
 
 ## 复查与改尺寸
 
-[OpenSCAD 源码](smart_boat_hull.scad) 中 PART 可选 jig、test_stern、hull、blank、lid、appendages、assembly。assembly 只用于预览，BAT_SIZE 和 MOTOR_LEN 是验算包络，改变实物尺寸需同时调整托架和止挡。6 份 STL 使用 OpenSCAD 2021.01 导出。运行 python check_fit.py（依赖 trimesh、numpy、manifold3d）复核默认尺寸。所有 STL 通过封闭网格检查，名义包络相交测试通过。修改设计后需同步修改验算参数。
+[OpenSCAD 源码](smart_boat_hull.scad) 中 PART 可选 jig、test_stern、hull、blank、lid、appendages、tiller、boot、steering、assembly。assembly 只用于预览，BAT_SIZE 和 MOTOR_LEN 是验算包络，改变实物尺寸需同时调整托架和止挡。6 份 STL 使用 OpenSCAD 2021.01 导出。运行 python check_fit.py（依赖 trimesh、numpy、manifold3d）复核默认尺寸。所有 STL 通过封闭网格检查，名义包络相交测试通过。修改设计后需同步修改验算参数。

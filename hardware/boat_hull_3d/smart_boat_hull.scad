@@ -1,5 +1,5 @@
 // ============================================================================
-// 智能报警船体系统 —— 240x130x65mm 紧凑一体 3D 打印船模 (OpenSCAD 参数化源码 v3.0)
+// 智能报警船体系统 —— 240x130x65mm 紧凑一体 3D 打印船模 (OpenSCAD 参数化源码 v3.1)
 // 设计基准：ESP32 方案 B v3.0 (100x80mm, 4xM3 90x70mm 孔距)
 //          + ST7920 12864 液晶屏 + JGA25-370 推进电机 + 双 SG90/MG90S 舵机 + 2S 7.4V 锂电池
 //
@@ -264,10 +264,8 @@ module boat_hull_part() {
                 rotate([0, 90, 0])
                 cylinder(h = 13, d = 2.8, center = true);
 
-        // 3) 船艉高水线舵机拉杆穿孔（Ø4.5mm，X=0, Y=+26mm, Z=44mm，直对右舷舵机臂）
-        translate([0, 26, 44])
-            rotate([0, 90, 0])
-            cylinder(h = 12, d = 4.5, center = true);
+        // v3.1: transverse position follows the two ball centres, not the servo axis.
+        translate([0,16.7,54.5]) rotate([0,90,0]) cylinder(h=16,d=6.4,center=true);
 
         // 4) 左右减摇鳍穿舱轴孔 (Ø4.5mm)
         translate([172, 0, 22])
@@ -362,7 +360,7 @@ module transom_rudder_bracket() {
     }
 }
 
-module rudder_and_fins_part() {
+module rudder_blade() {
     // 1. 船艉方向舵 (弦长 32mm, 展长 40mm, 顶部 Ø4.2mm 轴套)
     translate([0, 0, 0]) {
         difference() {
@@ -374,6 +372,9 @@ module rudder_and_fins_part() {
         }
     }
 
+}
+module rudder_and_fins_part() {
+    rudder_blade();
     // 2. 主动减摇鳍 x2 (弦长 24mm, 展长 22mm, Ø3.2mm 轴孔)
     for (idx = [0, 1]) {
         translate([45 + idx * 35, 0, 0]) {
@@ -392,8 +393,56 @@ module rudder_and_fins_part() {
         transom_rudder_bracket();
 }
 
+// v3.1: print flat. Use the supplied splined horn on the servo.
+module tiller() {
+    difference() {
+        union() {
+            hull() for(y=[0,16]) translate([0,y,0]) cylinder(d=y==0?13:8,h=3.6);
+            cylinder(d=13,h=9);
+        }
+        translate([0,0,-1]) cylinder(d=4.15,h=11);
+        translate([0,16,-1]) cylinder(d=2.25,h=6);
+        // M3 pilot for a grub screw onto a filed shaft flat
+        translate([0,-8,4.5]) rotate([-90,0,0]) cylinder(d=2.5,h=9);
+    }
+}
+// Through-transom boot spigot, print flange down. Bond outside, avoid obstructing the bore.
+module boot_seat() {
+    difference() {
+        union() {
+            cylinder(d=7.8,h=1.6);
+            cylinder(d=7.4,h=5.6);
+            translate([0,0,5.1]) cylinder(d=7.8,h=1.2);
+        }
+        translate([0,0,-1]) cylinder(d=5.6,h=9);
+    }
+}
+module steering_preview(a=0) {
+    sx=27+10*sin(a); sy=26-10*cos(a);
+    dx=sx+32; dist=sqrt(dx*dx+sy*sy);
+    b=atan2(sy,dx)-asin((dist*dist+16*16-59*59)/(32*dist));
+    tx=-32-16*sin(b); ty=16*cos(b);
+    translate([-32,0,0]) rotate([0,0,b]) {
+        color("orange") translate([0,0,58]) tiller();
+        color("silver") translate([0,0,7]) cylinder(d=4,h=61);
+        color("teal") translate([-8,0,-16]) rudder_blade();
+    }
+    color("silver") translate([-32,0,30.5]) cylinder(d=8,h=3);
+    color("teal") translate([0,16.7,54.5]) rotate([0,-90,0]) boot_seat();
+    color("orange") hull() for(xy=[[27,26],[sx,sy]]) translate([xy.x,xy.y,49]) cylinder(d=5,h=2);
+    color("gold") hull() for(xy=[[sx,sy],[tx,ty]]) translate([xy.x,xy.y,54.5]) sphere(d=2);
+    color("orange") for(xy=[[sx,sy],[tx,ty]]) translate([xy.x,xy.y,54.5]) sphere(d=5);
+}
+
 // ---------------- 导出路由 ----------------
-if (PART == "hull") {
+STEER = 0; // servo offset, degrees, -34..34
+if (PART == "tiller") tiller();
+else if (PART == "boot") boot_seat();
+else if (PART == "steering") {
+    test_stern_part();
+    translate([0,0,BRKT_Z-8]) transom_rudder_bracket();
+    steering_preview(STEER);
+} else if (PART == "hull") {
     boat_hull_part();
 } else if (PART == "test_stern") {
     test_stern_part();
@@ -409,6 +458,7 @@ if (PART == "hull") {
     color("#c78d4f") translate([BAT_X,0,BAT_Z+BAT_SIZE.z/2]) cube(BAT_SIZE,center=true);
     color("#a0aab6") translate([30,0,SHAFT_Z0+(30-SHAFT_X0)*tan(SHAFT_ANG)])
         rotate([0,90-SHAFT_ANG,0]) cylinder(d=25,h=MOTOR_LEN);
+    steering_preview(STEER);
     // 整船装配预览
     color("#1e3a5f") boat_hull_part();
     color("#f59e0b") translate([0, 0, BRKT_Z - 8]) transom_rudder_bracket();
