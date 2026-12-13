@@ -1,6 +1,10 @@
 # 船舶多系统数字孪生控制与故障监测报警平台
 
-面向《自动控制原理 / 自动控制系统设计实践》开发的**微型智能船体三路 PID 控制、多系统故障监测与网页 3D 数字孪生平台**，配套完整 **ESP32-S3 Carrier PCB v2.3** 与 **240 mm 一体 3D 打印船壳 v2.3**。
+面向《自动控制原理 / 自动控制系统设计实践》开发的**微型智能船体三路 PID 控制、多系统故障监测与网页 3D 数字孪生平台**，配套完整 **ESP32-S3 Carrier PCB v3.0** 与 **240 mm 一体 3D 打印船壳 v3.0**。
+
+[**打开 v3.0 交互装配手册**](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html) · [播放 30 秒安装视频](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.mp4) · [查看安装剖面图](hardware/boat_hull_3d/assembly_v3.pdf)
+
+[![智能小船 v3.0 六步装配预览](hardware/boat_hull_3d/assembly_demo.gif)](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html)
 
 > **快速交接与全流程部署**：如需在其他环境或交由其他智能体引导软硬件部署，请直接查阅完整交接文档 **[docs/DEPLOYMENT_HANDOFF.md](docs/DEPLOYMENT_HANDOFF.md)**。
 
@@ -18,12 +22,12 @@
 3. **高清原生 Canvas 3D 数字孪生**
    - 7 站位参数化深 V 无人艇三维建模与实时光照、5 组水上/水下相机视角预设、4 套海上场景（近海航道 / 港口水域 / 远洋风暴 / 夜间雷达）及 4 种航行操纵任务（定航保持 / S型巡航 / Z形操纵 / 回转盘旋）。
 4. **双下位机固件支持**
-   - **ESP32-S3-N16R8（Wi-Fi UDP + 串口双模，配套 PCB v2.3）**：[`firmware/ship_mcu_controller/ship_mcu_controller.ino`](firmware/ship_mcu_controller/ship_mcu_controller.ino)（配套指南 [`docs/HARDWARE_GUIDE.md`](docs/HARDWARE_GUIDE.md)）
+   - **ESP32-S3-N16R8（Wi-Fi UDP + 串口双模，配套 PCB v3.0）**：[`firmware/ship_mcu_controller/ship_mcu_controller.ino`](firmware/ship_mcu_controller/ship_mcu_controller.ino)（配套指南 [`docs/HARDWARE_GUIDE.md`](docs/HARDWARE_GUIDE.md)）
    - **STM32F103C8T6（Keil5 单文件版，主推桌面联调）**：[`firmware/stm32f103_keil/main.c`](firmware/stm32f103_keil/main.c)（配套指南 [`docs/STM32_KEIL_GUIDE.md`](docs/STM32_KEIL_GUIDE.md)）
-5. **完整开源硬件（PCB v2.3 双方案 + 3D 打印船模 v2.4）**
-   - **载板 PCB v2.3 · 方案 A（全直插 DIY，默认）**：[`hardware/esp32_carrier_pcb/`](hardware/esp32_carrier_pcb/README.md)（KiCad 7 工程、嘉立创 Gerber 压缩包、核验版 THT BOM；`100 × 80 mm`，DRV8833 双桥并联、`SN74AHCT125N` 电平转换 + `JP_LCD_PWR`、兼容 MH-FMD 蜂鸣器，**仅限 2S 7.4V 锂电池**）。
-   - **载板 PCB v2.3-SMT · 方案 B（嘉立创经济型 SMT + 手焊直插，另选）**：[`hardware/esp32_carrier_pcb_smt/`](hardware/esp32_carrier_pcb_smt/README.md)（嘉立创代贴 16 颗 0805/SOT-23/SMA/SOIC-14 贴片器件，附 `smart_boat_esp32_smt_jlcpcb_gerber.zip` 含钢网层 + `JLCPCB_BOM.csv` + `JLCPCB_CPL.csv` + `THT_HAND_SOLDER_BOM.csv`，板框与孔位与方案 A 100% 互换）。
-   - **3D 打印船模 v2.4**：[`hardware/boat_hull_3d/`](hardware/boat_hull_3d/README.md)（OpenSCAD 源码、`hull_main.stl`、`test_stern_fit.stl` 船尾试打印件、`deck_lid_12864.stl`、`rudder_and_fins.stl` 与 [在线 3D 装船演示](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html)）。
+5. **完整开源硬件（PCB v3.0 双方案 + 3D 打印船模 v3.0）**
+   - **载板 PCB v3.0 · 方案 A（全直插 DIY，默认）**：[`hardware/esp32_carrier_pcb/`](hardware/esp32_carrier_pcb/README.md)（KiCad 9 工程、嘉立创 Gerber 压缩包、核验版 THT BOM；`100 × 80 mm`，DRV8833 双桥并联、`SN74AHCT125N` 电平转换 + `JP_LCD_PWR`、兼容 MH-FMD 蜂鸣器，**仅限 2S 7.4V 锂电池**）。
+   - **载板 PCB v3.0-SMT · 方案 B（嘉立创经济型 SMT + 手焊直插，另选）**：[`hardware/esp32_carrier_pcb_smt/`](hardware/esp32_carrier_pcb_smt/README.md)（嘉立创代贴 17 颗 0805/SOT-23/SMA/SOIC-14 贴片器件，附 `smart_boat_esp32_smt_jlcpcb_gerber.zip` 含钢网层 + `JLCPCB_BOM.csv` + `JLCPCB_CPL.csv` + `THT_HAND_SOLDER_BOM.csv`，板框与孔位与方案 A 100% 互换）。
+   - **3D 打印船模 v3.0**：[`hardware/boat_hull_3d/`](hardware/boat_hull_3d/README.md)（OpenSCAD 源码、`hull_main.stl`、`test_stern_fit.stl` 船尾试打印件、`deck_lid_12864.stl`、`rudder_and_fins.stl` 与 [在线 3D 装船演示](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html)）。
 
 ---
 
