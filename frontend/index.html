@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>船舶多系统数字孪生控制与故障监测报警平台</title>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <!-- ===== 顶部栏 ===== -->
@@ -18,13 +18,16 @@
       </svg>
       <div>
         <h1>船舶多系统数字孪生控制与故障监测报警平台</h1>
-        <p class="subtitle">三路 PID 闭环 · 7 大多系统故障状态机 · 3D 实时孪生 · 仿真 / Wi-Fi / 串口三模接入</p>
+        <p class="subtitle">A6 硬件同步 · 电机解锁/断联急停 · 舵机独立校准保存 · ±34° 机械限位 · MPU6050 故障保护</p>
       </div>
     </div>
 
     <div class="topbar-controls">
       <span class="mode-badge" id="modeBadge">内置仿真模式</span>
       <span class="link-badge" id="linkBadge" title="SSE 数据流状态">● 连接中</span>
+      <span class="safety-badge" id="safetyBadge" title="电机安全联锁与 IMU 保护状态">🔓 安全正常</span>
+      <button class="btn btn-secondary btn-sm" id="motorArmBtn" title="推进电机安全解锁 / 锁定互锁">🔒 锁定电机</button>
+      <button class="btn btn-estop btn-sm" id="estopBtn" title="立即切断电机 PWM 并使舵机/减摇鳍回中">🛑 急停</button>
       <button class="btn btn-primary btn-sm" id="wifiToggleBtn" title="开启 UDP 8888 监听接收 ESP32 无线数据">📡 开启 Wi-Fi 接收</button>
       <span class="wifi-info" id="wifiInfoText">UDP:8888</span>
       <select id="serialPortSelect" title="选择单片机串口"></select>
@@ -45,6 +48,7 @@
       <a href="#sec-subsystem">多系统监测</a>
       <a href="#sec-wave">波形</a>
       <a href="#sec-control">控制整定</a>
+      <a href="#sec-servo">舵机校准</a>
       <a href="#sec-alarm">报警日志</a>
     </nav>
   </header>
@@ -204,8 +208,8 @@
         <div class="actuator-bars">
           <div class="bar-item">
             <div class="bar-label">
-              <span>转向舵 指令 / 实际 (±35°)</span>
-              <strong><span id="rudderVal">0.0°</span> / <span id="rudderActualVal">0.0°</span></strong>
+              <span>转向舵 舵臂 / 舵片 (±34° → ±20.5°)</span>
+              <strong><span id="rudderVal">0.0°</span> / 实 <span id="rudderActualVal">0.0°</span> · 舵片 <span id="rudderBladeVal">0.0°</span> (<span id="rudderUsVal">1500µs</span>)</strong>
             </div>
             <div class="center-bar-track">
               <div class="center-bar-fill" id="rudderBar"></div>
@@ -214,8 +218,8 @@
           </div>
           <div class="bar-item">
             <div class="bar-label">
-              <span>减摇鳍 指令 / 实际 (±30°)</span>
-              <strong><span id="finVal">0.0°</span> / <span id="finActualVal">0.0°</span></strong>
+              <span>减摇鳍 指令 / 实际 (±30° 船艏差动)</span>
+              <strong><span id="finVal">0.0°</span> / 实 <span id="finActualVal">0.0°</span> (<span id="finUsVal">1500µs</span>)</strong>
             </div>
             <div class="center-bar-track">
               <div class="center-bar-fill fin" id="finBar"></div>
@@ -231,7 +235,7 @@
               <div class="progress-fill" id="pwmBar"></div>
             </div>
           </div>
-          <p class="bar-hint">实心条 = 控制器指令，白色刻线 = 执行器实际位置；两者持续分离即为卡滞/跟踪异常。</p>
+          <p class="bar-hint">实心条 = 控制器指令，白色刻线 = 执行器实际位置；转向硬限位 ±34° 对应 10:16 四连杆舵片 +20.2°~-20.7°。</p>
         </div>
       </div>
     </section>
@@ -364,6 +368,96 @@
       </div>
     </section>
 
+    <!-- ===== 6.5 舵机独立调试、机械校准与参数保存 ===== -->
+    <section class="panel" id="sec-servo">
+      <div class="panel-header">
+        <h2>舵机独立调试、机械校准与参数保存 <small class="panel-meta">（A6 硬件：转向 J7/GPIO13 硬限位 ±34° · 减摇 J6/GPIO14 硬限位 ±30°）</small></h2>
+        <div class="twin-actions">
+          <span class="save-status-pill" id="configSaveStatus">未保存</span>
+          <button class="btn btn-warning btn-sm" id="servoTestToggleBtn">🔧 进入独立调试 (锁电机)</button>
+          <button class="btn btn-secondary btn-sm" id="servoCenterBtn">🎯 双舵回中 0°</button>
+          <button class="btn btn-success btn-sm" id="saveConfigBtn">💾 保存参数 (NVS+本地)</button>
+          <button class="btn btn-secondary btn-sm" id="resetConfigBtn">↺ 恢复默认</button>
+        </div>
+      </div>
+
+      <div class="servo-cal-grid">
+        <div class="servo-cal-card">
+          <h3>
+            <span>🧭 转向舵 (J7 · GPIO13 · 10:16 四连杆)</span>
+            <small id="testRudderReadout">0.0° · 舵片 0.0° · 1500µs</small>
+          </h3>
+          <div class="servo-slider-row">
+            <span class="panel-meta">-34°</span>
+            <input type="range" id="testRudderSlider" min="-34" max="34" step="0.5" value="0" />
+            <span class="panel-meta">+34°</span>
+          </div>
+          <div class="servo-presets">
+            <button class="btn btn-secondary btn-sm" data-servo-preset="rudder:-34">-34° 左满舵</button>
+            <button class="btn btn-secondary btn-sm" data-servo-preset="rudder:-15">-15°</button>
+            <button class="btn btn-primary btn-sm" data-servo-preset="rudder:0">0° 中位</button>
+            <button class="btn btn-secondary btn-sm" data-servo-preset="rudder:15">+15°</button>
+            <button class="btn btn-secondary btn-sm" data-servo-preset="rudder:34">+34° 右满舵</button>
+          </div>
+          <div class="servo-cal-inputs">
+            <label>中位脉宽 (µs)
+              <input type="number" id="calRudCenter" value="1500" min="1200" max="1800" step="5" />
+            </label>
+            <label>零点微调 (°)
+              <input type="number" id="calRudTrim" value="0" min="-15" max="15" step="0.5" />
+            </label>
+            <label>最小限位 (°)
+              <input type="number" id="calRudMin" value="-34" min="-34" max="0" step="1" />
+            </label>
+            <label>最大限位 (°)
+              <input type="number" id="calRudMax" value="34" min="0" max="34" step="1" />
+            </label>
+          </div>
+          <div class="servo-cal-foot">
+            <label class="servo-rev-check"><input type="checkbox" id="calRudRev" /> 反向输出 (Reversed)</label>
+            <button class="btn btn-primary btn-sm" id="applyRudCalBtn">应用转向校准</button>
+          </div>
+        </div>
+
+        <div class="servo-cal-card">
+          <h3>
+            <span>🛡️ 减摇鳍舵机 (J6 · GPIO14 · 船艏双臂差动)</span>
+            <small id="testFinReadout">0.0° · 左 0.0° / 右 0.0° · 1500µs</small>
+          </h3>
+          <div class="servo-slider-row">
+            <span class="panel-meta">-30°</span>
+            <input type="range" id="testFinSlider" min="-30" max="30" step="0.5" value="0" />
+            <span class="panel-meta">+30°</span>
+          </div>
+          <div class="servo-presets">
+            <button class="btn btn-secondary btn-sm" data-servo-preset="fin:-30">-30° 左限位</button>
+            <button class="btn btn-secondary btn-sm" data-servo-preset="fin:-15">-15°</button>
+            <button class="btn btn-primary btn-sm" data-servo-preset="fin:0">0° 中位</button>
+            <button class="btn btn-secondary btn-sm" data-servo-preset="fin:15">+15°</button>
+            <button class="btn btn-secondary btn-sm" data-servo-preset="fin:30">+30° 右限位</button>
+          </div>
+          <div class="servo-cal-inputs">
+            <label>中位脉宽 (µs)
+              <input type="number" id="calFinCenter" value="1500" min="1200" max="1800" step="5" />
+            </label>
+            <label>零点微调 (°)
+              <input type="number" id="calFinTrim" value="0" min="-15" max="15" step="0.5" />
+            </label>
+            <label>最小限位 (°)
+              <input type="number" id="calFinMin" value="-30" min="-30" max="0" step="1" />
+            </label>
+            <label>最大限位 (°)
+              <input type="number" id="calFinMax" value="30" min="0" max="30" step="1" />
+            </label>
+          </div>
+          <div class="servo-cal-foot">
+            <label class="servo-rev-check"><input type="checkbox" id="calFinRev" /> 反向输出 (Reversed)</label>
+            <button class="btn btn-primary btn-sm" id="applyFinCalBtn">应用减摇校准</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== 7. 报警日志 ===== -->
     <section class="panel alarm-panel" id="sec-alarm">
       <div class="panel-header">
@@ -396,7 +490,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="boat3d.js?v=6"></script>
-  <script src="app.js?v=6"></script>
+  <script src="boat3d.js?v=7"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

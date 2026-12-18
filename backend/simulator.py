@@ -8,6 +8,16 @@ import time
 from dataclasses import dataclass
 from typing import Any, Dict
 
+from .protocol import (
+    FIN_SERVO_MAX_DEG,
+    RUDDER_SERVO_MAX_DEG,
+    compute_fin_blade_angles,
+    compute_rudder_blade_angle,
+    compute_servo_pulse_us,
+    default_servo_calibration,
+    sanitize_servo_cal,
+)
+
 
 @dataclass
 class PIDLoop:
@@ -83,10 +93,24 @@ class ShipSimulator:
         self.target_roll = 0.0
         self.fin_enabled = True
 
-        # 三路 PID 控制器
-        self.heading_pid = PIDLoop(kp=1.6, ki=0.14, kd=0.45, out_min=-35.0, out_max=35.0)
+        # 三路 PID 控制器（航向舵机严格遵循 v3.1/A6 机械无干涉硬限位 ±34°）
+        self.heading_pid = PIDLoop(kp=1.6, ki=0.14, kd=0.45, out_min=-RUDDER_SERVO_MAX_DEG, out_max=RUDDER_SERVO_MAX_DEG)
         self.rpm_pid = PIDLoop(kp=0.045, ki=0.025, kd=0.002, out_min=0.0, out_max=100.0)
-        self.roll_pid = PIDLoop(kp=2.0, ki=0.6, kd=0.35, out_min=-30.0, out_max=30.0)
+        self.roll_pid = PIDLoop(kp=2.0, ki=0.6, kd=0.35, out_min=-FIN_SERVO_MAX_DEG, out_max=FIN_SERVO_MAX_DEG)
+
+        # 安全联锁、舵机独立调试与校准参数
+        self.motor_armed: bool = True  # 仿真器默认解锁以便一键演练（硬件固件默认上电锁定）
+        self._disarmed_by_mpu: bool = False
+        self.estop_active: bool = False
+        self.estop_reason: str = "NONE"
+        self.link_lost: bool = False
+        self.mpu_fault: bool = False
+        self.mpu_reason: str = "NONE"
+        self.servo_test_mode: bool = False
+        self.servo_test_rudder: float = 0.0
+        self.servo_test_fin: float = 0.0
+        self.servo_cal: Dict[str, Any] = default_servo_calibration()
+        self.config_saved: bool = False
 
         # 物理真实状态
         self.heading = 90.0
@@ -135,6 +159,83 @@ class ShipSimulator:
         self.wave_amp = 12.0
         self._bilge_inflow = 0.0
         self.voyage_mode = "manual"
+
+    def set_motor_armed(self, armed: bool) -> bool:
+        """电机解锁/上锁互锁：急停、MPU6050 故障或舵机独立调试期间拒绝解锁。"""
+        if not armed:
+            self.motor_armed = False
+            self._disarmed_by_mpu = False
+            self.motor_pwm = 0.0
+            self.rpm_pid.reset()
+            return False
+        if self.estop_active or self.mpu_fault or self.servo_test_mode:
+            self.motor_armed = False
+            return False
+        self.motor_armed = True
+        self._disarmed_by_mpu = False
+        return True
+
+    def set_estop(self, active: bool, reason: str = "REMOTE ESTOP") -> None:
+        """触发或解除急停锁存；解除急停后保持电机锁定，须操作员显式再次解锁。"""
+        if active:
+            self.estop_active = True
+            self.estop_reason = reason
+            self.motor_armed = False
+            self._disarmed_by_mpu = False
+            self.servo_test_mode = False
+            self.target_rpm = 0.0
+            self.motor_pwm = 0.0
+            self.rudder_angle = 0.0
+            self.fin_angle = 0.0
+            self.heading_pid.reset()
+            self.roll_pid.reset()
+            self.rpm_pid.reset()
+        else:
+            self.estop_active = False
+            self.estop_reason = "NONE"
+            self.link_lost = False
+            self.motor_armed = False
+            self._disarmed_by_mpu = False
+
+    def set_servo_test(
+        self,
+        active: bool,
+        rudder: float | None = None,
+        fin: float | None = None,
+    ) -> Dict[str, Any]:
+        """进入/退出舵机独立调试模式（自动锁定推进电机，按校准与硬限位直驱舵机）。"""
+        if active and not self.estop_active:
+            if not self.servo_test_mode:
+                self.motor_armed = False
+                self._disarmed_by_mpu = False
+                self.motor_pwm = 0.0
+                self.rpm_pid.reset()
+            self.servo_test_mode = True
+            if rudder is not None:
+                self.servo_test_rudder = max(-RUDDER_SERVO_MAX_DEG, min(RUDDER_SERVO_MAX_DEG, float(rudder)))
+            if fin is not None:
+                self.servo_test_fin = max(-FIN_SERVO_MAX_DEG, min(FIN_SERVO_MAX_DEG, float(fin)))
+        else:
+            self.servo_test_mode = False
+            self.heading_pid.reset()
+            self.roll_pid.reset()
+        return {
+            "active": self.servo_test_mode,
+            "rudder": round(self.servo_test_rudder, 2),
+            "fin": round(self.servo_test_fin, 2),
+        }
+
+    def set_servo_cal(self, channel: str, updates: Dict[str, Any]) -> Dict[str, Any]:
+        sanitized = sanitize_servo_cal(channel, updates, self.servo_cal.get(channel))
+        self.servo_cal[channel] = sanitized
+        return dict(sanitized)
+
+    def reset_config_defaults(self) -> None:
+        self.servo_cal = default_servo_calibration()
+        self.heading_pid.kp, self.heading_pid.ki, self.heading_pid.kd = 1.6, 0.14, 0.45
+        self.rpm_pid.kp, self.rpm_pid.ki, self.rpm_pid.kd = 0.045, 0.025, 0.002
+        self.roll_pid.kp, self.roll_pid.ki, self.roll_pid.kd = 2.0, 0.6, 0.35
+        self.config_saved = False
 
     def set_voyage_mode(self, mode: str) -> None:
         if mode not in self.VALID_VOYAGE_MODES:
@@ -187,6 +288,11 @@ class ShipSimulator:
     def clear_all_faults(self) -> None:
         self.faults.clear()
         self.wave_disturbance = 0.0
+        self.mpu_fault = False
+        self.mpu_reason = "NONE"
+        if self._disarmed_by_mpu and not self.estop_active and not self.servo_test_mode:
+            self.motor_armed = True
+            self._disarmed_by_mpu = False
         self.inject_scenario("normal")
 
     def apply_detector_commands(self, commands: Dict[str, Any]) -> None:
@@ -199,6 +305,11 @@ class ShipSimulator:
 
     def _reset_scenario_state(self) -> None:
         self.faults.clear()
+        self.mpu_fault = False
+        self.mpu_reason = "NONE"
+        if self._disarmed_by_mpu and not self.estop_active and not self.servo_test_mode:
+            self.motor_armed = True
+            self._disarmed_by_mpu = False
         self.wave_disturbance = 0.0
         self.coolant_flow = 12.0
         self.propulsion_cmd = True
@@ -363,18 +474,67 @@ class ShipSimulator:
         elif self.voyage_mode == "circle":
             self.target_heading = (self.target_heading + 14.0 * dt) % 360.0
 
-        # 1. 三路 PID 计算
-        heading_err = _shortest_angle_error(self.target_heading, self.heading)
-        self.rudder_angle = self.heading_pid.compute(heading_err, dt)
-
-        rpm_err = self.target_rpm - self.rpm
-        self.motor_pwm = self.rpm_pid.compute(rpm_err, dt)
-
-        if self.fin_enabled:
-            roll_err = self.target_roll - self.roll
-            self.fin_angle = self.roll_pid.compute(roll_err, dt)
+        # 0.5 MPU6050 姿态故障检测（横摇/纵摇断线或卡死时触发安全回中与电机联锁保护）
+        imu_reason = "NONE"
+        for ch in ("roll", "pitch"):
+            fault = self.faults.get(ch)
+            if fault and fault.get("type") in ("disconnect", "stuck"):
+                imu_reason = f"MPU6050 {ch.upper()} {fault['type'].upper()}"
+                break
+        if imu_reason != "NONE":
+            if not self.mpu_fault and self.motor_armed:
+                self._disarmed_by_mpu = True
+            self.mpu_fault = True
+            self.mpu_reason = imu_reason
+            self.motor_armed = False
+            self.rpm_pid.reset()
         else:
+            if self.mpu_fault:
+                self.mpu_fault = False
+                self.mpu_reason = "NONE"
+                if self._disarmed_by_mpu and not self.estop_active and not self.servo_test_mode:
+                    self.motor_armed = True
+                    self._disarmed_by_mpu = False
+
+        # 1. 安全联锁 / 舵机独立调试 / 三路 PID 计算
+        rud_cal = self.servo_cal["rudder"]
+        fin_cal = self.servo_cal["fin"]
+        if self.estop_active:
+            self.rudder_angle = 0.0
             self.fin_angle = 0.0
+            self.motor_pwm = 0.0
+            self.heading_pid.reset()
+            self.roll_pid.reset()
+            self.rpm_pid.reset()
+        elif self.servo_test_mode:
+            self.rudder_angle = max(rud_cal["min_deg"], min(rud_cal["max_deg"], self.servo_test_rudder))
+            self.fin_angle = max(fin_cal["min_deg"], min(fin_cal["max_deg"], self.servo_test_fin))
+            self.motor_pwm = 0.0
+        else:
+            if self.mpu_fault:
+                # MPU6050 故障保护：舵机与减摇鳍立即回中，复位姿态 PID，停桨防失控
+                self.rudder_angle = 0.0
+                self.fin_angle = 0.0
+                self.heading_pid.reset()
+                self.roll_pid.reset()
+            else:
+                heading_err = _shortest_angle_error(self.target_heading, self.heading)
+                raw_rud = self.heading_pid.compute(heading_err, dt)
+                self.rudder_angle = max(rud_cal["min_deg"], min(rud_cal["max_deg"], raw_rud))
+
+                if self.fin_enabled:
+                    roll_err = self.target_roll - self.roll
+                    raw_fin = self.roll_pid.compute(roll_err, dt)
+                    self.fin_angle = max(fin_cal["min_deg"], min(fin_cal["max_deg"], raw_fin))
+                else:
+                    self.fin_angle = 0.0
+
+            if self.motor_armed and not self.mpu_fault:
+                rpm_err = self.target_rpm - self.rpm
+                self.motor_pwm = self.rpm_pid.compute(rpm_err, dt)
+            else:
+                self.motor_pwm = 0.0
+                self.rpm_pid.reset()
 
         # 2. 船体一阶/二阶动力学响应
         # 实际舵角与减摇鳍角跟踪（支持卡滞与液压不足场景）
@@ -471,13 +631,24 @@ class ShipSimulator:
             val = self._apply_fault(ch, raw, dt)
             sensors_out[ch] = round(val, 2) if val is not None else None
 
+        rudder_blade = compute_rudder_blade_angle(self.rudder_angle)
+        fin_stbd, fin_port = compute_fin_blade_angles(self.fin_angle)
+        rudder_us = compute_servo_pulse_us(self.rudder_angle, rud_cal, RUDDER_SERVO_MAX_DEG)
+        fin_us = compute_servo_pulse_us(self.fin_angle, fin_cal, FIN_SERVO_MAX_DEG)
+
         return {
             "type": "telemetry",
             "ts": int(elapsed * 1000),
+            "board_rev": "A6",
             "sensors": sensors_out,
             "actuators": {
                 "rudder_angle": round(self.rudder_angle, 2),
+                "rudder_blade_angle": rudder_blade,
+                "rudder_us": rudder_us,
                 "fin_angle": round(self.fin_angle, 2),
+                "fin_port_angle": fin_port,
+                "fin_starboard_angle": fin_stbd,
+                "fin_us": fin_us,
                 "fin_enabled": self.fin_enabled,
                 "motor_pwm": round(self.motor_pwm, 1),
             },
@@ -490,6 +661,20 @@ class ShipSimulator:
                 "heading": {"kp": self.heading_pid.kp, "ki": self.heading_pid.ki, "kd": self.heading_pid.kd},
                 "rpm": {"kp": self.rpm_pid.kp, "ki": self.rpm_pid.ki, "kd": self.rpm_pid.kd},
                 "roll": {"kp": self.roll_pid.kp, "ki": self.roll_pid.ki, "kd": self.roll_pid.kd},
+            },
+            "safety": {
+                "motor_armed": self.motor_armed,
+                "estop_active": self.estop_active,
+                "estop_reason": self.estop_reason,
+                "link_lost": self.link_lost,
+                "mpu_fault": self.mpu_fault,
+                "mpu_reason": self.mpu_reason,
+                "servo_test_mode": self.servo_test_mode,
+            },
+            "servo_cal": {
+                "rudder": dict(rud_cal),
+                "fin": dict(fin_cal),
+                "saved": self.config_saved,
             },
             "subsystems": {
                 "coolant_flow": round(self.coolant_flow, 2),

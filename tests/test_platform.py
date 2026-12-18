@@ -3,12 +3,24 @@ import json
 from pathlib import Path
 import re
 import socket
+import tempfile
 import time
 import unittest
 
 from backend.app import app, manager
 from backend.fault_detector import FaultDetector
-from backend.protocol import A6_PCB_PROFILE, encode_command, parse_telemetry_line
+from backend.protocol import (
+    A6_PCB_PROFILE,
+    FIN_SERVO_MAX_DEG,
+    RUDDER_SERVO_MAX_DEG,
+    compute_fin_blade_angles,
+    compute_rudder_blade_angle,
+    compute_servo_pulse_us,
+    encode_command,
+    parse_telemetry_line,
+    sanitize_servo_cal,
+)
+from backend.serial_manager import TelemetryManager
 from backend.simulator import ShipSimulator
 
 
@@ -471,6 +483,221 @@ class TestShipControlPlatform(unittest.TestCase):
         self.assertAlmostEqual(fw_float("WATER_R34_KOHM"), A6_PCB_PROFILE["water_r34_kohm"])
         self.assertAlmostEqual(fw_float("WATER_POT_KOHM"), A6_PCB_PROFILE["water_pot_kohm"])
 
+    def test_motor_arming_and_estop_interlock(self) -> None:
+        sim = ShipSimulator()
+        sim.set_targets(heading=150.0, rpm=2000.0, roll=0.0, fin_enabled=True)
+
+        # 1. 上锁电机：目标转速非零也必须强行输出 0% PWM
+        self.assertFalse(sim.set_motor_armed(False))
+        frame_locked = sim.step(dt=0.1)
+        self.assertFalse(frame_locked["safety"]["motor_armed"])
+        self.assertEqual(frame_locked["actuators"]["motor_pwm"], 0.0)
+
+        # 2. 重新解锁后正常输出推进 PWM
+        self.assertTrue(sim.set_motor_armed(True))
+        frame_armed = sim.step(dt=0.1)
+        self.assertTrue(frame_armed["safety"]["motor_armed"])
+        self.assertGreater(frame_armed["actuators"]["motor_pwm"], 0.0)
+
+        # 3. 急停锁存：停桨、双舵回中、拒绝直接解锁
+        sim.set_estop(True)
+        self.assertFalse(sim.set_motor_armed(True))
+        frame_estop = sim.step(dt=0.1)
+        self.assertTrue(frame_estop["safety"]["estop_active"])
+        self.assertFalse(frame_estop["safety"]["motor_armed"])
+        self.assertEqual(frame_estop["actuators"]["motor_pwm"], 0.0)
+        self.assertEqual(frame_estop["actuators"]["rudder_angle"], 0.0)
+        self.assertEqual(frame_estop["actuators"]["fin_angle"], 0.0)
+
+        # 4. 解除急停后保持电机锁定，须显式再次解锁
+        sim.set_estop(False)
+        self.assertFalse(sim.motor_armed)
+        self.assertTrue(sim.set_motor_armed(True))
+
+        # 5. 断联帧自动触发 ESTOP_ACTIVE / LINK_LOST / MPU_FAULT 严重报警及 OLED 文本映射
+        det = FaultDetector()
+        disc = TelemetryManager._disconnect_frame()
+        diag = det.evaluate(disc["sensors"], frame=disc)
+        ftypes = {a["fault_type"] for a in diag["active_alarms"]}
+        self.assertIn("ESTOP_ACTIVE", ftypes)
+        self.assertIn("LINK_LOST", ftypes)
+        self.assertIn("MPU_FAULT", ftypes)
+        self.assertIn(TelemetryManager._format_oled_alarm_msg(diag), ("E-STOP ACTIVE", "LINK LOST STOP", "MPU6050 FAULT"))
+
+        # 6. 心跳包保活指令下发测试
+        class DummySer:
+            def __init__(self) -> None:
+                self.is_open = True
+                self.buf: list[bytes] = []
+
+            def write(self, data: bytes) -> int:
+                self.buf.append(data)
+                return len(data)
+
+            def close(self) -> None:
+                self.is_open = False
+
+        with tempfile.TemporaryDirectory() as td:
+            mgr = TelemetryManager(config_path=Path(td) / "cfg.json")
+            ser = DummySer()
+            mgr.serial_port = ser
+            mgr.mode = "serial"
+            mgr._maybe_send_heartbeat_unlocked(time.time())
+            self.assertTrue(any(json.loads(b.decode())["cmd"] == "heartbeat" for b in ser.buf))
+
+    def test_servo_independent_debug_calibration_and_persistence(self) -> None:
+        # 1. 校准限幅与反向脉宽换算
+        rud_cal = sanitize_servo_cal(
+            "rudder",
+            {"center_us": 1520, "trim_deg": 2.0, "min_deg": -60.0, "max_deg": 55.0, "reversed": True},
+        )
+        self.assertEqual(rud_cal["min_deg"], -RUDDER_SERVO_MAX_DEG)
+        self.assertEqual(rud_cal["max_deg"], RUDDER_SERVO_MAX_DEG)
+        us_pos = compute_servo_pulse_us(10.0, rud_cal, RUDDER_SERVO_MAX_DEG)
+        # reversed: -10 + trim(+2) = -8 deg -> 1520 - 8*(2000/180) ≈ 1431 us
+        self.assertAlmostEqual(us_pos, 1431, delta=1)
+
+        fin_cal = sanitize_servo_cal("fin", {"min_deg": -45.0, "max_deg": 45.0})
+        self.assertEqual(fin_cal["min_deg"], -FIN_SERVO_MAX_DEG)
+        self.assertEqual(fin_cal["max_deg"], FIN_SERVO_MAX_DEG)
+
+        # 2. 独立持久化保存、重启加载、恢复默认 + 独立调试自动锁电机
+        with tempfile.TemporaryDirectory() as td:
+            cfg_file = Path(td) / "cal.json"
+            mgr1 = TelemetryManager(config_path=cfg_file)
+            st = mgr1.set_servo_test(True, rudder=-40.0, fin=35.0)
+            self.assertTrue(st["active"])
+            self.assertFalse(st["motor_armed"])
+            self.assertEqual(st["rudder"], -34.0)
+            self.assertEqual(st["fin"], 30.0)
+            self.assertAlmostEqual(st["rudder_blade_angle"], 20.22, delta=0.05)
+
+            mgr1.update_servo_calibration(
+                "rudder",
+                {"center_us": 1515, "trim_deg": -1.5, "min_deg": -32.0, "max_deg": 32.0, "reversed": True},
+                save=False,
+            )
+            mgr1.send_pid("heading", 1.8, 0.2, 0.5, save=False)
+            saved = mgr1.save_config()
+            self.assertTrue(saved["saved"])
+            self.assertTrue(cfg_file.exists())
+
+            # 重新实例化应自动恢复已保存参数
+            mgr2 = TelemetryManager(config_path=cfg_file)
+            loaded = mgr2.get_servo_config()
+            self.assertTrue(loaded["saved"])
+            self.assertEqual(loaded["servo_cal"]["rudder"]["center_us"], 1515.0)
+            self.assertEqual(loaded["servo_cal"]["rudder"]["trim_deg"], -1.5)
+            self.assertTrue(loaded["servo_cal"]["rudder"]["reversed"])
+            self.assertAlmostEqual(loaded["pid"]["heading"]["kp"], 1.8)
+
+            # 恢复出厂默认并删除持久化文件
+            reset = mgr2.reset_config()
+            self.assertFalse(reset["saved"])
+            self.assertEqual(reset["servo_cal"]["rudder"]["center_us"], 1500.0)
+            self.assertEqual(reset["servo_cal"]["rudder"]["max_deg"], 34.0)
+            self.assertFalse(cfg_file.exists())
+
+        # 3. Flask API 端到端校验（并在结束后恢复默认避免污染工作区）
+        client = app.test_client()
+        orig_cfg_path = manager._config_path
+        with tempfile.TemporaryDirectory() as td:
+            manager._config_path = Path(td) / "api_cal.json"
+            try:
+                self.assertEqual(client.get("/api/servo/config").status_code, 200)
+                r_test = client.post("/api/servo/test", json={"active": True, "rudder": 34.0, "fin": -20.0})
+                self.assertEqual(r_test.status_code, 200)
+                self.assertFalse(r_test.get_json()["motor_armed"])
+                r_cal = client.post("/api/servo/calibrate", json={"channel": "rudder", "center_us": 1510, "max_deg": 34})
+                self.assertEqual(r_cal.status_code, 200)
+                self.assertEqual(client.post("/api/servo/calibrate", json={"channel": "bad"}).status_code, 400)
+                self.assertEqual(client.post("/api/config/save").status_code, 200)
+                self.assertEqual(client.post("/api/config/reset").status_code, 200)
+                self.assertEqual(client.post("/api/servo/test", json={"active": False}).status_code, 200)
+                self.assertEqual(client.post("/api/safety/estop", json={"active": True}).status_code, 200)
+                self.assertEqual(client.post("/api/safety/estop", json={"active": False}).status_code, 200)
+                self.assertEqual(client.post("/api/safety/arm", json={"armed": True}).status_code, 200)
+            finally:
+                manager._config_path = orig_cfg_path
+
+    def test_steering_34deg_limit_and_kinematics(self) -> None:
+        self.assertEqual(RUDDER_SERVO_MAX_DEG, 34.0)
+        self.assertEqual(A6_PCB_PROFILE["rudder_servo_max_deg"], 34.0)
+        self.assertAlmostEqual(compute_rudder_blade_angle(-34.0), 20.22, delta=0.05)
+        self.assertAlmostEqual(compute_rudder_blade_angle(0.0), 0.0, delta=0.02)
+        self.assertAlmostEqual(compute_rudder_blade_angle(34.0), -20.70, delta=0.05)
+
+        stbd_neg, port_neg = compute_fin_blade_angles(-30.0)
+        stbd_pos, port_pos = compute_fin_blade_angles(30.0)
+        self.assertLess(stbd_neg * port_neg, 0.0)
+        self.assertAlmostEqual(port_neg, 32.11, delta=0.1)
+        self.assertAlmostEqual(stbd_pos, 32.11, delta=0.1)
+
+        # 航向大误差下仿真器舵机输出严格不超过 ±34°
+        sim = ShipSimulator()
+        sim.set_targets(heading=270.0, rpm=1500.0)
+        frame = sim.step(dt=0.1)
+        self.assertLessEqual(abs(frame["actuators"]["rudder_angle"]), 34.0)
+
+        # 核对 ESP32 与 STM32 固件均已同步 ±34° 限位
+        root = Path(__file__).resolve().parent.parent
+        ino_text = (root / "firmware" / "ship_mcu_controller" / "ship_mcu_controller.ino").read_text(encoding="utf-8")
+        stm32_text = (root / "firmware" / "stm32f103_keil" / "main.c").read_text(encoding="utf-8")
+        self.assertIn("RUDDER_MECH_MAX_DEG = 34.0f", ino_text)
+        self.assertIn("34.0f", stm32_text)
+
+    def test_mpu6050_fault_protection(self) -> None:
+        sim = ShipSimulator()
+        det = FaultDetector()
+        sim.set_targets(heading=140.0, rpm=1800.0, roll=0.0, fin_enabled=True)
+        sim.inject_fault("roll", "disconnect")
+        frame = sim.step(dt=0.1)
+        self.assertTrue(frame["safety"]["mpu_fault"])
+        self.assertFalse(frame["safety"]["motor_armed"])
+        self.assertEqual(frame["actuators"]["rudder_angle"], 0.0)
+        self.assertEqual(frame["actuators"]["fin_angle"], 0.0)
+        self.assertEqual(frame["actuators"]["motor_pwm"], 0.0)
+
+        diag = det.evaluate(frame["sensors"], frame=frame, dt=0.1)
+        self.assertTrue(any(a["fault_type"] == "MPU_FAULT" for a in diag["active_alarms"]))
+        self.assertIn("回中保护", diag["subsystem_states"]["fin"])
+        self.assertIn("回中保护", diag["subsystem_states"]["rudder"])
+
+        # 核对 ESP32 固件包含完整安全联锁、I2C 恢复、MPU6050 保护与 NVS 持久化实现
+        root = Path(__file__).resolve().parent.parent
+        ino_text = (root / "firmware" / "ship_mcu_controller" / "ship_mcu_controller.ino").read_text(encoding="utf-8")
+        self.assertRegex(ino_text, r"bool\s+motorArmed\s*=\s*false\s*;")
+        for token in (
+            "Preferences.h",
+            "LINK_WATCHDOG_MS",
+            "recoverI2cBus()",
+            "enterMpuFaultProtection",
+            "saveConfigToNvs()",
+            "loadConfigFromNvs()",
+        ):
+            self.assertIn(token, ino_text, f"Missing firmware safeguard: {token}")
+
+    def test_a6_hull_stls_and_digital_twin_sync(self) -> None:
+        hull_dir = Path(__file__).resolve().parent.parent / "hardware" / "boat_hull_3d"
+        for stl_name in (
+            "hull_main_a6.stl",
+            "pcb_a6_clamp.stl",
+            "pcb_fit_jig_a6.stl",
+            "deck_lid_12864_a6.stl",
+            "deck_lid_blank_a6.stl",
+        ):
+            p = hull_dir / stl_name
+            self.assertTrue(p.exists() and p.stat().st_size > 1000, f"Missing or empty {stl_name}")
+
+        demo_html = (hull_dir / "assembly_demo.html").read_text(encoding="utf-8")
+        self.assertIn('<option value="A6" selected>', demo_html)
+        raw_line = demo_html.splitlines()[41]
+        raw = json.loads(raw_line.split("const raw=", 1)[1].rstrip(";"))
+        for key in ("hull_main_a6", "deck_lid_12864_a6", "deck_lid_blank_a6", "pcb_a6_clamp_installed", "A6"):
+            self.assertIn(key, raw, f"Missing {key} in assembly_demo.html")
+        self.assertEqual(len(raw["A6"]), 81)
+
 
 if __name__ == "__main__":
     unittest.main()
+

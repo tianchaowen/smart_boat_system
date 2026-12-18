@@ -21,16 +21,24 @@ class Boat3DViewer {
     this.targetCamDist = 4.35;
     this.dragging = false;
 
-    // 实时船体物理状态与场景状态
+    // 实时船体物理状态与 A6 硬件同步状态
     this.headingDeg = 90;
     this.targetHeadingDeg = 90;
     this.rollDeg = 0;
     this.pitchDeg = 0;
     this.rudderDeg = 0;
+    this.rudderBladeDeg = 0;
     this.finDeg = 0;
+    this.finPortDeg = 0;
+    this.finStarboardDeg = 0;
     this.finEnabled = true;
     this.rpm = 0;
     this.alarmLevel = "normal";
+    this.motorArmed = true;
+    this.estopActive = false;
+    this.mpuFault = false;
+    this.servoTestMode = false;
+    this.boardRev = "A6";
     this.sceneTheme = "channel"; // channel | harbor | storm | night
     this.seaState = "normal";    // normal | rough
     this.voyageMode = "manual";  // manual | patrol | zigzag | circle
@@ -52,6 +60,40 @@ class Boat3DViewer {
 
     this._bindMouse();
     this._startLoop();
+  }
+
+  static computeRudderBladeDeg(servoDeg) {
+    const clamped = Math.max(-34, Math.min(34, Number(servoDeg) || 0));
+    const a = (clamped * Math.PI) / 180;
+    const x = 27.0 + 10.0 * Math.sin(a);
+    const y = 26.0 - 10.0 * Math.cos(a);
+    const dist = Math.hypot(x + 32.0, y);
+    if (dist < 1e-6) return 0;
+    const arg = Math.max(-1, Math.min(1, (dist * dist + 256.0 - 3481.0) / (32.0 * dist)));
+    return ((Math.atan2(y, x + 32.0) - Math.asin(arg)) * 180) / Math.PI;
+  }
+
+  static computeFinBladeDeg(servoDeg) {
+    const clamped = Math.max(-30, Math.min(30, Number(servoDeg) || 0));
+    const a = (-clamped * Math.PI) / 180;
+    const solveSide = (k) => {
+      const ux = 161.5;
+      const uy = 8.0 * k * Math.cos(a);
+      const uz = 48.0 + 8.0 * k * Math.sin(a);
+      let lo = -45, hi = 45;
+      for (let i = 0; i < 24; i++) {
+        const mid = 0.5 * (lo + hi);
+        const rad = (mid * Math.PI) / 180;
+        const vx = 172.0 - 8.0 * Math.cos(rad);
+        const vy = 10.0 * k;
+        const vz = 22.0 + 8.0 * Math.sin(rad);
+        const d2 = (ux - vx) ** 2 + (uy - vy) ** 2 + (uz - vz) ** 2;
+        if (d2 > 686.25) lo = mid;
+        else hi = mid;
+      }
+      return 0.5 * (lo + hi);
+    };
+    return { starboard: solveSide(-1), port: solveSide(1) };
   }
 
   _initBuoys() {
@@ -153,18 +195,60 @@ class Boat3DViewer {
     this.setCameraPreset("iso");
   }
 
-  updateState({ heading, targetHeading, roll, pitch, rudder, finAngle, finEnabled, rpm, alarmLevel, seaState, voyageMode }) {
+  updateState({
+    heading,
+    targetHeading,
+    roll,
+    pitch,
+    rudder,
+    rudderBlade,
+    finAngle,
+    finPort,
+    finStarboard,
+    finEnabled,
+    rpm,
+    alarmLevel,
+    seaState,
+    voyageMode,
+    motorArmed,
+    estopActive,
+    mpuFault,
+    servoTestMode,
+    boardRev,
+  }) {
     if (heading !== null && heading !== undefined) this.headingDeg = heading;
     if (targetHeading !== null && targetHeading !== undefined) this.targetHeadingDeg = targetHeading;
     if (roll !== null && roll !== undefined) this.rollDeg = roll;
     if (pitch !== null && pitch !== undefined) this.pitchDeg = pitch;
-    if (rudder !== null && rudder !== undefined) this.rudderDeg = rudder;
-    if (finAngle !== null && finAngle !== undefined) this.finDeg = finAngle;
+    if (rudder !== null && rudder !== undefined) {
+      this.rudderDeg = rudder;
+      this.rudderBladeDeg = (rudderBlade !== null && rudderBlade !== undefined)
+        ? rudderBlade
+        : Boat3DViewer.computeRudderBladeDeg(rudder);
+    } else if (rudderBlade !== null && rudderBlade !== undefined) {
+      this.rudderBladeDeg = rudderBlade;
+    }
+    if (finAngle !== null && finAngle !== undefined) {
+      this.finDeg = finAngle;
+      if (finPort !== null && finPort !== undefined && finStarboard !== null && finStarboard !== undefined) {
+        this.finPortDeg = finPort;
+        this.finStarboardDeg = finStarboard;
+      } else {
+        const calc = Boat3DViewer.computeFinBladeDeg(finAngle);
+        this.finPortDeg = calc.port;
+        this.finStarboardDeg = calc.starboard;
+      }
+    }
     if (finEnabled !== null && finEnabled !== undefined) this.finEnabled = finEnabled;
     if (rpm !== null && rpm !== undefined) this.rpm = rpm;
     if (alarmLevel) this.alarmLevel = alarmLevel;
     if (seaState) this.seaState = seaState;
     if (voyageMode) this.voyageMode = voyageMode;
+    if (motorArmed !== null && motorArmed !== undefined) this.motorArmed = !!motorArmed;
+    if (estopActive !== null && estopActive !== undefined) this.estopActive = !!estopActive;
+    if (mpuFault !== null && mpuFault !== undefined) this.mpuFault = !!mpuFault;
+    if (servoTestMode !== null && servoTestMode !== undefined) this.servoTestMode = !!servoTestMode;
+    if (boardRev) this.boardRev = boardRev;
   }
 
   _fitCanvas() {
@@ -415,12 +499,13 @@ class Boat3DViewer {
       ].forEach((pts) => rawFaces.push({ pts, color, stroke, solidCenter: center, spec }));
     };
 
+    // A6 专用宽体船壳站位（对应 240 × 156 mm 船体，容纳 100×100 无孔 A6 载板 + GY-521 悬伸）
     const stations = [
-      [-1.42, 0.44, 0.39, 0.21, -0.06, -0.19],
-      [-0.95, 0.50, 0.44, 0.21, -0.08, -0.23],
-      [-0.35, 0.55, 0.47, 0.23, -0.09, -0.25],
-      [ 0.25, 0.56, 0.46, 0.25, -0.08, -0.25],
-      [ 0.82, 0.45, 0.34, 0.28, -0.05, -0.22],
+      [-1.42, 0.50, 0.42, 0.21, -0.06, -0.19],
+      [-0.95, 0.56, 0.47, 0.21, -0.08, -0.23],
+      [-0.35, 0.62, 0.50, 0.23, -0.09, -0.25],
+      [ 0.25, 0.62, 0.49, 0.25, -0.08, -0.25],
+      [ 0.82, 0.46, 0.34, 0.28, -0.05, -0.22],
       [ 1.32, 0.24, 0.14, 0.33, -0.01, -0.16],
       [ 1.72, 0.00, 0.00, 0.38,  0.10,  0.03],
     ];
@@ -438,8 +523,8 @@ class Boat3DViewer {
       const isFore = i >= 3;
 
       const kA = [0, a[5], a[0]], kB = [0, b[5], b[0]];
-      const cMidA = [0, a[3] + 0.03 * (a[1] / 0.56), a[0]];
-      const cMidB = [0, b[3] + 0.03 * (b[1] / 0.56), b[0]];
+      const cMidA = [0, a[3] + 0.03 * (a[1] / 0.62), a[0]];
+      const cMidB = [0, b[3] + 0.03 * (b[1] / 0.62), b[0]];
 
       [-1, 1].forEach((side) => {
         const chA = [side * a[2], a[4], a[0]];
@@ -468,26 +553,30 @@ class Boat3DViewer {
       solidCenter: hullCenter,
     });
 
+    // 船艏舱盖与系缆桩
     pushBox(-0.16, 0.16, 0.28, 0.325, 0.88, 1.16, "#334155", "#64748b", hullCenter);
     pushBox(-0.18, -0.13, 0.30, 0.37, 1.24, 1.29, "#94a3b8", "#cbd5e1", hullCenter);
     pushBox(0.13, 0.18, 0.30, 0.37, 1.24, 1.29, "#94a3b8", "#cbd5e1", hullCenter);
 
-    pushBox(-0.31, 0.31, 0.21, 0.34, -0.82, 0.56, "#28384d", "#475569", cabinCenter);
-    for (let kz = -0.74; kz <= -0.46; kz += 0.08) {
-      rawFaces.push({
-        pts: [[-0.22, 0.345, kz], [0.22, 0.345, kz], [0.22, 0.345, kz + 0.035], [-0.22, 0.345, kz + 0.035]],
-        color: "#0f172a",
-        stroke: "#475569",
-        solidCenter: cabinCenter,
-      });
-    }
+    // A6 宽口主电子舱盖（内藏 100×100 无孔 PCB 与压板）+ 12864 倾斜液晶遮光罩
+    pushBox(-0.38, 0.38, 0.21, 0.34, -0.86, 0.58, "#28384d", "#475569", cabinCenter);
+    // A6 绿色无孔载板视窗与压板特征条
+    rawFaces.push({
+      pts: [[-0.28, 0.344, -0.76], [0.28, 0.344, -0.76], [0.28, 0.344, -0.44], [-0.28, 0.344, -0.44]],
+      color: "#14532d",
+      stroke: "#22c55e",
+      solidCenter: cabinCenter,
+    });
+    pushBox(-0.30, -0.25, 0.342, 0.362, -0.78, -0.66, "#94a3b8", "#cbd5e1", cabinCenter);
+    pushBox(0.25, 0.30, 0.342, 0.362, -0.78, -0.66, "#94a3b8", "#cbd5e1", cabinCenter);
+    pushBox(-0.18, 0.18, 0.342, 0.362, -0.48, -0.43, "#94a3b8", "#cbd5e1", cabinCenter);
 
     const C = {
-      fl: [-0.27, 0.34, 0.48],  fr: [0.27, 0.34, 0.48],
-      bl: [-0.28, 0.34, -0.36], br: [0.28, 0.34, -0.36],
-      tfl: [-0.21, 0.57, 0.26], tfr: [0.21, 0.57, 0.26],
-      tbl: [-0.22, 0.57, -0.32], tbr: [0.22, 0.57, -0.32],
-      visL: [-0.22, 0.57, 0.35], visR: [0.22, 0.57, 0.35],
+      fl: [-0.30, 0.34, 0.50],  fr: [0.30, 0.34, 0.50],
+      bl: [-0.30, 0.34, -0.36], br: [0.30, 0.34, -0.36],
+      tfl: [-0.24, 0.57, 0.26], tfr: [0.24, 0.57, 0.26],
+      tbl: [-0.24, 0.57, -0.32], tbr: [0.24, 0.57, -0.32],
+      visL: [-0.25, 0.57, 0.36], visR: [0.25, 0.57, 0.36],
     };
     [
       { pts: [C.fl, C.fr, C.tfr, C.tfl], color: "#cbd5e1", stroke: "#94a3b8" },
@@ -498,16 +587,17 @@ class Boat3DViewer {
       { pts: [C.tfl, C.tfr, C.visR, C.visL], color: "#334155", stroke: "#64748b", doubleSided: true },
     ].forEach((f) => rawFaces.push({ ...f, solidCenter: f.doubleSided ? null : cabinCenter, spec: 0.15 }));
 
+    // 12864 背光液晶屏视窗（对应 deck_lid_12864_a6.stl 前倾屏幕窗）
     rawFaces.push({
-      pts: [[-0.20, 0.39, 0.445], [0.20, 0.39, 0.445], [0.16, 0.525, 0.315], [-0.16, 0.525, 0.315]],
-      color: "#0ea5e9",
-      stroke: "#bae6fd",
+      pts: [[-0.22, 0.39, 0.455], [0.22, 0.39, 0.455], [0.18, 0.525, 0.315], [-0.18, 0.525, 0.315]],
+      color: this.estopActive || this.mpuFault ? "#b91c1c" : "#0d9488",
+      stroke: "#99f6e4",
       solidCenter: cabinCenter,
       spec: 0.48,
     });
     [-1, 1].forEach((side) => {
       rawFaces.push({
-        pts: [[side * 0.268, 0.40, 0.30], [side * 0.268, 0.40, -0.22], [side * 0.226, 0.52, -0.20], [side * 0.226, 0.52, 0.18]],
+        pts: [[side * 0.296, 0.40, 0.30], [side * 0.296, 0.40, -0.22], [side * 0.252, 0.52, -0.20], [side * 0.252, 0.52, 0.18]],
         color: "#0ea5e9",
         stroke: "#bae6fd",
         solidCenter: cabinCenter,
@@ -520,24 +610,26 @@ class Boat3DViewer {
     pushBox(0.075, 0.10, 0.57, 0.88, -0.24, -0.21, "#cbd5e1", "#94a3b8", cabinCenter);
     pushBox(-0.12, 0.12, 0.72, 0.75, -0.25, -0.20, "#cbd5e1", "#94a3b8", cabinCenter);
 
-    const finRad = (this.finDeg * Math.PI) / 180;
-    const finColor = this.finEnabled ? "#10b981" : "#475569";
-    const finStroke = this.finEnabled ? "#6ee7b7" : "#94a3b8";
-    const finZ = -0.14;
-    const finY = -0.14;
-    const rootHalf = 0.15;
+    // v3.2 / A6 船艏差动减摇鳍（X=172/240 -> 前置 finZ = +0.58，左右鳍按真实四连杆差动角驱动）
+    const finColor = this.mpuFault ? "#ef4444" : (this.finEnabled ? "#10b981" : "#475569");
+    const finStroke = this.mpuFault ? "#fca5a5" : (this.finEnabled ? "#6ee7b7" : "#94a3b8");
+    const finZ = 0.58;
+    const finY = -0.12;
+    const rootHalf = 0.14;
     const tipHalf = 0.08;
     const finSpan = 0.36;
-    const sweep = -0.07;
+    const sweep = -0.06;
 
     [-1, 1].forEach((side) => {
-      const fx0 = side * 0.31;
-      const fx1 = side * 0.37;
-      pushBox(Math.min(fx0, fx1), Math.max(fx0, fx1), finY - 0.03, finY + 0.03, finZ - 0.16, finZ + 0.16, "#1e293b", "#475569", hullCenter);
+      const fx0 = side * 0.36;
+      const fx1 = side * 0.42;
+      pushBox(Math.min(fx0, fx1), Math.max(fx0, fx1), finY - 0.03, finY + 0.03, finZ - 0.14, finZ + 0.14, "#1e293b", "#475569", hullCenter);
 
-      const rootX = side * 0.36;
-      const tipX = side * (0.36 + finSpan);
-      const a = side * finRad;
+      const rootX = side * 0.41;
+      const tipX = side * (0.41 + finSpan);
+      // side=-1 为左舷 (+Y 机械轴), side=+1 为右舷 (-Y 机械轴)
+      const bladeDeg = side < 0 ? this.finPortDeg : this.finStarboardDeg;
+      const a = (bladeDeg * Math.PI) / 180;
       const dyR = Math.sin(a) * rootHalf, dzR = Math.cos(a) * rootHalf;
       const dyT = Math.sin(a) * tipHalf,  dzT = Math.cos(a) * tipHalf;
       rawFaces.push({
@@ -554,10 +646,25 @@ class Boat3DViewer {
       });
     });
 
-    const rudRad = (this.rudderDeg * Math.PI) / 180;
-    const rudZ = -1.30;
+    // v3.1 / A6 船艉 10:16 四连杆舵机转向系统（由真实舵片角 rudderBladeDeg 驱动，硬限位 ±34° → +20.2°..-20.7°）
+    pushBox(-0.04, 0.04, 0.02, 0.06, -1.58, -1.42, "#334155", "#64748b", hullCenter);
+    const rudRad = (-this.rudderBladeDeg * Math.PI) / 180;
+    const rudZ = -1.52;
     const sinR = Math.sin(rudRad), cosR = Math.cos(rudRad);
     const rudTop = 0.26, rudBot = 0.17;
+    // 舵柄连杆臂
+    rawFaces.push({
+      pts: [
+        [0, 0.08, rudZ],
+        [sinR * 0.12, 0.08, rudZ + cosR * 0.12],
+        [sinR * 0.12, 0.11, rudZ + cosR * 0.12],
+        [0, 0.11, rudZ],
+      ],
+      color: "#cbd5e1",
+      stroke: "#f8fafc",
+      doubleSided: true,
+    });
+    // 舵片本体
     rawFaces.push({
       pts: [
         [0, 0.04, rudZ + 0.04],
@@ -565,7 +672,7 @@ class Boat3DViewer {
         [sinR * rudBot, -0.29, rudZ + 0.02 - cosR * rudBot],
         [0, -0.29, rudZ + 0.02],
       ],
-      color: "#f59e0b",
+      color: this.estopActive ? "#dc2626" : "#f59e0b",
       stroke: "#fde68a",
       doubleSided: true,
       spec: 0.25,
@@ -888,16 +995,19 @@ class Boat3DViewer {
   }
 
   _drawFinForceArrows(rollRad, pitchRad, yawRad, heaveY, dpr) {
-    if (!this.finEnabled || Math.abs(this.finDeg) <= 0.8) return;
+    if (!this.finEnabled || this.mpuFault || Math.abs(this.finDeg) <= 0.8) return;
     const ctx = this.ctx;
     const transform = (pt) => this._rotatePoint(pt, rollRad, pitchRad, yawRad, heaveY);
-    const mag = Math.min(1, Math.abs(this.finDeg) / 25) * 0.48 + 0.12;
-    const sign = this.finDeg >= 0 ? 1 : -1;
+    const finZ = 0.58;
+    const finY = -0.12;
 
     [-1, 1].forEach((side) => {
-      const liftY = -side * sign * mag;
-      const base = this._project(transform([side * 0.54, -0.14, -0.14]));
-      const tip = this._project(transform([side * 0.54, -0.14 + liftY, -0.14]));
+      const bladeDeg = side < 0 ? this.finPortDeg : this.finStarboardDeg;
+      if (Math.abs(bladeDeg) <= 0.8) return;
+      const mag = Math.min(1, Math.abs(bladeDeg) / 28) * 0.46 + 0.12;
+      const liftY = (bladeDeg >= 0 ? 1 : -1) * mag;
+      const base = this._project(transform([side * 0.59, finY, finZ]));
+      const tip = this._project(transform([side * 0.59, finY + liftY, finZ]));
       if (!base || !tip) return;
       ctx.strokeStyle = "#34d399";
       ctx.fillStyle = "#34d399";
@@ -945,12 +1055,13 @@ class Boat3DViewer {
     }
 
     if (hub) {
+      const propColor = this.estopActive || !this.motorArmed ? "rgba(148, 163, 184, 0.72)" : "rgba(56, 189, 248, 0.78)";
       for (let i = 0; i < 4; i++) {
         const a = this.propAngle + (i * Math.PI) / 2;
         const tip = this._project(transform([Math.cos(a) * 0.16, -0.23 + Math.sin(a) * 0.16, -1.23]));
         const side = this._project(transform([Math.cos(a + 0.25) * 0.10, -0.23 + Math.sin(a + 0.25) * 0.10, -1.23]));
         if (tip && side) {
-          ctx.fillStyle = "rgba(56, 189, 248, 0.78)";
+          ctx.fillStyle = propColor;
           ctx.strokeStyle = "#bae6fd";
           ctx.lineWidth = 1.2 * dpr;
           ctx.beginPath();
@@ -962,7 +1073,7 @@ class Boat3DViewer {
           ctx.stroke();
         }
       }
-      ctx.fillStyle = "#f59e0b";
+      ctx.fillStyle = this.estopActive ? "#ef4444" : "#f59e0b";
       ctx.beginPath();
       ctx.arc(hub.x, hub.y, 3.2 * dpr, 0, Math.PI * 2);
       ctx.fill();
@@ -973,7 +1084,7 @@ class Boat3DViewer {
     const ctx = this.ctx;
     const transform = (pt) => this._rotatePoint(pt, rollRad, pitchRad, yawRad, heaveY);
 
-    [[-0.31, 0.38, 0.34, "#ef4444", "rgba(239,68,68,0.45)"], [0.31, 0.38, 0.34, "#22c55e", "rgba(34,197,94,0.45)"]].forEach(([x, y, z, col, glow]) => {
+    [[-0.36, 0.38, 0.34, "#ef4444", "rgba(239,68,68,0.45)"], [0.36, 0.38, 0.34, "#22c55e", "rgba(34,197,94,0.45)"]].forEach(([x, y, z, col, glow]) => {
       const p = this._project(transform([x, y, z]));
       if (!p) return;
       ctx.fillStyle = glow;
@@ -1009,15 +1120,16 @@ class Boat3DViewer {
       ctx.lineTo(antTip.x, antTip.y);
       ctx.stroke();
 
-      const blink = Math.floor(nowSec * 4) % 2 === 0;
+      const blinkRate = this.estopActive || this.mpuFault ? 7 : 4;
+      const blink = Math.floor(nowSec * blinkRate) % 2 === 0;
       let ledColor = "#22c55e";
       let glowRgba = "rgba(34, 197, 94, 0.45)";
-      if (this.alarmLevel === "warning") {
+      if (this.estopActive || this.mpuFault || this.alarmLevel === "critical") {
+        ledColor = blink ? "#ef4444" : "#7f1d1d";
+        glowRgba = blink ? "rgba(239, 68, 68, 0.82)" : "rgba(127, 29, 29, 0.2)";
+      } else if (this.servoTestMode || this.alarmLevel === "warning") {
         ledColor = "#f59e0b";
         glowRgba = "rgba(245, 158, 11, 0.55)";
-      } else if (this.alarmLevel === "critical") {
-        ledColor = blink ? "#ef4444" : "#7f1d1d";
-        glowRgba = blink ? "rgba(239, 68, 68, 0.78)" : "rgba(127, 29, 29, 0.2)";
       }
 
       const glowR = 14 * dpr;
@@ -1043,7 +1155,7 @@ class Boat3DViewer {
     const m = 12 * dpr;
     const len = 14 * dpr;
 
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+    ctx.strokeStyle = this.estopActive ? "rgba(239, 68, 68, 0.65)" : "rgba(56, 189, 248, 0.45)";
     ctx.lineWidth = 1.5 * dpr;
     [
       [m, m + len, m, m, m + len, m],
@@ -1065,21 +1177,42 @@ class Boat3DViewer {
     const sceneLabels = { channel: "近海航道", harbor: "港口水域", storm: "远洋风暴", night: "夜间雷达" };
     const voyageLabels = { manual: "定航保持", patrol: "S型巡航", zigzag: "Z形操纵", circle: "回转盘旋" };
     const topText = `HDG ${this.headingDeg.toFixed(1)}°   ROLL ${this.rollDeg.toFixed(1)}°   PITCH ${this.pitchDeg.toFixed(1)}°`;
-    const finLabel = this.finEnabled ? `${this.finDeg.toFixed(1)}°` : "OFF";
-    const botText = `RPM ${Math.round(this.rpm)}   RUD ${this.rudderDeg.toFixed(1)}°   FIN ${finLabel}`;
+    const finLabel = this.mpuFault ? "SAFE 0°" : (this.finEnabled ? `${this.finDeg.toFixed(1)}°` : "OFF");
+    const botText = `RPM ${Math.round(this.rpm)}   RUD ${this.rudderDeg.toFixed(1)}°→${this.rudderBladeDeg.toFixed(1)}°   FIN ${finLabel}`;
     const envText = `${sceneLabels[this.sceneTheme] || "近海航道"} · ${voyageLabels[this.voyageMode] || "定航保持"}`;
 
-    const drawPill = (x, y, text) => {
+    let safetyText = `${this.boardRev || "A6"} · ARMED`;
+    let safetyStroke = "rgba(34, 197, 94, 0.5)";
+    let safetyColor = "#86efac";
+    if (this.estopActive) {
+      safetyText = `${this.boardRev || "A6"} · E-STOP`;
+      safetyStroke = "rgba(239, 68, 68, 0.78)";
+      safetyColor = "#fca5a5";
+    } else if (this.mpuFault) {
+      safetyText = `${this.boardRev || "A6"} · IMU FAULT`;
+      safetyStroke = "rgba(239, 68, 68, 0.78)";
+      safetyColor = "#fca5a5";
+    } else if (this.servoTestMode) {
+      safetyText = `${this.boardRev || "A6"} · SERVO CAL`;
+      safetyStroke = "rgba(245, 158, 11, 0.65)";
+      safetyColor = "#fcd34d";
+    } else if (!this.motorArmed) {
+      safetyText = `${this.boardRev || "A6"} · LOCKED`;
+      safetyStroke = "rgba(148, 163, 184, 0.55)";
+      safetyColor = "#cbd5e1";
+    }
+
+    const drawPill = (x, y, text, stroke = "rgba(56, 189, 248, 0.28)", color = "#bae6fd") => {
       const tw = ctx.measureText(text).width + 16 * dpr;
       const th = 22 * dpr;
-      ctx.fillStyle = "rgba(6, 16, 30, 0.72)";
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.28)";
+      ctx.fillStyle = "rgba(6, 16, 30, 0.76)";
+      ctx.strokeStyle = stroke;
       ctx.lineWidth = 1 * dpr;
       ctx.beginPath();
       ctx.roundRect ? ctx.roundRect(x, y, tw, th, 4 * dpr) : ctx.rect(x, y, tw, th);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#bae6fd";
+      ctx.fillStyle = color;
       ctx.fillText(text, x + 8 * dpr, y + th * 0.52);
     };
 
@@ -1087,6 +1220,8 @@ class Boat3DViewer {
     drawPill(m + 6 * dpr, h - m - 28 * dpr, botText);
     const envW = ctx.measureText(envText).width + 16 * dpr;
     drawPill(w - m - 6 * dpr - envW, m + 6 * dpr, envText);
+    const safeW = ctx.measureText(safetyText).width + 16 * dpr;
+    drawPill(w - m - 6 * dpr - safeW, h - m - 28 * dpr, safetyText, safetyStroke, safetyColor);
   }
 
   _startLoop() {
@@ -1105,9 +1240,13 @@ class Boat3DViewer {
           this.camDist += (this.targetCamDist - this.camDist) * k;
         }
 
-        const speedNorm = Math.max(0, this.rpm / 1500);
+        const propAllowed = this.motorArmed && !this.estopActive && !this.servoTestMode && !this.mpuFault;
+        const effectiveRpm = propAllowed ? this.rpm : 0;
+        const speedNorm = Math.max(0, effectiveRpm / 1500);
         this.seaOffset += dt * speedNorm * 1.8;
-        this.propAngle += dt * (2 + speedNorm * 22);
+        if (effectiveRpm > 15) {
+          this.propAngle += dt * (1.2 + speedNorm * 22);
+        }
         this.radarAngle += dt * 3.2;
 
         const ctx = this.ctx;

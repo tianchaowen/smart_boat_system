@@ -1,16 +1,18 @@
-# 智能小船 • 3D 打印船壳 v3.2
+# 智能小船 • 3D 打印船壳（A6 宽体版 & v3.2 标准版）
 
-[**打开 v3.2 交互装配手册**](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html?v=3.2) · [播放 52 秒安装视频](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.mp4?v=3.2) · [查看安装剖面图](assembly_v3.pdf)
+> **Smart Boat A6 最终装配版（`100 × 100 mm` 无孔载板）请优先查阅：[A6 专用宽体船壳与无孔压板说明 (A6_HULL.md)](A6_HULL.md)**（含 [hull_main_a6.stl](hull_main_a6.stl)、[pcb_a6_clamp.stl](pcb_a6_clamp.stl)、[pcb_fit_jig_a6.stl](pcb_fit_jig_a6.stl)、[deck_lid_12864_a6.stl](deck_lid_12864_a6.stl)、[deck_lid_blank_a6.stl](deck_lid_blank_a6.stl) 及校验脚本 [check_fit_a6.py](check_fit_a6.py)）。下方保留 v3.2 历史 `100 × 80 mm` 船壳文档，且船艉转向/船艏减摇鳍附件两版 100% 通用。
 
-[![智能小船 v3.2 减摇、转向及六步装配预览](assembly_demo.gif)](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html?v=3.2)
+[**打开 A6 / v3.2 交互装配手册**](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html) · [播放 52 秒安装视频](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.mp4?v=3.2) · [查看安装剖面图](assembly_v3.pdf)
+
+[![智能小船 v3.2 减摇、转向及六步装配预览](assembly_demo.gif)](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html)
 
 **[前鳍差动机构、装配尺寸与 PID 控制](FINS.md)** · 首屏展示两侧减摇鳍，拖动滑块或选择“自动 PID”。视频前 12 秒介绍前鳍，随后展示船艉转向和整船装配。v3.1 旧船壳的前舵机座不能直接沿用。旧版 PDF 不包含新版前舱。
 
-**[船艉转向安装说明与五金清单](STEERING.md)** · 进入“转向联动”可拖动滑块、观察角度并回中。v3.0 已打印的旧壳需改孔或重打。剖面 PDF 沿用 v3.0，仅供核对舱内布局。
+**[船艉转向安装说明与五金清单](STEERING.md)** · 进入“转向联动”可拖动滑块（±34° 机械限位）、观察角度并回中。v3.0 已打印的旧壳需改孔或重打。剖面 PDF 沿用 v3.0，仅供核对舱内布局。
 
-选择“分步装配”播放六步动画，或在“整船拆解”中拖动滑块控制间距。支持旋转、缩放、侧剖、透视和四步 USB 台架演示。可切换 [A 全直插](../esp32_carrier_pcb/README.md) 和 [B 混装](../esp32_carrier_pcb_smt/README.md) 载板及两款舱盖。视频默认使用方案 B 和仪表盖。
+选择“分步装配”播放六步动画，或在“整船拆解”中拖动滑块控制间距。支持旋转、缩放、侧剖、透视和四步 USB 台架演示。默认载入 **A6 最终版（100×100 无孔 + 4 件压板 + 宽体船壳）**，并可切换 [B 混装](../esp32_carrier_pcb_smt/README.md) 与 [A 全直插](../esp32_carrier_pcb/README.md) 载板及对应舱盖。
 
-[下载交互网页](assembly_demo.html?v=3.2) 后可在支持 WebGL 2 的浏览器中离线打开。网页内嵌 Three.js r160（MIT）、船壳和附件网格。PDF、MP4 需保留原目录结构。外购件、线束和运动路径为示意。旧版 ASSEMBLY_WALKTHROUGH.md 仅供回看，电气连接请以对应 v3.0 载板说明为准。
+[下载交互网页](assembly_demo.html) 后可在支持 WebGL 2 的浏览器中离线打开。网页内嵌 Three.js r160（MIT）、A6 & v3.2 船壳和附件网格。PDF、MP4 需保留原目录结构。外购件、线束和运动路径为示意。旧版 ASSEMBLY_WALKTHROUGH.md 仅供回看，电气连接请以对应载板说明为准。
 
 ## 打印顺序
 

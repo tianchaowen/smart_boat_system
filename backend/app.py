@@ -144,8 +144,65 @@ def set_pid() -> Any:
         kp=float(body.get("kp", 1.0)),
         ki=float(body.get("ki", 0.0)),
         kd=float(body.get("kd", 0.0)),
+        save=bool(body.get("save", False)),
     )
     return jsonify({"ok": True})
+
+
+@app.route("/api/safety/arm", methods=["POST"])
+def set_motor_arm() -> Any:
+    body = request.get_json(force=True, silent=True) or {}
+    armed = bool(body.get("armed", False))
+    state = manager.set_motor_armed(armed)
+    return jsonify({"ok": True, **state})
+
+
+@app.route("/api/safety/estop", methods=["POST"])
+def set_estop() -> Any:
+    body = request.get_json(force=True, silent=True) or {}
+    active = bool(body.get("active", True))
+    state = manager.set_estop(active)
+    return jsonify({"ok": True, **state})
+
+
+@app.route("/api/servo/config")
+def get_servo_config() -> Any:
+    return jsonify({"ok": True, **manager.get_servo_config()})
+
+
+@app.route("/api/servo/test", methods=["POST"])
+def set_servo_test() -> Any:
+    body = request.get_json(force=True, silent=True) or {}
+    active = bool(body.get("active", False))
+    rudder = body.get("rudder")
+    fin = body.get("fin")
+    state = manager.set_servo_test(active=active, rudder=rudder, fin=fin)
+    return jsonify({"ok": True, **state})
+
+
+@app.route("/api/servo/calibrate", methods=["POST"])
+def calibrate_servo() -> Any:
+    body = request.get_json(force=True, silent=True) or {}
+    channel = body.get("channel")
+    if channel not in ("rudder", "fin"):
+        return jsonify({"ok": False, "error": "channel 必须为 rudder 或 fin"}), 400
+    try:
+        cfg = manager.update_servo_calibration(channel, body, save=bool(body.get("save", False)))
+        return jsonify({"ok": True, **cfg})
+    except (ValueError, TypeError) as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.route("/api/config/save", methods=["POST"])
+def save_config() -> Any:
+    cfg = manager.save_config()
+    return jsonify({"ok": True, **cfg})
+
+
+@app.route("/api/config/reset", methods=["POST"])
+def reset_config() -> Any:
+    cfg = manager.reset_config()
+    return jsonify({"ok": True, **cfg})
 
 
 @app.route("/api/fault/inject", methods=["POST"])

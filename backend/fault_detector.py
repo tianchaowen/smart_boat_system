@@ -63,6 +63,7 @@ class FaultDetector:
         self.propulsion_state: str = "正常"
         self.rudder_state: str = "正常"
         self.fin_state: str = "正常"
+        self.safety_state: str = "正常"
 
     def update_threshold(self, channel: str, updates: Dict[str, Any]) -> Dict[str, Any]:
         if channel not in self.specs:
@@ -94,6 +95,7 @@ class FaultDetector:
         subsystem_names = {
             "cooling": "主机冷却系统", "bilge": "舱底排水系统", "power": "主/备供电系统",
             "fin": "减摇鳍系统", "propulsion": "推进传动系统", "rudder": "舵机液压系统",
+            "safety": "安全联锁系统",
         }
         ch_name = self.specs[channel].name if channel in self.specs else subsystem_names.get(channel, channel)
         rec = AlarmRecord(
@@ -456,6 +458,7 @@ class FaultDetector:
 
         if frame is not None:
             self._evaluate_subsystems(frame, dt, now)
+            self._evaluate_safety(frame, sensors, now)
 
         has_critical = any(r.severity == "critical" for r in self.active_alarms.values())
         has_warning = any(r.severity == "warning" for r in self.active_alarms.values())
@@ -472,6 +475,7 @@ class FaultDetector:
                 "power": self.power_state,
                 "propulsion": self.propulsion_state,
                 "rudder": self.rudder_state,
+                "safety": self.safety_state,
             },
             "commands": {
                 "pump_cmd": self.pump_cmd,
@@ -484,3 +488,64 @@ class FaultDetector:
                 "unacked_count": unacked,
             },
         }
+
+    def _evaluate_safety(
+        self,
+        frame: Dict[str, Any],
+        sensors: Dict[str, Optional[float]],
+        now: float,
+    ) -> None:
+        """评估电机解锁/急停锁存、通信看门狗断联与 MPU6050 故障回中保护状态。"""
+        safety = frame.get("safety") or {}
+        estop_active = bool(safety.get("estop_active", False))
+        link_lost = bool(safety.get("link_lost", False))
+        imu_disc = (
+            ("roll" in sensors and sensors.get("roll") is None)
+            or ("pitch" in sensors and sensors.get("pitch") is None)
+        )
+        mpu_fault = bool(safety.get("mpu_fault", False)) or imu_disc
+        mpu_reason = str(safety.get("mpu_reason") or ("MPU6050 DISCONNECT" if imu_disc else "NONE"))
+        servo_test = bool(safety.get("servo_test_mode", False))
+        motor_armed = safety.get("motor_armed")
+
+        if estop_active:
+            estop_reason = str(safety.get("estop_reason") or ("LINK LOST" if link_lost else "REMOTE ESTOP"))
+            self._raise_alarm("safety", "ESTOP_ACTIVE", "critical", f"急停已触发 ({estop_reason})｜电机停转、舵/鳍回中", 0.0, now)
+        else:
+            self._clear_alarm("safety", "ESTOP_ACTIVE")
+
+        if link_lost:
+            self._raise_alarm("safety", "LINK_LOST", "critical", "上下位机通信看门狗超时（断联急停已激活）", 0.0, now)
+        else:
+            self._clear_alarm("safety", "LINK_LOST")
+
+        if mpu_fault:
+            self._raise_alarm(
+                "safety",
+                "MPU_FAULT",
+                "critical",
+                f"MPU6050 故障保护 ({mpu_reason})｜减摇鳍与航向舵已回中，推进电机已锁定",
+                None,
+                now,
+            )
+            self.fin_state = "IMU故障·鳍已回中保护"
+            self.rudder_state = "IMU故障·舵已回中保护"
+            self.propulsion_state = "IMU故障·电机锁定"
+        else:
+            self._clear_alarm("safety", "MPU_FAULT")
+
+        if estop_active:
+            self.safety_state = "断联急停" if link_lost else "急停锁定"
+            self.propulsion_state = "急停锁定"
+        elif link_lost:
+            self.safety_state = "断联急停"
+        elif mpu_fault:
+            self.safety_state = "MPU6050故障保护"
+        elif servo_test:
+            self.safety_state = "舵机独立调试(电机锁定)"
+            self.propulsion_state = "舵机调试锁定"
+        elif motor_armed is False:
+            self.safety_state = "电机已锁定"
+        else:
+            self.safety_state = "正常"
+

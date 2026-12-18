@@ -104,7 +104,7 @@ static void pid_reset(PIDController *pid) {
     pid->prev_error = 0.0f;
 }
 
-static PIDController heading_pid = {1.6f, 0.14f, 0.45f, 0.0f, 0.0f, -35.0f, 35.0f};
+static PIDController heading_pid = {1.6f, 0.14f, 0.45f, 0.0f, 0.0f, -34.0f, 34.0f};
 static PIDController rpm_pid     = {0.045f, 0.025f, 0.002f, 0.0f, 0.0f, 0.0f, 100.0f};
 static PIDController roll_pid    = {2.0f, 0.60f, 0.35f, 0.0f, 0.0f, -30.0f, 30.0f};
 
@@ -829,7 +829,7 @@ int main(void) {
 #if SERVO_ROLE_FIN
             set_sg90_angle(fin_angle, 30.0f);
 #else
-            set_sg90_angle(rudder_angle, 35.0f);
+            set_sg90_angle(rudder_angle, 34.0f);
 #endif
             set_motor_pwm(motor_pwm);
             check_local_alarms();

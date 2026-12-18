@@ -68,10 +68,12 @@ const FAULT_TYPE_NAMES = {
   MAIN_POWER_LOSS: "主电源失电", BACKUP_START_FAIL: "备用机启动失败", BACKUP_OUTPUT_ABNORMAL: "备用机输出异常",
   BACKUP_BREAKER_FAIL: "备用接入失败", BUS_NOT_RECOVERED: "母线未恢复",
   CLUTCH_DISENGAGED: "离合器脱开", RUDDER_HYD_WEAK: "液压驱动力不足",
+  ESTOP_ACTIVE: "急停触发", LINK_LOST: "通信断联急停", MPU_FAULT: "MPU6050 故障保护",
 };
 const CHANNEL_DISPLAY = {
   cooling: "主机冷却系统", bilge: "舱底排水系统", power: "主/备供电系统",
   fin: "减摇鳍系统", propulsion: "推进传动系统", rudder: "舵机液压系统",
+  safety: "安全联锁系统",
 };
 
 // ---------------- 状态 ----------------
@@ -89,6 +91,10 @@ let latestScenarioLog = [];
 let currentMode = "sim";
 let currentLinkage = "off";
 let finEnabledState = true;
+let motorArmedState = true;
+let estopActiveState = false;
+let servoTestActiveState = false;
+let mpuFaultState = false;
 let wavePaused = false;
 let waveHoverRatio = null;
 let alarmFilter = "all";
@@ -318,6 +324,60 @@ function renderModeAndHealth(frame, summary, activeAlarms) {
   document.querySelectorAll("#linkageModeGroup .seg").forEach((s) =>
     s.classList.toggle("active", s.dataset.linkage === currentLinkage));
 
+  // 安全联锁状态（电机解锁 / 急停 / 通信断联 / MPU6050 保护 / 舵机调试）
+  const safety = frame.safety || {};
+  if (safety.motor_armed !== undefined) motorArmedState = !!safety.motor_armed;
+  if (safety.estop_active !== undefined) estopActiveState = !!safety.estop_active;
+  if (safety.servo_test_mode !== undefined) servoTestActiveState = !!safety.servo_test_mode;
+  if (safety.mpu_fault !== undefined) mpuFaultState = !!safety.mpu_fault;
+
+  const armBtn = $("motorArmBtn");
+  if (armBtn) {
+    if (motorArmedState) {
+      armBtn.textContent = "🔓 电机已解锁 (点此锁定)";
+      armBtn.className = "btn btn-success btn-sm";
+    } else {
+      armBtn.textContent = "🔒 电机已锁定 (点此解锁)";
+      armBtn.className = "btn btn-secondary btn-sm";
+    }
+  }
+  const estopBtn = $("estopBtn");
+  if (estopBtn) {
+    estopBtn.textContent = estopActiveState ? "↺ 解除急停" : "🛑 急停";
+    estopBtn.className = `btn btn-estop btn-sm${estopActiveState ? " is-estopped" : ""}`;
+  }
+  const safetyBadge = $("safetyBadge");
+  if (safetyBadge) {
+    if (estopActiveState) {
+      safetyBadge.textContent = safety.link_lost ? "🚨 断联急停" : "🚨 急停锁定";
+      safetyBadge.className = "safety-badge crit";
+    } else if (mpuFaultState) {
+      safetyBadge.textContent = "⚠ MPU6050保护";
+      safetyBadge.className = "safety-badge crit";
+    } else if (servoTestActiveState) {
+      safetyBadge.textContent = "🔧 舵机调试(锁桨)";
+      safetyBadge.className = "safety-badge warn";
+    } else if (!motorArmedState) {
+      safetyBadge.textContent = "🔒 电机锁定";
+      safetyBadge.className = "safety-badge locked";
+    } else {
+      safetyBadge.textContent = "🔓 电机已解锁";
+      safetyBadge.className = "safety-badge";
+    }
+  }
+  const testBtn = $("servoTestToggleBtn");
+  if (testBtn) {
+    testBtn.textContent = servoTestActiveState ? "⏹ 退出独立调试 (恢复闭环)" : "🔧 进入独立调试 (锁电机)";
+    testBtn.className = `btn btn-sm ${servoTestActiveState ? "btn-danger" : "btn-warning"}`;
+  }
+  if (frame.servo_cal && frame.servo_cal.saved !== undefined) {
+    const saveEl = $("configSaveStatus");
+    if (saveEl) {
+      saveEl.textContent = frame.servo_cal.saved ? "✔ 参数已保存" : "未保存";
+      saveEl.className = `save-status-pill${frame.servo_cal.saved ? " saved" : ""}`;
+    }
+  }
+
   const overall = summary.overall || "normal";
   $("systemHealthDot").className = "brand-dot " + (overall !== "normal" ? overall : "");
   $("unackedCount").textContent = summary.unacked_count ?? 0;
@@ -420,27 +480,36 @@ function renderAttitude(frame, sensors, act, sub, summary) {
 
   const rudder = act.rudder_angle ?? 0;
   const rudderActual = sub.rudder_actual ?? rudder;
+  const rudderBlade = act.rudder_blade_angle ?? window.Boat3DViewer.computeRudderBladeDeg(rudderActual);
+  const rudderUs = act.rudder_us ?? 1500;
   const finAngle = act.fin_angle ?? 0;
   const finActual = sub.fin_actual ?? finAngle;
+  const finCalc = window.Boat3DViewer.computeFinBladeDeg(finActual);
+  const finPort = act.fin_port_angle ?? finCalc.port;
+  const finStarboard = act.fin_starboard_angle ?? finCalc.starboard;
+  const finUs = act.fin_us ?? 1500;
   const pwm = act.motor_pwm ?? 0;
   finEnabledState = act.fin_enabled ?? true;
+  const safety = frame.safety || {};
 
   // 联动 2D 横摇仪中的左右减摇鳍叶片偏转
-  const finTilt = Math.max(-30, Math.min(30, finActual));
-  $("finBladeL").setAttribute("transform", `rotate(${-finTilt} 45 104)`);
-  $("finBladeR").setAttribute("transform", `rotate(${finTilt} 135 104)`);
-  const finColor = finEnabledState ? "#10b981" : "#475569";
+  $("finBladeL").setAttribute("transform", `rotate(${Math.max(-35, Math.min(35, finPort))} 45 104)`);
+  $("finBladeR").setAttribute("transform", `rotate(${Math.max(-35, Math.min(35, -finStarboard))} 135 104)`);
+  const finColor = safety.mpu_fault ? "#ef4444" : (finEnabledState ? "#10b981" : "#475569");
   $("finBladeL").querySelector("polygon, path, rect").setAttribute("fill", finColor);
   $("finBladeR").querySelector("polygon, path, rect").setAttribute("fill", finColor);
 
   $("rudderVal").textContent = `${rudder.toFixed(1)}°`;
   $("rudderActualVal").textContent = `${rudderActual.toFixed(1)}°`;
+  if ($("rudderBladeVal")) $("rudderBladeVal").textContent = `${Number(rudderBlade).toFixed(1)}°`;
+  if ($("rudderUsVal")) $("rudderUsVal").textContent = `${Math.round(rudderUs)}µs`;
   $("finVal").textContent = finEnabledState ? `${finAngle.toFixed(1)}°` : "已关闭";
   $("finActualVal").textContent = `${finActual.toFixed(1)}°`;
+  if ($("finUsVal")) $("finUsVal").textContent = `${Math.round(finUs)}µs`;
   $("pwmVal").textContent = `${pwm.toFixed(1)}%`;
   $("pwmBar").style.width = `${Math.max(0, Math.min(100, pwm))}%`;
-  setCenterBar("rudderBar", rudder, 35);
-  setMarker("rudderActualMarker", rudderActual, 35);
+  setCenterBar("rudderBar", rudder, 34);
+  setMarker("rudderActualMarker", rudderActual, 34);
   setCenterBar("finBar", finAngle, 30);
   setMarker("finActualMarker", finActual, 30);
 
@@ -458,12 +527,20 @@ function renderAttitude(frame, sensors, act, sub, summary) {
     roll: sensors.roll,
     pitch: sensors.pitch,
     rudder: rudderActual,
+    rudderBlade,
     finAngle: finActual,
+    finPort,
+    finStarboard,
     finEnabled: finEnabledState,
     rpm: sub.shaft_rpm ?? sensors.rpm,
     alarmLevel: summary.overall || "normal",
     seaState: frame.sea_state || "normal",
     voyageMode,
+    motorArmed: safety.motor_armed ?? motorArmedState,
+    estopActive: safety.estop_active ?? estopActiveState,
+    mpuFault: safety.mpu_fault ?? mpuFaultState,
+    servoTestMode: safety.servo_test_mode ?? servoTestActiveState,
+    boardRev: frame.board_rev || frame.hw_board_rev || "A6",
   });
 }
 
@@ -831,7 +908,195 @@ async function triggerRandomEvent() {
   renderScenarioLog();
 }
 
+function applyServoConfigToUi(cfg) {
+  if (!cfg || !cfg.servo_cal) return;
+  const r = cfg.servo_cal.rudder || {};
+  const f = cfg.servo_cal.fin || {};
+  if ($("calRudCenter") && r.center_us !== undefined) $("calRudCenter").value = r.center_us;
+  if ($("calRudTrim") && r.trim_deg !== undefined) $("calRudTrim").value = r.trim_deg;
+  if ($("calRudMin") && r.min_deg !== undefined) $("calRudMin").value = r.min_deg;
+  if ($("calRudMax") && r.max_deg !== undefined) $("calRudMax").value = r.max_deg;
+  if ($("calRudRev") && r.reversed !== undefined) $("calRudRev").checked = !!r.reversed;
+
+  if ($("calFinCenter") && f.center_us !== undefined) $("calFinCenter").value = f.center_us;
+  if ($("calFinTrim") && f.trim_deg !== undefined) $("calFinTrim").value = f.trim_deg;
+  if ($("calFinMin") && f.min_deg !== undefined) $("calFinMin").value = f.min_deg;
+  if ($("calFinMax") && f.max_deg !== undefined) $("calFinMax").value = f.max_deg;
+  if ($("calFinRev") && f.reversed !== undefined) $("calFinRev").checked = !!f.reversed;
+
+  if (cfg.pid) {
+    if (cfg.pid.heading) {
+      $("hKp").value = cfg.pid.heading.kp;
+      $("hKi").value = cfg.pid.heading.ki;
+      $("hKd").value = cfg.pid.heading.kd;
+    }
+    if (cfg.pid.roll) {
+      $("rollKp").value = cfg.pid.roll.kp;
+      $("rollKi").value = cfg.pid.roll.ki;
+      $("rollKd").value = cfg.pid.roll.kd;
+    }
+    if (cfg.pid.rpm) {
+      $("rKp").value = cfg.pid.rpm.kp;
+      $("rKi").value = cfg.pid.rpm.ki;
+      $("rKd").value = cfg.pid.rpm.kd;
+    }
+  }
+  if (cfg.servo_test) {
+    servoTestActiveState = !!cfg.servo_test.active;
+    if ($("testRudderSlider")) $("testRudderSlider").value = cfg.servo_test.rudder ?? 0;
+    if ($("testFinSlider")) $("testFinSlider").value = cfg.servo_test.fin ?? 0;
+  }
+  const saveEl = $("configSaveStatus");
+  if (saveEl && cfg.saved !== undefined) {
+    saveEl.textContent = cfg.saved ? "✔ 参数已保存" : "未保存";
+    saveEl.className = `save-status-pill${cfg.saved ? " saved" : ""}`;
+  }
+  updateServoTestReadouts();
+}
+
+function readServoCalInputs(channel) {
+  if (channel === "rudder") {
+    return {
+      center_us: parseFloat($("calRudCenter").value),
+      trim_deg: parseFloat($("calRudTrim").value),
+      min_deg: parseFloat($("calRudMin").value),
+      max_deg: parseFloat($("calRudMax").value),
+      reversed: $("calRudRev").checked,
+    };
+  }
+  return {
+    center_us: parseFloat($("calFinCenter").value),
+    trim_deg: parseFloat($("calFinTrim").value),
+    min_deg: parseFloat($("calFinMin").value),
+    max_deg: parseFloat($("calFinMax").value),
+    reversed: $("calFinRev").checked,
+  };
+}
+
+function estimateServoUs(angle, cal, hardMax) {
+  const clamped = Math.max(-hardMax, Math.min(hardMax, Math.max(cal.min_deg, Math.min(cal.max_deg, angle))));
+  const signed = cal.reversed ? -clamped : clamped;
+  const eff = Math.max(-hardMax, Math.min(hardMax, signed + cal.trim_deg));
+  return Math.round(Math.max(500, Math.min(2500, cal.center_us + eff * (2000 / 180))));
+}
+
+function updateServoTestReadouts() {
+  if (!$("testRudderSlider") || !$("testFinSlider")) return;
+  const rud = parseFloat($("testRudderSlider").value) || 0;
+  const fin = parseFloat($("testFinSlider").value) || 0;
+  const rudCal = readServoCalInputs("rudder");
+  const finCal = readServoCalInputs("fin");
+  const blade = window.Boat3DViewer.computeRudderBladeDeg(rud);
+  const rudUs = estimateServoUs(rud, rudCal, 34);
+  const finCalc = window.Boat3DViewer.computeFinBladeDeg(fin);
+  const finUs = estimateServoUs(fin, finCal, 30);
+  if ($("testRudderReadout")) {
+    $("testRudderReadout").textContent = `${rud.toFixed(1)}° · 舵片 ${blade.toFixed(1)}° · ${rudUs}µs`;
+  }
+  if ($("testFinReadout")) {
+    $("testFinReadout").textContent = `${fin.toFixed(1)}° · 左 ${finCalc.port.toFixed(1)}° / 右 ${finCalc.starboard.toFixed(1)}° · ${finUs}µs`;
+  }
+}
+
+async function loadServoConfig() {
+  try {
+    const res = await (await fetch("/api/servo/config")).json();
+    if (res && res.ok) applyServoConfigToUi(res);
+  } catch (_) {}
+}
+
+let servoSliderTimer = null;
+async function pushServoTest(active = true, immediate = false) {
+  const rud = parseFloat($("testRudderSlider").value) || 0;
+  const fin = parseFloat($("testFinSlider").value) || 0;
+  updateServoTestReadouts();
+  const send = async () => {
+    const res = await postJson("/api/servo/test", { active, rudder: rud, fin });
+    if (res.ok) {
+      servoTestActiveState = !!res.active;
+      if ($("testRudderReadout") && res.rudder_us) {
+        $("testRudderReadout").textContent = `${Number(res.rudder).toFixed(1)}° · 舵片 ${Number(res.rudder_blade_angle).toFixed(1)}° · ${res.rudder_us}µs`;
+      }
+      if ($("testFinReadout") && res.fin_us) {
+        $("testFinReadout").textContent = `${Number(res.fin).toFixed(1)}° · 左 ${Number(res.fin_port_angle).toFixed(1)}° / 右 ${Number(res.fin_starboard_angle).toFixed(1)}° · ${res.fin_us}µs`;
+      }
+    }
+  };
+  clearTimeout(servoSliderTimer);
+  if (immediate) await send();
+  else servoSliderTimer = setTimeout(send, 40);
+}
+
 function bindEvents() {
+  // 电机解锁/锁定 & 急停开关
+  $("motorArmBtn")?.addEventListener("click", async () => {
+    const targetArm = !motorArmedState;
+    const res = await postJson("/api/safety/arm", { armed: targetArm });
+    if (res.ok) {
+      if (targetArm && !res.motor_armed) {
+        toast("⚠ 拒绝解锁：请先解除急停、退出舵机调试并确认 MPU6050 正常", true);
+      } else {
+        toast(res.motor_armed ? "🔓 推进电机已解锁" : "🔒 推进电机已锁定");
+      }
+    }
+  });
+  $("estopBtn")?.addEventListener("click", async () => {
+    const nextEstop = !estopActiveState;
+    const res = await postJson(
+      "/api/safety/estop",
+      { active: nextEstop },
+      nextEstop ? "🛑 已触发急停：电机停转、舵/鳍回中" : "✔ 急停已解除（电机仍保持锁定，请确认安全后手动解锁）"
+    );
+    if (res.ok) {
+      estopActiveState = !!res.estop_active;
+      motorArmedState = false;
+    }
+  });
+
+  // 舵机独立调试、机械校准与参数保存
+  $("servoTestToggleBtn")?.addEventListener("click", async () => {
+    if (estopActiveState && !servoTestActiveState) {
+      return toast("急停锁定中，请先解除急停再进入舵机独立调试", true);
+    }
+    const next = !servoTestActiveState;
+    await pushServoTest(next, true);
+    toast(next ? "🔧 已进入舵机独立调试模式（推进电机已自动锁定）" : "✔ 已退出舵机调试，恢复三路 PID 闭环");
+  });
+  $("servoCenterBtn")?.addEventListener("click", async () => {
+    $("testRudderSlider").value = 0;
+    $("testFinSlider").value = 0;
+    await pushServoTest(true, true);
+    toast("🎯 双舵已回中 0°（独立调试中）");
+  });
+  $("testRudderSlider")?.addEventListener("input", () => pushServoTest(true, false));
+  $("testFinSlider")?.addEventListener("input", () => pushServoTest(true, false));
+  document.querySelectorAll("[data-servo-preset]").forEach((btn) =>
+    btn.addEventListener("click", async () => {
+      const [ch, degStr] = btn.dataset.servoPreset.split(":");
+      if (ch === "rudder") $("testRudderSlider").value = degStr;
+      else if (ch === "fin") $("testFinSlider").value = degStr;
+      await pushServoTest(true, true);
+    }));
+  $("applyRudCalBtn")?.addEventListener("click", async () => {
+    const res = await postJson("/api/servo/calibrate", { channel: "rudder", ...readServoCalInputs("rudder") }, "转向舵校准已应用（±34° 限位内）");
+    if (res.ok) applyServoConfigToUi(res);
+  });
+  $("applyFinCalBtn")?.addEventListener("click", async () => {
+    const res = await postJson("/api/servo/calibrate", { channel: "fin", ...readServoCalInputs("fin") }, "减摇鳍校准已应用（±30° 限位内）");
+    if (res.ok) applyServoConfigToUi(res);
+  });
+  $("saveConfigBtn")?.addEventListener("click", async () => {
+    // 先把当前输入框中的校准参数同步，再统一持久化至本地 JSON 与 ESP32 NVS
+    await postJson("/api/servo/calibrate", { channel: "rudder", ...readServoCalInputs("rudder"), save: false });
+    await postJson("/api/servo/calibrate", { channel: "fin", ...readServoCalInputs("fin"), save: false });
+    const res = await postJson("/api/config/save", {}, "💾 舵机校准与 PID 参数已保存至本地与下位机 NVS");
+    if (res.ok) applyServoConfigToUi(res);
+  });
+  $("resetConfigBtn")?.addEventListener("click", async () => {
+    const res = await postJson("/api/config/reset", {}, "↺ 已恢复出厂默认校准与 PID 参数");
+    if (res.ok) applyServoConfigToUi(res);
+  });
+
   // 3D 视角预设与重置
   $("camPresetGroup").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-cam]");
@@ -1061,4 +1326,5 @@ initSubsystemCards();
 initScenarioButtons();
 bindEvents();
 refreshPorts();
+loadServoConfig();
 startStream();
