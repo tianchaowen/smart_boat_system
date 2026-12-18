@@ -1,0 +1,43 @@
+﻿位号,原功能位号,装配方式,参数,型号或自备件,立创编号,封装,3D模型引用,说明
+BZ1,BZ1,自焊,TMB12A05,TMB12A05,,BoatA3:BZ12_P7.6_BZ1,,学校有源蜂鸣器，1 正，复核脚距
+C1,C1,另购自焊,470uF/25V,RVT1E471M1010 470UF 25V,C970707,CAP-SMD_BD10.0-L10.3-W10.3-LS11.3-FD,CAP-SMD_BD10.0-L10.3-W10.3-LS11.3-FD,1 正极，2 负极。核对纹波及温升
+C2,C2,不装,47u DNP,47u DNP,,BoatA3:CAP_RAD_P2.5_C2,,正极 1，负极 2。仅留孔，验证后再定容量
+C8,C8,不装,DNP,DNP,,BoatA3:CAP_RAD_P2.5_C8,,正极 1，负极 2。仅留孔，验证后再定容量
+D1,D_OK,自焊,LED_GREEN_5mm,LED_GREEN_5mm,,BoatA3:LED5_P2.54_D_OK,,学校独立两脚绿灯/红灯，1 正 2 负。三脚双色灯需另接线
+D3,D_ALM,自焊,LED_RED_5mm,LED_RED_5mm,,BoatA3:LED5_P2.54_D_ALM,,学校独立两脚绿灯/红灯，1 正 2 负。三脚双色灯需另接线
+F1,F1,另购自焊,T4A 2410,0448004.MR,C187546,FUSE-SMD_L6.1-W2.7,FUSE-SMD_L6.1-W2.7-H2.7,一次性慢断，须按电池短路电流、导线和启动浪涌复核
+J1,J_BAT,另购自焊,KF301-2P,KF301-5.0-2P,C474881,CONN-TH_P5.00_KF301-5.0-2P,CONN-TH_P5.00_KF301-5.0-2P,电池 1 正 2 负。线径须适合端子，T 插线和快接件在板外
+J2,J_EXT,不装,EXT 5V / DNP,EXT 5V / DNP,,BoatA3:J2_P5.08_J_EXT,,隔离 R18 后方可外供
+J3,J_LCD,另购自焊,LCD12864 单排直插排母 1×20，2.54 mm,FG-PM2.54-1-20P-H8.5,C25687190,CONN-TH_FG-PM2.54-1-20P-H8.5,CONN-TH_FG-PM2.54-1-20P-H8.5,1 GND / 2 +5V / 20 BLK，直插排母，塑高 8.5 mm，插口朝上
+J4,J_TEMP,自焊,Header_1x03_M,Header_1x03_M,,BoatA3:H3_J_TEMP,,学校模块，1 为 3.3 V，2 数据已核，3 GND。核对两端极性
+J5,J_MPU,自焊,GY-521,GY-521,,BoatA3:GY521_8_J_MPU,,1 VCC，2 GND，3 SCL，4 SDA，模块向上板边外伸，直焊配套排针
+J6,J_FIN,自焊,Header_1x03_M,Header_1x03_M,,BoatA3:H3_J_FIN,,3P 公针，1 地，2 舵机 5 V，3 信号
+J7,J_RUDDER,自焊,Header_1x03_M,Header_1x03_M,,BoatA3:H3_J_RUDDER,,3P 公针，1 地，2 舵机 5 V，3 信号
+J8,J_MENC,自焊,WIRE 1x06,WIRE 1x06,,BoatA3:WIRE6_P2.54_J_MENC,,从方孔起白蓝绿黄黑红，裸线穿孔焊接，另固定线束
+JP1,JP_5V,另购自焊,2.54 mm 1×2 直插公排针,2541WV-02P,C5383111,HDR-TH_2P-P2.54-V-M-1,HDR-M-2.54_1x2,2.54 mm 直插公排针，自焊。另配可拔短路帽 C100114 × 1，断电后插拔
+JP2,JP_SLP,另购自焊,2.54 mm 1×2 直插公排针,2541WV-02P,C5383111,HDR-TH_2P-P2.54-V-M-1,HDR-M-2.54_1x2,2.54 mm 直插公排针，自焊。另配可拔短路帽 C100114 × 1，断电后插拔
+L1,L1,另购自焊,5.6μH ±20% 6A,CMPI0630-5R6M,C7588940,IND-SMD_L7.1-W6.6_MJC-0603T,IND-SMD_L7.1-W6.6-H2.8_MJC-0603T,CMPI0630-5R6M，先焊旁边的 R15。焊盘在元件两端下方，检查两端润湿。
+Q1,Q1,自焊,S9013_TO92,S9013_TO92,,BoatA3:TO92_P1.27_Q1,,学校 S9013 H331，焊前查实物管脚，1 E，2 B，3 C
+R3,R3,自焊,340R,340R,,BoatA3:AXIAL_P10.16_R3,,学校两只约 340 Ω，用于指示灯
+R4,R4,自焊,340R,340R,,BoatA3:AXIAL_P10.16_R4,,学校两只约 340 Ω，用于指示灯
+R5,R5,自焊,1k,1k,,BoatA3:AXIAL_P10.16_R5,,学校直插，焊前复测阻值
+R6,R6,自焊,10k,10k,,BoatA3:AXIAL_P10.16_R6,,学校直插，焊前复测阻值
+R7,R7,另购自焊,33Ω 1W 2512,25121WF330JT4E,C53728,R2512,R2512_L6.3-W3.2-H0.6,1 W，实测背光电流后复核
+R12,R12,自焊,5k,5k,,BoatA3:AXIAL_P10.16_R12,,学校约 5 kΩ，短线单总线上拉，检查模块有无并联上拉
+R15,R15,另购自焊,30Ω ±1% 0603,0603WAF300JT5E,C22985,R0603,R0603,自举串联电阻，先焊，避免漏装或误装 30kΩ。
+R18,R18,另购自焊,0.005Ω 2W 2512,PA2512FKF7W0R005E,C309526,R2512,R2512_L6.3-W3.2-H0.6,低阻跨接，3 A 时压降约 15 mV。外接稳压电源前拆下
+RV1,RV1,不装,10k,10k,,BoatA3:TRIM_P2.54_RV1,,LCD 对比度预留，2 为滑端
+RV2,J_WATER,自焊,W103 10k,W103 10k,,BoatA3:W103_P2.50_J_WATER,,学校 10 kΩ，2 滑端，1 WATER_REF，3 GND。旋钮避让板边，错列脚用短线
+TP1,TP1,测试点,VM,VM,,BoatA3:TP15_TP1,,裸铜开窗，不印锡
+TP2,TP2,测试点,5V,5V,,BoatA3:TP15_TP2,,裸铜开窗，不印锡
+TP3,TP3,测试点,3V3,3V3,,BoatA3:TP15_TP3,,裸铜开窗，不印锡
+TP4,TP4,测试点,G,G,,BoatA3:TP15_TP4,,裸铜开窗，不印锡
+TP5,TP5,测试点,SLP,SLP,,BoatA3:TP15_TP5,,裸铜开窗，不印锡
+TP6,TP6,测试点,ADC,ADC,,BoatA3:TP15_TP6,,裸铜开窗，不印锡
+TP7,TP7,测试点,SERVO,SERVO,,BoatA3:TP15_TP7,,裸铜开窗，不印锡
+TP8,TP8,测试点,SYS,SYS,,BoatA3:TP15_TP8,,裸铜开窗，不印锡
+TP9,TP9,测试点,GND,GND,,BoatA3:TP15_TP9,,裸铜开窗，不印锡
+U2,U_S3_L + U_S3_R,自焊,ESP32-S3 N16R8,ESP32-S3 N16R8,,BoatA4_U_S3_44P_1000mil,,单封装，左右两排自上而下编号，跨排 25.40 mm，右排 23–44
+U3,U_DRV_L + U_DRV_R,自焊,DRV8833,DRV8833,,BoatA4_U_DRV_16P_600mil,,单封装，左右两排自上而下编号，跨排 15.24 mm 待实测，右排 9–16
+U4,U_BUCK,自焊,TPS63070 / 5V,TPS63070 / 5V,,BoatA3:XL63070_30x16_U_BUCK,,已购模块，输入在左，输出在右，5 V 选压。两列中心距 26.82 mm
+JP1、JP2,短路帽,另购配件,2.54 mm 每板2只,短路帽,C100114,,,不焊，断电插拔

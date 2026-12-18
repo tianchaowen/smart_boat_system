@@ -1,0 +1,72 @@
+{
+  "name": "Smart_Boat_A6",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-17 13:01:35",
+  "updated_at": "2026-12-17 13:01:35",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "config": {
+    "defaultSheet": "",
+    "settings": {}
+  },
+  "profile": {
+    "boards": {
+      "b8b1e8b7651ba34e": {
+        "uuid": "b8b1e8b7651ba34e",
+        "title": "smart_boat_esp32",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "240b9c508235f5e1": {
+        "uuid": "240b9c508235f5e1",
+        "name": "smart_boat_esp32",
+        "board": "b8b1e8b7651ba34e",
+        "source": "",
+        "version": "1797483823981",
+        "updateTime": 1797557978233
+      }
+    },
+    "sheets": {
+      "30968987fbc1647d": {
+        "uuid": "30968987fbc1647d",
+        "title": "smart_boat_esp32",
+        "schematic_uuid": "240b9c508235f5e1",
+        "zIndex": 1,
+        "source": "30968987fbc1647d",
+        "version": "1797483823981",
+        "updateTime": 1797557978233
+      }
+    },
+    "pcbs": {
+      "14a9ac299257cb83": {
+        "uuid": "14a9ac299257cb83",
+        "title": "PCB1",
+        "board": "b8b1e8b7651ba34e",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797564209367",
+        "updateTime": 1797564209367
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "0819f05c4eef4c71ace90d822a990e87"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  }
+}
