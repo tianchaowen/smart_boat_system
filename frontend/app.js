@@ -263,7 +263,7 @@ function updateDashboard(frame) {
   const injected = frame.faults_injected || {};
 
   renderModeAndHealth(frame, summary, activeAlarms);
-  renderSensors(sensors, chStatus, injected);
+  renderSensors(sensors, chStatus, injected, frame);
   renderAttitude(frame, sensors, act, sub, summary);
   renderSubsystems(frame, sensors, act, sub, diag, activeAlarms);
   if (!wavePaused) drawWaveform();
@@ -275,6 +275,8 @@ function updateDashboard(frame) {
 function renderModeAndHealth(frame, summary, activeAlarms) {
   currentMode = frame.mode || "sim";
   currentLinkage = frame.linkage_mode || "off";
+  const boardRev = frame.board_rev || frame.hw_board_rev || "";
+  const revSuffix = boardRev ? ` · ${boardRev}` : "";
   const modeBadge = $("modeBadge");
   const wifiBtn = $("wifiToggleBtn");
   const serialBtn = $("connectSerialBtn");
@@ -282,13 +284,13 @@ function renderModeAndHealth(frame, summary, activeAlarms) {
 
   if (currentMode === "serial") {
     if (currentLinkage === "hybrid") {
-      modeBadge.textContent = `A·半物理混合 (${frame.port})`;
+      modeBadge.textContent = `A·半物理混合 (${frame.port}${revSuffix})`;
       modeBadge.classList.add("hybrid");
     } else if (currentLinkage === "sim_master") {
-      modeBadge.textContent = `B·仿真主控 (${frame.port})`;
+      modeBadge.textContent = `B·仿真主控 (${frame.port}${revSuffix})`;
       modeBadge.classList.add("sim-master");
     } else {
-      modeBadge.textContent = `串口模式 (${frame.port})`;
+      modeBadge.textContent = `串口模式 (${frame.port}${revSuffix})`;
       modeBadge.classList.add("serial");
     }
     wifiBtn.textContent = "📡 开启 Wi-Fi 接收";
@@ -296,13 +298,13 @@ function renderModeAndHealth(frame, summary, activeAlarms) {
   } else if (currentMode === "wifi") {
     const peer = frame.wifi_remote ? "已连 " + frame.wifi_remote : "等待 ESP32 连入...";
     if (currentLinkage === "hybrid") {
-      modeBadge.textContent = `A·半物理混合 (Wi-Fi ${peer})`;
+      modeBadge.textContent = `A·半物理混合 (Wi-Fi ${peer}${revSuffix})`;
       modeBadge.classList.add("hybrid");
     } else if (currentLinkage === "sim_master") {
-      modeBadge.textContent = `B·仿真主控 (Wi-Fi ${peer})`;
+      modeBadge.textContent = `B·仿真主控 (Wi-Fi ${peer}${revSuffix})`;
       modeBadge.classList.add("sim-master");
     } else {
-      modeBadge.textContent = `Wi-Fi 无线 (${peer})`;
+      modeBadge.textContent = `Wi-Fi 无线 (${peer}${revSuffix})`;
       modeBadge.classList.add("wifi");
     }
     wifiBtn.textContent = "⏹ 切回仿真模式";
@@ -329,7 +331,7 @@ function renderModeAndHealth(frame, summary, activeAlarms) {
   const latestEntry = latestScenarioLog[0];
   const isBlindActive = blindHiddenTs !== null && latestEntry && Math.abs(latestEntry.injected_at - blindHiddenTs) < 0.05;
   $("kpiScenario").textContent = !isSimInteractive()
-    ? "硬件实测"
+    ? (boardRev ? `硬件实测 (${boardRev})` : "硬件实测")
     : isBlindActive
       ? "🙈 未知盲测事件（待揭晓）"
       : (frame.active_scenario_label || SCENARIO_NAMES[sc] || sc);
@@ -352,8 +354,9 @@ function renderModeAndHealth(frame, summary, activeAlarms) {
   if (summary.unacked_count > 0 && overall !== "normal") playAlarmBeep(overall);
 }
 
-function renderSensors(sensors, chStatus, injected) {
+function renderSensors(sensors, chStatus, injected, frame = {}) {
   const labelMap = { normal: "正常", warning: "预警", critical: "故障报警" };
+  const boardRev = frame.board_rev || frame.hw_board_rev || "";
   Object.entries(CHANNEL_META).forEach(([ch, meta]) => {
     const val = sensors[ch];
     const st = chStatus[ch] || "normal";
@@ -364,7 +367,21 @@ function renderSensors(sensors, chStatus, injected) {
     const text = val === null || val === undefined ? "断线" : Number(val).toFixed(meta.digits);
     $(`val-${ch}`).textContent = text;
     $(`legend-${ch}`).textContent = text;
-    $(`fault-${ch}`).textContent = injected[ch] ? `已注入: ${injected[ch]}` : "";
+    let faultTag = injected[ch] ? `已注入: ${injected[ch]}` : "";
+    if (!faultTag && ch === "voltage" && frame.mode && frame.mode !== "sim") {
+      if (frame.battery_cells === 2) {
+        if (frame.battery_present === false) {
+          faultTag = `${boardRev || "2S"} · USB台架(未接电池)`;
+        } else {
+          faultTag = `${boardRev || "ESP32"} · 2S实测(6.6~9.6V)`;
+        }
+      } else if (frame.hw_board_rev) {
+        faultTag = frame.hw_battery_present === false
+          ? `${frame.hw_board_rev} · USB台架联动`
+          : `${frame.hw_board_rev} · 联动仿真供电`;
+      }
+    }
+    $(`fault-${ch}`).textContent = faultTag;
 
     if (!wavePaused) {
       waveHistory[ch].push(val === null || val === undefined ? null : Number(val));

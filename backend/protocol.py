@@ -69,6 +69,30 @@ DEFAULT_CHANNELS: Dict[str, ChannelSpec] = {
     ),
 }
 
+# Smart Boat A6 最终装配版（2S 7.4V 锂电 + DRV8833 耐压上限 10.8V + U1 TPS56339 EN UVLO ~6.7V）自适应电压阈值
+BATTERY_2S_VOLTAGE_THRESHOLDS: Dict[str, float] = {
+    "warn_low": 7.0,   # 2S 放电预警线（接近 U1 舵机降压 ~6.7V 使能门限）
+    "crit_low": 6.6,   # 2S 严重欠压线（低于 3.3V/串且 U1 可能欠压关断）
+    "warn_high": 8.6,  # 超过 2S 满电 8.4V 预警
+    "crit_high": 9.6,  # 接近 DRV8833 10.8V 极限（含误接 3S 12V 电池），与下位机 9.6V 保护线一致
+}
+
+# Smart Boat A6 硬件关键电气参数（严格对应 hardware/A6_最终版/04_核对/A6_全板清单.csv）
+A6_PCB_PROFILE: Dict[str, Any] = {
+    "board_rev": "A6",
+    "board_size_mm": (100.0, 100.0),
+    "battery_cells": 2,
+    "volt_divider_r1_kohm": 10.0,
+    "volt_divider_r2_kohm": 1.8,
+    "volt_divider_ratio": round((10.0 + 1.8) / 1.8, 4),
+    "water_r34_kohm": 22.0,
+    "water_pot_kohm": 10.0,
+    "water_ref_max_mv": round(3300.0 * 10.0 / (22.0 + 10.0), 2),
+    "servo_buck_ic": "TPS56339DDCR",
+    "servo_buck_en_uvlo_rise_v": 6.7,
+    "logic_buck_module": "TPS63070/XL63070",
+}
+
 
 def get_default_thresholds() -> Dict[str, Dict[str, Any]]:
     """返回所有通道的序列化默认配置。"""

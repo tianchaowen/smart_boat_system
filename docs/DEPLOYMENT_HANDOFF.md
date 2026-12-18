@@ -26,7 +26,7 @@
 - **推进动力**：**不带编码器的直流马达** × 1 + `TB6612FNG` 电机驱动模块 × 1
 - **声光与阻容辅材**：红/绿 LED、蜂鸣器、杜邦线、电阻电容若干（电池 `7.4V` 或 `12V` 暂定，固件已做无电池/7.4V/12V 自适应）
 
-*(注：仓库同时保留了 ESP32 Arduino 固件 `firmware/ship_mcu_controller/ship_mcu_controller.ino` 作为 Wi-Fi 无线扩展备份。)*
+*(注：仓库主推 PCB 载板方案已升级为 **Smart Boat A6 最终装配版** `hardware/A6_最终版/`，对应 ESP32-S3 固件 `firmware/ship_mcu_controller/ship_mcu_controller.ino` 已完整适配 A6 的双路 5V 电源、`10k/1.8k` 隔离开关电池分压、`22k+W103` 水位分压与 50Hz 硬件 LEDC 舵机 PWM，详参 `docs/HARDWARE_GUIDE.md` 与 `hardware/A6_最终版/先读我.md`。)*
 
 ---
 
@@ -43,28 +43,33 @@ smart_boat_system/
 │   ├── app.py                               # Flask HTTP 路由与 /api/stream SSE 10Hz 推流入口（默认端口 5050）
 │   ├── serial_manager.py                    # 仿真 / USB 串口 / Wi-Fi UDP 三模调度与线程安全管理
 │   ├── simulator.py                         # 船体二阶横摇/航向动力学、7 大多系统故障仿真、18 类随机事件池、4 种航行任务
-│   ├── fault_detector.py                    # 5 类传感器故障检测 + 7 大多系统联合诊断与排水/备电分步状态机
-│   └── protocol.py                          # 7 路通道量程/报警阈值元数据及单行 JSON 协议编解码
+│   ├── fault_detector.py                    # 5 类传感器故障检测 + 7 大多系统联合诊断与排水/备电分步状态机（含 A6 2S 自适应阈值）
+│   └── protocol.py                          # 7 路通道量程/报警阈值、A6 载板电气参数及单行 JSON 协议编解码
 ├── frontend/                                # 纯原生前端（零外部 CDN 依赖，离线可用）
 │   ├── index.html                           # 驾控台页面骨架、SVG 罗盘与 2D 深 V 横摇剖面船模
 │   ├── styles.css                           # 深海玻璃拟态面板、7 列单行传感器卡片、战术按钮与状态机步进条样式
-│   ├── app.js                               # SSE 实时渲染、面积渐变 Sparkline、十字准星示波器、盲测与控制指令交互
+│   ├── app.js                               # SSE 实时渲染、面积渐变 Sparkline、十字准星示波器、A6/2S 状态显示与控制交互
 │   └── boat3d.js                            # 原生 Canvas 高清 3D 渲染引擎（深 V 船体、法线光照、4 海洋场景、浮标尾流）
 ├── firmware/                                # 单片机下位机固件
 │   ├── stm32f103_keil/
-│   │   └── main.c                           # 【主用】STM32F103C8T6 Keil5 单文件固件（仅依赖 stm32f10x.h）
+│   │   └── main.c                           # 【桌面台架】STM32F103C8T6 Keil5 单文件固件（仅依赖 stm32f10x.h）
 │   └── ship_mcu_controller/
-│       └── ship_mcu_controller.ino          # 【备用】ESP32 Wi-Fi UDP + 串口双模 Arduino 固件
+│       └── ship_mcu_controller.ino          # 【A6 载板主用】ESP32-S3-N16R8 Wi-Fi UDP + 串口双模固件（适配 Smart Boat A6）
+├── hardware/
+│   ├── A6_最终版/                           # 【最新】Smart Boat A6 100×100mm 嘉立创 EDA 工程、Gerber、SMT BOM/坐标与引脚网表
+│   ├── esp32_carrier_pcb/                   # 历史归档：v3.0 方案 A 全直插 KiCad 工程 (100×80mm)
+│   ├── esp32_carrier_pcb_smt/               # 历史归档：v3.0 方案 B SMT KiCad 工程 (100×80mm)
+│   └── boat_hull_3d/                        # 3D 打印船壳 v3.2 (按历史 100×80mm 载板设计)
 ├── docs/                                    # 配套工程文档
 │   ├── DEPLOYMENT_HANDOFF.md                # 本文档（跨智能体完整部署交接指南）
 │   ├── STM32_KEIL_GUIDE.md                  # STM32F103C8T6 + Keil5 接线与建工程专篇
-│   ├── ASSEMBLY_GUIDE.md                    # 通用硬件焊接、分立小电路与装船指南
-│   ├── BOM_CHECKLIST.md                     # 元器件颜色区分核对表
-│   ├── HARDWARE_GUIDE.md                    # ESP32 版本硬件 BOM 与电源隔离方案
+│   ├── ASSEMBLY_GUIDE.md                    # Smart Boat A6 焊接顺序、三层上电与联调指南
+│   ├── BOM_CHECKLIST.md                     # Smart Boat A6 SMT 代焊 + 转自焊 + 自备件清单
+│   ├── HARDWARE_GUIDE.md                    # Smart Boat A6 双路 5V 电源架构、引脚表、ADC 标定与 TP1~TP9 核查
 │   ├── COURSE_REPORT.md                     # 课程设计实践报告 Markdown 版
 │   └── 自动控制系统设计实践报告.docx        # 课程设计实践报告 Word 排版版
 └── tests/
-    └── test_platform.py                     # 9 项单元与集成自动化测试套件
+    └── test_platform.py                     # 单元、集成与 A6 PCB/固件一致性自动化测试套件
 ```
 
 ---

@@ -1,11 +1,14 @@
+import csv
 import json
+from pathlib import Path
+import re
 import socket
 import time
 import unittest
 
 from backend.app import app, manager
 from backend.fault_detector import FaultDetector
-from backend.protocol import encode_command, parse_telemetry_line
+from backend.protocol import A6_PCB_PROFILE, encode_command, parse_telemetry_line
 from backend.simulator import ShipSimulator
 
 
@@ -329,6 +332,144 @@ class TestShipControlPlatform(unittest.TestCase):
         finally:
             manager.disconnect_all()
             manager.set_linkage_mode("off")
+
+    def test_a6_pcb_thresholds_and_metadata(self) -> None:
+        # 1. /api/state 暴露 A6 硬件配置档案
+        client = app.test_client()
+        snap = client.get("/api/state").get_json()
+        self.assertIn("pcb_profile", snap)
+        self.assertEqual(snap["pcb_profile"]["board_rev"], "A6")
+        self.assertAlmostEqual(snap["pcb_profile"]["volt_divider_ratio"], 11.8 / 1.8, places=3)
+        self.assertAlmostEqual(snap["pcb_profile"]["water_ref_max_mv"], 3300.0 * 10.0 / 32.0, places=2)
+
+        # 2. A6 2S 电压自适应阈值（含 TPS56339 ~6.7V UVLO 与 DRV8833 >=9.6V 过压保护）
+        base = {
+            "heading": 90.0,
+            "roll": 0.5,
+            "pitch": 0.2,
+            "rpm": 1200.0,
+            "temp": 30.0,
+            "water_level": 5.0,
+        }
+        cases = [
+            (6.5, "critical", "CRIT_LOW"),
+            (6.9, "warning", "WARN_LOW"),
+            (7.4, "normal", None),
+            (8.4, "normal", None),
+            (8.8, "warning", "WARN_HIGH"),
+            (9.7, "critical", "CRIT_HIGH"),
+            (11.2, "critical", "CRIT_HIGH"),
+        ]
+        for volt, expected_status, expected_fault in cases:
+            det = FaultDetector()
+            sensors = dict(base, voltage=volt)
+            frame = {"sensors": sensors, "battery_cells": 2, "battery_present": True, "board_rev": "A6"}
+            res = det.evaluate(sensors, frame=frame)
+            self.assertEqual(res["channel_status"]["voltage"], expected_status, f"voltage={volt}V")
+            if expected_fault:
+                self.assertTrue(
+                    any(a["channel"] == "voltage" and a["fault_type"] == expected_fault for a in res["active_alarms"]),
+                    f"Expected {expected_fault} at {volt}V",
+                )
+
+        # 3. A6 遥测帧解析与半物理混合元数据透传（不误触发 12V 仿真母线 2S 过压报警）
+        raw_line = json.dumps({
+            "type": "telemetry",
+            "ts": 2048,
+            "board_rev": "A6",
+            "sensors": {**base, "voltage": 7.81},
+            "actuators": {"rudder_angle": 0.0, "fin_angle": 1.2, "fin_enabled": True, "motor_pwm": 0.0},
+            "targets": {"heading": 90.0, "rpm": 0.0, "roll": 0.0},
+            "battery_cells": 2,
+            "battery_present": False,
+            "alarm_active": False,
+        })
+        parsed = parse_telemetry_line(raw_line)
+        self.assertIsNotNone(parsed)
+        self.assertEqual(parsed["board_rev"], "A6")
+        self.assertFalse(parsed["battery_present"])
+
+        sim_frame = ShipSimulator().step(dt=0.1)
+        fused = manager._fuse_hybrid_frame(parsed, sim_frame)
+        self.assertEqual(fused["hw_board_rev"], "A6")
+        self.assertEqual(fused["hw_battery_cells"], 2)
+        self.assertFalse(fused["hw_battery_present"])
+        self.assertNotIn("battery_cells", fused)
+        det_hyb = FaultDetector()
+        hyb_diag = det_hyb.evaluate(fused["sensors"], frame=fused)
+        self.assertEqual(hyb_diag["channel_status"]["voltage"], "normal")
+
+    def test_a6_firmware_matches_pcb_netlist_and_bom(self) -> None:
+        root = Path(__file__).resolve().parent.parent
+        a6_dir = root / "hardware" / "A6_最终版" / "04_核对"
+        ino_path = root / "firmware" / "ship_mcu_controller" / "ship_mcu_controller.ino"
+
+        self.assertTrue((a6_dir / "A6_引脚网络.csv").exists())
+        self.assertTrue((a6_dir / "A6_全板清单.csv").exists())
+
+        # 读取 A6_引脚网络.csv 中 U2 (ESP32-S3-N16R8 44P) 各焊盘网络
+        u2_nets: dict[int, str] = {}
+        with (a6_dir / "A6_引脚网络.csv").open(encoding="utf-8-sig") as f:
+            for row in csv.DictReader(f):
+                if row["位号"] == "U2":
+                    u2_nets[int(row["焊盘"])] = row["网络"]
+
+        # YD-ESP32-S3-N16R8 物理焊盘编号 -> GPIO 编号映射
+        u2_pad_to_gpio = {
+            4: 4, 5: 5, 6: 6, 7: 7, 8: 15, 9: 16, 10: 17, 11: 18, 12: 8, 15: 9, 20: 14,
+            26: 1, 27: 2, 28: 42, 29: 41, 30: 40, 31: 39, 32: 38, 40: 21,
+        }
+        net_to_gpio = {u2_nets[pad]: gpio for pad, gpio in u2_pad_to_gpio.items()}
+
+        ino_text = ino_path.read_text(encoding="utf-8")
+        self.assertIn('#define PCB_REVISION       "A6"', ino_text)
+
+        expected_fw_pins = {
+            "PIN_WATER_ADC": "WATER_ADC",
+            "PIN_VOLT_ADC": "VOLT_ADC",
+            "PIN_DRV_IN1": "DRV_IN1",
+            "PIN_DRV_IN2": "DRV_IN2",
+            "PIN_DS18B20": "TEMP_DQ",
+            "PIN_DRV_SLEEP": "DRV_SLP_MCU",
+            "PIN_SERVO_PWM": "SERVO_PWM",
+            "PIN_FIN_PWM": "FIN_PWM",
+            "PIN_I2C_SDA": "I2C_SDA",
+            "PIN_I2C_SCL": "I2C_SCL",
+            "PIN_BUZZER": "BUZZER_CTRL",
+            "PIN_LED_OK": "LED_OK",
+            "PIN_LED_ALARM": "LED_ALARM",
+            "PIN_ENCODER_A": "ENC_A",
+            "PIN_ENCODER_B": "ENC_B",
+            "PIN_LCD_CS": "LCD_CS_3V",
+            "PIN_LCD_SID": "LCD_SID_3V",
+            "PIN_LCD_SCLK": "LCD_SCLK_3V",
+            "PIN_LCD_RST": "LCD_RST_3V",
+        }
+        for const_name, net_name in expected_fw_pins.items():
+            m = re.search(rf"const\s+int\s+{const_name}\s*=\s*(\d+)\s*;", ino_text)
+            self.assertIsNotNone(m, f"Missing {const_name} in firmware")
+            self.assertEqual(int(m.group(1)), net_to_gpio[net_name], f"{const_name} mismatch for net {net_name}")
+
+        # 核对 A6_全板清单.csv 关键分压阻值与固件/后端常量一致
+        bom_params: dict[str, str] = {}
+        with (a6_dir / "A6_全板清单.csv").open(encoding="utf-8-sig") as f:
+            for row in csv.DictReader(f):
+                bom_params[row["位号"]] = row["参数"]
+
+        self.assertIn("10k", bom_params["R1"])
+        self.assertIn("1.8k", bom_params["R2"])
+        self.assertIn("22k", bom_params["R34"])
+        self.assertIn("10k", bom_params["RV2"])
+
+        def fw_float(name: str) -> float:
+            m = re.search(rf"const\s+float\s+{name}\s*=\s*([0-9.]+)f\s*;", ino_text)
+            self.assertIsNotNone(m, f"Missing {name} in firmware")
+            return float(m.group(1))
+
+        self.assertAlmostEqual(fw_float("VOLT_R1_KOHM"), A6_PCB_PROFILE["volt_divider_r1_kohm"])
+        self.assertAlmostEqual(fw_float("VOLT_R2_KOHM"), A6_PCB_PROFILE["volt_divider_r2_kohm"])
+        self.assertAlmostEqual(fw_float("WATER_R34_KOHM"), A6_PCB_PROFILE["water_r34_kohm"])
+        self.assertAlmostEqual(fw_float("WATER_POT_KOHM"), A6_PCB_PROFILE["water_pot_kohm"])
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ import serial
 import serial.tools.list_ports
 
 from .fault_detector import FaultDetector
-from .protocol import encode_command, get_default_thresholds, parse_telemetry_line
+from .protocol import A6_PCB_PROFILE, encode_command, get_default_thresholds, parse_telemetry_line
 from .simulator import ShipSimulator
 
 
@@ -257,6 +257,7 @@ class TelemetryManager:
                 "wifi_remote": self.wifi_remote_addr[0] if self.wifi_remote_addr else None,
                 "local_ips": self.get_local_ips(),
                 "channels": get_default_thresholds(),
+                "pcb_profile": A6_PCB_PROFILE,
                 "latest": self._latest_frame,
             }
 
@@ -338,7 +339,7 @@ class TelemetryManager:
         else:
             subsystems["rudder_actual"] = merged_act.get("rudder_angle", subsystems.get("rudder_actual", 0.0))
 
-        return {
+        fused: Dict[str, Any] = {
             **sim_frame,
             "ts": hw_frame.get("ts", sim_frame.get("ts")),
             "sensors": merged_sensors,
@@ -346,6 +347,13 @@ class TelemetryManager:
             "subsystems": subsystems,
             "hw_alarm_active": bool(hw_frame.get("alarm_active", False)),
         }
+        if hw_frame.get("board_rev") is not None:
+            fused["hw_board_rev"] = hw_frame["board_rev"]
+        if hw_frame.get("battery_cells") is not None:
+            fused["hw_battery_cells"] = hw_frame["battery_cells"]
+        if hw_frame.get("battery_present") is not None:
+            fused["hw_battery_present"] = bool(hw_frame["battery_present"])
+        return fused
 
     _OLED_FAULT_MAP = {
         "COOLING_LOW_FLOW": "COOLING LOW FLOW",

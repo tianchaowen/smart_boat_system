@@ -16,7 +16,7 @@ from collections import deque
 from dataclasses import dataclass, asdict
 from typing import Any, Deque, Dict, List, Optional
 
-from .protocol import ChannelSpec, DEFAULT_CHANNELS
+from .protocol import BATTERY_2S_VOLTAGE_THRESHOLDS, ChannelSpec, DEFAULT_CHANNELS
 
 
 @dataclass
@@ -354,14 +354,16 @@ class FaultDetector:
 
             status = "normal"
 
-            # 支持 2S (7.4V + DRV8833 <=10.8V) 与 3S (12V) 自适应阈值
+            # 支持 A6 载板 2S (7.4V, DRV8833 <=10.8V, TPS56339 EN UVLO ~6.7V) 与 3S (12V) 自适应阈值
             warn_low = spec.warn_low
             crit_low = spec.crit_low
             warn_high = spec.warn_high
             crit_high = spec.crit_high
             if ch == "voltage" and frame and frame.get("battery_cells") == 2:
-                warn_low, crit_low = 7.0, 6.6
-                warn_high, crit_high = 8.6, 10.5
+                warn_low = BATTERY_2S_VOLTAGE_THRESHOLDS["warn_low"]
+                crit_low = BATTERY_2S_VOLTAGE_THRESHOLDS["crit_low"]
+                warn_high = BATTERY_2S_VOLTAGE_THRESHOLDS["warn_high"]
+                crit_high = BATTERY_2S_VOLTAGE_THRESHOLDS["crit_high"]
 
             # 2. 越限报警检查（严重越限优先于预警越限）
             if crit_high is not None and val > crit_high:
