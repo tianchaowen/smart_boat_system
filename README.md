@@ -1,6 +1,6 @@
 # 船舶多系统数字孪生控制与故障监测报警平台
 
-面向《自动控制原理 / 自动控制系统设计实践》开发的**微型智能船体三路 PID 控制、多系统故障监测与网页 3D 数字孪生平台**，配套最新 **Smart Boat A6 最终装配版载板**（`100 × 100 mm` 双路独立 5V 供电）与历史 **ESP32-S3 Carrier PCB v3.0 / 240 mm 一体 3D 打印船壳 v3.2**。
+面向《自动控制原理 / 自动控制系统设计实践》开发的**微型智能船体三路 PID 控制、多系统故障监测与网页 3D 数字孪生平台**，配套最新 **Smart Boat A6 最终装配版载板**（`100 × 100 mm` 双路独立 5V 供电）与历史 **ESP32-S3 Carrier PCB A v3.0、B v3.1 / 240 mm 一体 3D 打印船壳 v3.2**。
 
 [**打开 v3.2 交互装配手册**](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html?v=3.2) · [播放 52 秒安装视频](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.mp4?v=3.2) · [查看安装剖面图](hardware/boat_hull_3d/assembly_v3.pdf)
 
@@ -28,10 +28,10 @@
 4. **双下位机固件支持**
    - **ESP32-S3-N16R8（Wi-Fi UDP + 串口双模，适配 Smart Boat A6 最终装配版）**：[`firmware/ship_mcu_controller/ship_mcu_controller.ino`](firmware/ship_mcu_controller/ship_mcu_controller.ino)（配套指南 [`docs/HARDWARE_GUIDE.md`](docs/HARDWARE_GUIDE.md)，已适配 `10k/1.8k` 隔离开关电池分压、`22k+W103` 水位 ADC 校准、50Hz 硬件 LEDC 舵机 PWM、NVS 参数持久化、3s 断联急停、MPU6050 I2C 恢复与保护及 DS18B20 CRC-8 校验）
    - **STM32F103C8T6（Keil5 单文件版，主推桌面联调）**：[`firmware/stm32f103_keil/main.c`](firmware/stm32f103_keil/main.c)（配套指南 [`docs/STM32_KEIL_GUIDE.md`](docs/STM32_KEIL_GUIDE.md)，已同步 `±34°` 转向限位）
-5. **完整开源硬件（A6 载板 + A6 专用宽体船壳与无孔压板 + 历史 v3.0/v3.2）**
+5. **完整开源硬件（A6 载板 + A6 专用宽体船壳与无孔压板 + 历史载板 A v3.0、B v3.1 与船模 v3.2）**
    - **最新主推 · Smart Boat A6 最终装配版**：[`hardware/A6_最终版/`](hardware/A6_%E6%9C%80%E7%BB%88%E7%89%88/%E5%85%88%E8%AF%BB%E6%88%91.md)（`100 × 100 mm` 无安装孔，含 Gerber/SMT BOM/81 器件清单/引脚网络；**仅限 2S 7.4V 锂电池**）。
    - **A6 专用宽体船壳与无孔载板固定结构**：[`hardware/boat_hull_3d/A6_HULL.md`](hardware/boat_hull_3d/A6_HULL.md)（`240 × 160 × 65 mm` 宽体船壳 + 4 组避让 421 焊盘的机内承托台与平打无孔压板 `pcb_a6_clamp.stl` + `pcb_fit_jig_a6.stl` 试装框 + `check_fit_a6.py` 全行程零干涉校验，100% 复用 v3.1 船艉转向与 v3.2 船艏减摇鳍附件）。
-   - **历史归档 · 载板 PCB v3.0 方案 A/B & 3D 船模 v3.2**：[`hardware/esp32_carrier_pcb/`](hardware/esp32_carrier_pcb/README.md)、[`hardware/esp32_carrier_pcb_smt/`](hardware/esp32_carrier_pcb_smt/README.md) 与 [`hardware/boat_hull_3d/`](hardware/boat_hull_3d/README.md)。
+   - **历史四孔载板（100 × 80 mm）**：[方案 A v3.0 全直插](hardware/esp32_carrier_pcb/README.md) · [方案 B v3.1 混装，支持外接 UBEC](hardware/esp32_carrier_pcb_smt/README.md) · [方案 B v3.0 归档](hardware/esp32_carrier_pcb_smt/archive-v3.0/README.md) · [3D 船模 v3.2](hardware/boat_hull_3d/README.md)。
 
 ---
 

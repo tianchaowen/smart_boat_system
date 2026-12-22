@@ -3,3 +3,5 @@
 *.zip binary
 *.csv -text whitespace=cr-at-eol
 *.kicad_pro text eol=lf
+
+*.eprj2 binary
