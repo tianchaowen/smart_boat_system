@@ -257,12 +257,45 @@ function playAlarmBeep(severity) {
 }
 
 // ================= 4. 主渲染 =================
+let buzzerMuted = null;
+let buzzerPending = null;
+let buzzerTimer;
+function renderBuzzer() {
+  const btn = $("buzzerBtn");
+  btn.disabled = typeof buzzerMuted !== "boolean" || buzzerPending !== null;
+  btn.textContent = buzzerPending !== null ? "等待板端确认…" :
+    buzzerMuted ? "🔕 已静音 · 恢复蜂鸣器" : "静音蜂鸣器";
+  btn.classList.toggle("btn-warning", buzzerMuted === true);
+  btn.classList.toggle("btn-secondary", buzzerMuted !== true);
+  btn.title = typeof buzzerMuted === "boolean" ?
+    "仅控制板载蜂鸣器，静音持续至手动恢复或开发板重启" : "等待支持静音的 A6 硬件连接";
+}
+
+function renderStuckToggle(ignored) {
+  const btn = $("ignoreStuckBtn");
+  btn.setAttribute("aria-pressed", String(ignored));
+  btn.textContent = ignored ? "测试中 · 恢复卡死检测" : "忽略数据卡死";
+  btn.classList.toggle("btn-warning", ignored);
+  btn.classList.toggle("btn-secondary", !ignored);
+  btn.disabled = false;
+}
+
 function updateDashboard(frame) {
+  buzzerMuted = frame.buzzer_muted;
+  if (buzzerPending !== null && buzzerPending === buzzerMuted) {
+    clearTimeout(buzzerTimer);
+    buzzerPending = null;
+    toast(buzzerMuted ? "板载蜂鸣器已静音，报警仍有效" : "板载蜂鸣器已恢复");
+  }
+  renderBuzzer();
   frameCount++;
   const sensors = frame.sensors || {};
   const act = frame.actuators || {};
   const sub = frame.subsystems || {};
   const diag = frame.diagnostics || {};
+  if (typeof diag.ignore_stuck === "boolean" && !$("ignoreStuckBtn").dataset.pending) {
+    renderStuckToggle(diag.ignore_stuck);
+  }
   const chStatus = diag.channel_status || {};
   const summary = diag.summary || { overall: "normal", unacked_count: 0, active_count: 0 };
   const activeAlarms = diag.active_alarms || [];
@@ -274,6 +307,7 @@ function updateDashboard(frame) {
   renderSubsystems(frame, sensors, act, sub, diag, activeAlarms);
   if (!wavePaused) drawWaveform();
   latestScenarioLog = frame.scenario_log || [];
+  renderIgnored(diag.ignored_alarms || []);
   renderAlarms(diag.alarm_log || []);
   renderScenarioLog();
 }
@@ -782,6 +816,34 @@ function channelLabel(r) {
   return CHANNEL_DISPLAY[r.channel] || r.channel_name || r.channel;
 }
 
+let ignoredIds = [];
+let restoringAlarms = false;
+
+function renderRestoreButton() {
+  const btn = $("restoreAlarmsBtn");
+  btn.disabled = restoringAlarms || !ignoredIds.length;
+  btn.textContent = restoringAlarms ? "恢复中…" : `恢复全部报警（${ignoredIds.length}）`;
+}
+
+function renderIgnored(items) {
+  const box = $("ignoredAlarms");
+  const signature = items.map(r => r.id).join(",");
+  if (box.dataset.signature === signature) return;
+  box.dataset.signature = signature;
+  ignoredIds = items.map(r => r.id);
+  renderRestoreButton();
+  box.replaceChildren();
+  if (!items.length) return;
+  box.append("已忽略 " + items.length + " 项");
+  for (const r of items) {
+    const button = document.createElement("button");
+    button.className = "btn btn-secondary btn-sm";
+    button.textContent = "恢复 · " + channelLabel(r) + " / " + (FAULT_TYPE_NAMES[r.fault_type] || r.fault_type);
+    button.onclick = () => postJson("/api/alarms/restore", { id: r.id }, "已恢复该项报警检测");
+    box.append(button);
+  }
+}
+
 function renderAlarms(logs) {
   latestAlarmLog = logs;
   const filtered = logs.filter((r) => {
@@ -807,8 +869,8 @@ function renderAlarms(logs) {
       const stateHtml = r.active
         ? r.acknowledged
           ? '<span style="color:#fbbf24">激活 (已确认)</span>'
-          : `<button class="btn btn-warning btn-sm" data-ack="${r.id}">确认</button>`
-        : '<span style="color:#64748b">已恢复</span>';
+          : `<button class="btn btn-warning btn-sm" data-ack="${r.id}">${r.channel === "safety" ? "确认" : "确认并忽略"}</button>`
+        : (r.acknowledged ? "已确认" : "已恢复");
       return `<tr class="${r.active ? "row-active" : ""}">
           <td>${r.id}</td><td>${t}</td><td>${channelLabel(r)}</td>
           <td>${FAULT_TYPE_NAMES[r.fault_type] || r.fault_type}</td>
@@ -1163,9 +1225,52 @@ function bindEvents() {
     }
   });
 
+  $("restoreAlarmsBtn").addEventListener("click", async () => {
+    if (restoringAlarms || !ignoredIds.length) return;
+    restoringAlarms = true;
+    renderRestoreButton();
+    try {
+      const results = await Promise.all(ignoredIds.map(id => postJson("/api/alarms/restore", { id })));
+      const count = results.filter(result => result.ok).length;
+      if (count === results.length) toast(`已恢复 ${count} 项报警检测`);
+      else toast("部分报警未能恢复，请检查已忽略列表", true);
+    } finally {
+      restoringAlarms = false;
+      renderRestoreButton();
+    }
+  });
+
+  $("ignoreStuckBtn").addEventListener("click", async (event) => {
+    const btn = event.currentTarget;
+    const enabled = btn.getAttribute("aria-pressed") !== "true";
+    btn.dataset.pending = "1";
+    btn.disabled = true;
+    const result = await postJson("/api/alarms/ignore_stuck", { enabled },
+      enabled ? "已忽略数据卡死，其他检测继续运行" : "已恢复数据卡死检测");
+    delete btn.dataset.pending;
+    renderStuckToggle(result.ok ? result.ignore_stuck : !enabled);
+  });
+
+  $("buzzerBtn").addEventListener("click", async () => {
+    const muted = !buzzerMuted;
+    buzzerPending = muted;
+    renderBuzzer();
+    buzzerTimer = setTimeout(() => {
+      if (buzzerPending !== muted) return;
+      buzzerPending = null;
+      renderBuzzer();
+      toast("未收到蜂鸣器状态确认，请检查连接", true);
+    }, 3000);
+    const result = await postJson("/api/buzzer", { muted });
+    if (!result.ok && buzzerPending === muted) {
+      clearTimeout(buzzerTimer);
+      buzzerPending = null;
+      renderBuzzer();
+    }
+  });
   $("soundToggleBtn").addEventListener("click", (e) => {
     soundEnabled = !soundEnabled;
-    e.target.textContent = soundEnabled ? "🔔 报警音: 开" : "🔕 报警音: 关";
+    e.target.textContent = soundEnabled ? "🔔 网页音: 开" : "🔕 网页音: 关";
   });
 
   $("ackAllBtn").addEventListener("click", () => postJson("/api/alarms/ack", {}, "已确认全部报警"));
@@ -1239,7 +1344,7 @@ function bindEvents() {
 
   $("alarmTableBody").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-ack]");
-    if (btn) postJson("/api/alarms/ack", { id: btn.dataset.ack });
+    if (btn) postJson("/api/alarms/ack", { id: btn.dataset.ack }, "已确认该项报警");
   });
 
   $("alarmFilter").addEventListener("click", (e) => {

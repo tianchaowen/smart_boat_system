@@ -89,9 +89,17 @@ const uint32_t MOTOR_PWM_MAX_DUTY = (1UL << MOTOR_PWM_RES_BITS) - 1UL;
   #include <WiFi.h>
   #include <WiFiUdp.h>
 
+  #if __has_include(<boat_wifi.h>)
+    #include <boat_wifi.h>
+    const char* WIFI_SSID = BOAT_SSID;
+    const char* WIFI_PASSWORD = BOAT_PASSWORD;
+    const char* PC_HOST_IP = BOAT_HOST;
+  #else
   const char* WIFI_SSID     = "YOUR_WIFI_SSID";      // 修改为你的路由器或手机热点名称
   const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";  // 修改为 Wi-Fi 密码
   const char* PC_HOST_IP    = "192.168.1.100";       // 修改为电脑上位机所在局域网 IP
+  #endif
+  uint32_t udpHeartbeats = 0;
   const uint16_t PC_UDP_PORT    = 8888;              // 上位机 UDP 监听端口
   const uint16_t LOCAL_UDP_PORT = 8889;              // 单片机本地接收端口
 
@@ -138,6 +146,8 @@ bool ds18b20Online  = false;
 uint8_t ds18b20FailCount = 0;
 
 // ================= 辅助工具 =================
+struct ServoCal;  // Required before Arduino generates function prototypes.
+
 float constrainFloat(float v, float lo, float hi) {
   if (v < lo) return lo;
   if (v > hi) return hi;
@@ -261,6 +271,7 @@ uint16_t rudderPulseUs = 1500;
 uint16_t finPulseUs    = 1500;
 float motorPwm         = 0.0f;
 
+bool buzzerMuted = false;  // Volatile setting, reset on reboot.
 bool  remoteAlarm   = false;
 bool  localAlarm    = false;
 String localFaultMsg  = "NONE";
@@ -936,7 +947,7 @@ void checkLocalAlarms() {
   localFaultMsg = reason;
 
   localAlarm = fault || remoteAlarm;
-  digitalWrite(PIN_BUZZER, localAlarm ? HIGH : LOW);
+  digitalWrite(PIN_BUZZER, localAlarm && !buzzerMuted ? HIGH : LOW);
   digitalWrite(PIN_LED_ALARM, localAlarm ? HIGH : LOW);
   digitalWrite(PIN_LED_OK, localAlarm ? LOW : HIGH);
 }
@@ -967,6 +978,11 @@ bool extractJsonBool(const String& json, const String& key, bool fallback) {
 }
 
 void handleCommand(const String& line) {
+  if (line.indexOf("\"set_buzzer\"") >= 0) {
+    buzzerMuted = extractJsonBool(line, "muted", buzzerMuted);
+    digitalWrite(PIN_BUZZER, localAlarm && !buzzerMuted ? HIGH : LOW);
+    return;
+  }
   // 任何合法指令均刷新通信看门狗
   lastHostLinkMs = millis();
   hostLinkSeen   = true;
@@ -1090,6 +1106,10 @@ String buildTelemetryJson() {
   String json = "{\"type\":\"telemetry\",\"ts\":";
   json += String(millis());
   json += ",\"board_rev\":\"" PCB_REVISION "\"";
+#if defined(ESP32) && USE_WIFI
+  json += ",\"udp_heartbeats\":" + String(udpHeartbeats);
+  json += ",\"wifi_ip\":\"" + WiFi.localIP().toString() + "\"";
+#endif
   json += ",\"sensors\":{\"heading\":" + String(curHeading, 2);
   json += ",\"roll\":" + rollStr;
   json += ",\"pitch\":" + pitchStr;
@@ -1125,6 +1145,7 @@ String buildTelemetryJson() {
   json += ",\"reversed\":" + String(finCal.reversed ? "true" : "false");
   json += "},\"saved\":" + String(configSavedFlag ? "true" : "false");
   json += "},\"battery_cells\":2,\"battery_present\":" + String(batteryPresent ? "true" : "false");
+  json += ",\"buzzer_muted\":" + String(buzzerMuted ? "true" : "false");
   json += ",\"alarm_active\":" + String(localAlarm ? "true" : "false") + "}";
   return json;
 }
@@ -1207,15 +1228,8 @@ void setup() {
 
 #if defined(ESP32) && USE_WIFI
   WiFi.mode(WIFI_STA);
+  WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  unsigned long wifiStart = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - wifiStart < 8000) {
-    delay(250);
-  }
-  if (WiFi.status() == WL_CONNECTED) {
-    wifiConnected = true;
-    udp.begin(LOCAL_UDP_PORT);
-  }
 #endif
 
   lastControlMs = millis();
@@ -1236,10 +1250,22 @@ void loop() {
   }
 
 #if defined(ESP32) && USE_WIFI
-  int pktSize = udp.parsePacket();
-  if (pktSize > 0) {
+  static unsigned long lastWifiRetry = millis();
+  if (WiFi.status() != WL_CONNECTED) {
+    if (wifiConnected) udp.stop();
+    wifiConnected = false;
+    if (millis() - lastWifiRetry >= 15000) {
+      lastWifiRetry = millis();
+      WiFi.reconnect();
+    }
+  } else if (!wifiConnected) {
+    wifiConnected = udp.begin(LOCAL_UDP_PORT);
+  }
+  int pktSize = wifiConnected ? udp.parsePacket() : 0;
+  if (pktSize > 0 && udp.remoteIP().toString() == PC_HOST_IP) {
     String udpCmd = udp.readStringUntil('\n');
     udpCmd.trim();
+    if (udpCmd.indexOf("\"heartbeat\"") >= 0) ++udpHeartbeats;
     if (udpCmd.length() > 0) handleCommand(udpCmd);
   }
 #endif

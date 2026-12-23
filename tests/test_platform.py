@@ -118,6 +118,74 @@ class TestShipControlPlatform(unittest.TestCase):
         res = client.post("/api/fault/clear")
         self.assertEqual(res.status_code, 200)
 
+    def test_ack_ignore_and_restore(self) -> None:
+        from unittest.mock import patch
+        client = app.test_client()
+        det = FaultDetector()
+        values = dict(heading=90, roll=0, pitch=0, rpm=0, temp=28, water_level=44, voltage=7.5)
+        det.evaluate(values)
+        rec = det.active_alarms["water_level:WARN_HIGH"]
+        with patch.object(manager, "detector", det):
+            ack = "/api/alarms/ack"
+            self.assertEqual(client.post(ack, json={"id": rec.id}).status_code, 200)
+            self.assertFalse(rec.active)
+            self.assertTrue(rec.acknowledged)
+            det.evaluate(dict(values, water_level=2))
+            result = det.evaluate(values)
+            self.assertNotIn("water_level:WARN_HIGH", det.active_alarms)
+            self.assertEqual(result["ignored_alarms"][0]["id"], rec.id)
+            det.evaluate(dict(values, water_level=None))
+            self.assertIn("water_level:DISCONNECT", det.active_alarms)
+            det.clear_log()
+            self.assertEqual(client.post("/api/alarms/restore", json={"id": rec.id}).status_code, 200)
+            det.evaluate(values)
+            self.assertIn("water_level:WARN_HIGH", det.active_alarms)
+
+    def test_ack_all_and_escalation(self) -> None:
+        det = FaultDetector()
+        for ch in ("cooling", "temp"):
+            det._raise_alarm(ch, "HIGH", "warning", ch, 1, 0)
+        det._raise_alarm("safety", "LINK_LOST", "critical", "lost", 0, 0)
+        self.assertEqual(det.acknowledge_all(), 3)
+        self.assertEqual(set(det.active_alarms), {"safety:LINK_LOST"})
+        det._raise_alarm("cooling", "HIGH", "critical", "hot", 2, 1)
+        self.assertIn("cooling:HIGH", det.active_alarms)
+        self.assertEqual(set(det.ignored_alarms), {"temp:HIGH"})
+
+    def test_ignore_stuck(self) -> None:
+        from unittest.mock import patch
+        client = app.test_client()
+        det = FaultDetector(stuck_window=3)
+        values = dict(heading=90, roll=0, pitch=0, rpm=0, temp=28, water_level=44, voltage=7.5)
+        url = "/api/alarms/ignore_stuck"
+        with patch.object(manager, "detector", det):
+            for _ in range(3):
+                det.evaluate(values)
+            self.assertIn("temp:STUCK", det.active_alarms)
+            self.assertEqual(client.post(url, json={"enabled": "false"}).status_code, 400)
+            self.assertTrue(client.post(url, json={"enabled": True}).json["ignore_stuck"])
+            result = det.evaluate(dict(values, pitch=None))
+            self.assertTrue(result["ignore_stuck"])
+            self.assertFalse(any(a["fault_type"] == "STUCK" for a in result["active_alarms"]))
+            self.assertTrue(any(a["fault_type"] == "STUCK" for a in result["alarm_log"]))
+            self.assertIn("pitch:DISCONNECT", det.active_alarms)
+            self.assertIn("water_level:WARN_HIGH", det.active_alarms)
+            self.assertFalse(client.post(url, json={"enabled": False}).json["ignore_stuck"])
+            det.evaluate(values)
+            self.assertIn("temp:STUCK", det.active_alarms)
+
+    def test_buzzer_command(self) -> None:
+        from unittest.mock import patch
+        client = app.test_client()
+        self.assertEqual(client.post("/api/buzzer", json={"muted": "false"}).status_code, 400)
+        with patch.object(manager, "_send_hardware_cmd") as send, patch.object(manager, "mode", "wifi"), patch.object(manager, "wifi_remote_addr", ("127.0.0.1", 8889)), patch.object(manager, "udp_socket"), patch.object(manager, "_latest_frame", {}):
+            self.assertEqual(client.post("/api/buzzer", json={"muted": True}).status_code, 409)
+            send.assert_not_called()
+            manager._latest_frame["buzzer_muted"] = False
+            for muted in (True, False):
+                self.assertEqual(client.post("/api/buzzer", json={"muted": muted}).status_code, 200)
+                send.assert_called_with(encode_command("set_buzzer", muted=muted))
+
     def test_wifi_udp_mode(self) -> None:
         client = app.test_client()
         # 使用随机高端口避免冲突

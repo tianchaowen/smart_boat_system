@@ -40,6 +40,7 @@ class FaultDetector:
         self.specs: Dict[str, ChannelSpec] = {
             k: ChannelSpec(**asdict(v)) for k, v in DEFAULT_CHANNELS.items()
         }
+        self.ignore_stuck = False
         self.stuck_window = stuck_window
         self.drift_window = drift_window
 
@@ -48,6 +49,7 @@ class FaultDetector:
         }
         self.active_alarms: Dict[str, AlarmRecord] = {}
         self.alarm_log: Deque[AlarmRecord] = deque(maxlen=200)
+        self.ignored_alarms: Dict[str, AlarmRecord] = {}
         self._alarm_seq = 0
 
         # 多系统联合诊断与分步状态机状态
@@ -85,8 +87,15 @@ class FaultDetector:
         now: float,
     ) -> None:
         alarm_key = f"{channel}:{fault_type}"
+        ignored = self.ignored_alarms.get(alarm_key)
+        if ignored:
+            if ignored.severity == "critical" or severity != "critical":
+                return
+            # A warning must not hide a later escalation.
+            del self.ignored_alarms[alarm_key]
         if alarm_key in self.active_alarms:
             # 更新当前值、文案与时间，不重复刷屏日志
+            self.active_alarms[alarm_key].severity = severity
             self.active_alarms[alarm_key].value = value
             self.active_alarms[alarm_key].message = message
             return
@@ -119,18 +128,29 @@ class FaultDetector:
         if rec is not None:
             rec.active = False
 
+    def _acknowledge(self, key: str, rec: AlarmRecord) -> None:
+        rec.acknowledged = True
+        if rec.channel != "safety":
+            self.ignored_alarms[key] = rec
+            self._clear_alarm(rec.channel, rec.fault_type)
+
     def acknowledge_all(self) -> int:
-        count = 0
-        for rec in self.active_alarms.values():
-            if not rec.acknowledged:
-                rec.acknowledged = True
-                count += 1
-        return count
+        pending = [(k, r) for k, r in self.active_alarms.items() if not r.acknowledged]
+        for key, rec in pending:
+            self._acknowledge(key, rec)
+        return len(pending)
 
     def acknowledge_one(self, alarm_id: str) -> bool:
-        for rec in self.active_alarms.values():
+        for key, rec in list(self.active_alarms.items()):
             if rec.id == alarm_id:
-                rec.acknowledged = True
+                self._acknowledge(key, rec)
+                return True
+        return False
+
+    def restore_alarm(self, alarm_id: str) -> bool:
+        for key, rec in list(self.ignored_alarms.items()):
+            if rec.id == alarm_id:
+                del self.ignored_alarms[key]
                 return True
         return False
 
@@ -318,6 +338,12 @@ class FaultDetector:
                 self._clear_alarm("rudder", "RUDDER_HYD_WEAK")
                 self.rudder_state = "正常"
 
+    def set_ignore_stuck(self, enabled: bool) -> None:
+        self.ignore_stuck = enabled
+        if enabled:
+            for channel in self.specs:
+                self._clear_alarm(channel, "STUCK")
+
     def evaluate(
         self,
         sensors: Dict[str, Optional[float]],
@@ -421,7 +447,7 @@ class FaultDetector:
                     self._clear_alarm(ch, "SPIKE")
 
             # 4. 传感器卡死检测
-            if len(prev_vals) >= self.stuck_window - 1:
+            if not self.ignore_stuck and len(prev_vals) >= self.stuck_window - 1:
                 recent = prev_vals[-(self.stuck_window - 1):] + [val]
                 span = max(recent) - min(recent)
                 is_zero_steady = spec.allow_steady_zero and abs(val) < 1e-3
@@ -460,11 +486,18 @@ class FaultDetector:
             self._evaluate_subsystems(frame, dt, now)
             self._evaluate_safety(frame, sensors, now)
 
+        for channel in {r.channel for r in self.ignored_alarms.values()}:
+            if channel in channel_status:
+                levels = {r.severity for r in self.active_alarms.values() if r.channel == channel}
+                channel_status[channel] = "critical" if "critical" in levels else ("warning" if levels else "normal")
+
         has_critical = any(r.severity == "critical" for r in self.active_alarms.values())
         has_warning = any(r.severity == "warning" for r in self.active_alarms.values())
         unacked = sum(1 for r in self.active_alarms.values() if not r.acknowledged)
 
         return {
+            "ignored_alarms": [asdict(r) for r in self.ignored_alarms.values()],
+            "ignore_stuck": self.ignore_stuck,
             "channel_status": channel_status,
             "active_alarms": [asdict(r) for r in self.active_alarms.values()],
             "alarm_log": [asdict(r) for r in list(self.alarm_log)[:60]],

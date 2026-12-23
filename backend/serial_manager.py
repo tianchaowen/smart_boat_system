@@ -243,6 +243,30 @@ class TelemetryManager:
             # 下位机本地接收端口默认为 8889，也可直接回发至来源端口
             self.udp_socket.sendto(raw_bytes, (self.wifi_remote_addr[0], 8889))
 
+    def acknowledge_alarms(self, alarm_id: Optional[str]) -> int:
+        with self._lock:
+            if alarm_id is None:
+                return self.detector.acknowledge_all()
+            return int(self.detector.acknowledge_one(alarm_id))
+
+    def restore_alarm(self, alarm_id: str) -> bool:
+        with self._lock:
+            return self.detector.restore_alarm(alarm_id)
+
+    def set_ignore_stuck(self, enabled: bool) -> None:
+        with self._lock:
+            self.detector.set_ignore_stuck(enabled)
+
+    def set_buzzer_muted(self, muted: bool) -> None:
+        with self._lock:
+            if self.mode == "sim" or not isinstance(self._latest_frame.get("buzzer_muted"), bool):
+                raise ValueError("请连接支持蜂鸣器控制的 A6 固件")
+            if self.mode == "wifi" and not (self.udp_socket and self.wifi_remote_addr):
+                raise ValueError("Wi-Fi 未连接")
+            if self.mode == "serial" and not (self.serial_port and self.serial_port.is_open):
+                raise ValueError("串口未连接")
+            self._send_hardware_cmd(encode_command("set_buzzer", muted=muted))
+
     def send_heartbeat(self) -> None:
         """向硬件下发通信看门狗心跳包（防止 3s 断联急停误触发）。"""
         with self._lock:
@@ -759,6 +783,7 @@ class TelemetryManager:
         while self._running:
             frame: Optional[Dict[str, Any]] = None
             sim_frame: Optional[Dict[str, Any]] = None
+            hw_frame = None
             with self._lock:
                 now = time.time()
                 self._maybe_send_heartbeat_unlocked(now)
@@ -766,7 +791,6 @@ class TelemetryManager:
                     frame = self.simulator.step()
                     sim_frame = frame
                 elif self.mode == "serial" and self.serial_port and self.serial_port.is_open:
-                    hw_frame: Optional[Dict[str, Any]] = None
                     try:
                         raw = self.serial_port.readline().decode("utf-8", errors="ignore")
                         parsed = parse_telemetry_line(raw)
@@ -830,6 +854,7 @@ class TelemetryManager:
                         "port": self.port_name,
                         "wifi_port": self.udp_listen_port,
                         "wifi_remote": self.wifi_remote_addr[0] if self.wifi_remote_addr else None,
+                        "buzzer_muted": (hw_frame or {}).get("buzzer_muted"),
                         "diagnostics": diag,
                         "server_time": time.time(),
                     }

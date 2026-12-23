@@ -39,7 +39,10 @@
         <button class="seg" data-linkage="sim_master" title="方案 B 仿真主控硬件：全仿真演练驱动实物声光报警与舵机/马达">B·仿真主控</button>
       </div>
       <button class="btn btn-warning btn-sm" id="topRandomEventBtn" title="随机触发一次航行故障或事故">🎲 随机事件</button>
-      <button class="btn btn-secondary btn-sm" id="soundToggleBtn">🔔 报警音: 开</button>
+      <button class="btn btn-secondary btn-sm" id="soundToggleBtn">🔔 网页音: 开</button>
+      <button class="btn btn-secondary btn-sm" id="buzzerBtn" disabled title="仅控制 A6 板载蜂鸣器，重启后恢复鸣响功能">静音蜂鸣器</button>
+      <button class="btn btn-secondary btn-sm" id="ignoreStuckBtn" disabled aria-pressed="false" title="台架测试时忽略所有传感器的数值卡死报警。断线、越限及安全保护仍有效。">忽略数据卡死</button>
+      <button class="btn btn-secondary btn-sm" id="restoreAlarmsBtn" disabled title="恢复所有通过确认忽略的报警，保留卡死检测和蜂鸣器设置">恢复全部报警（0）</button>
     </div>
 
     <nav class="section-nav">
@@ -57,7 +60,7 @@
   <div class="alarm-banner hidden" id="alarmBanner">
     <span class="alarm-banner-icon">⚠</span>
     <span class="alarm-banner-text" id="alarmBannerText">--</span>
-    <button class="btn btn-warning btn-sm" id="ackAllBtn">确认全部报警 (<span id="unackedCount">0</span>)</button>
+    <button class="btn btn-warning btn-sm" id="ackAllBtn">确认全部并忽略重复报警 (<span id="unackedCount">0</span>)</button>
   </div>
 
   <main class="dashboard">
@@ -473,6 +476,8 @@
           <button class="btn btn-secondary btn-sm" id="clearLogBtn">清空历史</button>
         </div>
       </div>
+      <p>确认后忽略同一通道的同类报警，直到手动恢复或服务重启。安全联锁报警仅确认，预警升级为严重时会重新提示。</p>
+      <div class="alarm-actions" id="ignoredAlarms"></div>
       <div class="table-wrap">
         <table class="alarm-table">
           <thead>
@@ -491,6 +496,6 @@
   <div class="toast" id="toast"></div>
 
   <script src="boat3d.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

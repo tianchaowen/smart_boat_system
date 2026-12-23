@@ -12,3 +12,8 @@ smart_boat_system.zip
 *.log
 .DS_Store
 Thumbs.db
+
+# PlatformIO
+.pio/
+
+/include/boat_wifi.h

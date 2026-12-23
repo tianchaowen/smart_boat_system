@@ -276,15 +276,46 @@ def update_threshold() -> Any:
         return jsonify({"ok": False, "error": str(exc)}), 404
 
 
+@app.post("/api/alarms/ignore_stuck")
+def ignore_stuck() -> Any:
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or not isinstance(body.get("enabled"), bool):
+        return jsonify(ok=False, error="enabled 必须是布尔值"), 400
+    manager.set_ignore_stuck(body["enabled"])
+    return jsonify(ok=True, ignore_stuck=body["enabled"])
+
+
+@app.post("/api/buzzer")
+def set_buzzer() -> Any:
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or not isinstance(body.get("muted"), bool):
+        return jsonify(ok=False, error="muted 必须是布尔值"), 400
+    try:
+        manager.set_buzzer_muted(body["muted"])
+    except (ValueError, OSError) as exc:
+        return jsonify(ok=False, error=str(exc)), 409
+    return jsonify(ok=True)
+
+
 @app.route("/api/alarms/ack", methods=["POST"])
 def ack_alarms() -> Any:
-    body = request.get_json(force=True, silent=True) or {}
-    alarm_id = body.get("id")
-    if alarm_id:
-        ok = manager.detector.acknowledge_one(alarm_id)
-        return jsonify({"ok": ok})
-    count = manager.detector.acknowledge_all()
-    return jsonify({"ok": True, "acked": count})
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or ("id" in body and not isinstance(body["id"], str)):
+        return jsonify(ok=False, error="无效的报警请求"), 400
+    count = manager.acknowledge_alarms(body.get("id"))
+    if "id" in body and not count:
+        return jsonify(ok=False, error="该报警已恢复或已处理"), 409
+    return jsonify(ok=True, acked=count)
+
+
+@app.post("/api/alarms/restore")
+def restore_alarm() -> Any:
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or not isinstance(body.get("id"), str):
+        return jsonify(ok=False, error="缺少报警 ID"), 400
+    if not manager.restore_alarm(body["id"]):
+        return jsonify(ok=False, error="该项已恢复检测"), 409
+    return jsonify(ok=True)
 
 
 @app.route("/api/alarms/clear_log", methods=["POST"])
