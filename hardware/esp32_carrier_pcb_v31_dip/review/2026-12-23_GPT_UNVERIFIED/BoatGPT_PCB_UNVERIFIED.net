@@ -1,0 +1,3771 @@
+PROTEL NETLIST 2.0
+[
+DESIGNATOR
+J_FIN
+FOOTPRINT
+HDR-TH_3P-P2.54-V-M
+PARTTYPE
+HDR-M_2.54_1x3P
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+HDR-TH_3P-P2.54-V-M
+Designator
+J_FIN
+Name
+Header_1x03_M
+Add into BOM
+yes
+3D Model Title
+HDR-TH_3P-P2.54-M-LI-1X3P
+Supplier Part
+C2937625
+Supplier Footprint
+插件
+Description
+
+Unique ID
+gge1
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I16
+Manufacturer
+
+Manufacturer Part
+
+Supplier
+
+Device
+HDR-M_2.54_1x3P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+J_RUDDER
+FOOTPRINT
+HDR-TH_3P-P2.54-V-M
+PARTTYPE
+HDR-M_2.54_1x3P
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+HDR-TH_3P-P2.54-V-M
+Designator
+J_RUDDER
+Name
+Header_1x03_M
+Add into BOM
+yes
+3D Model Title
+HDR-TH_3P-P2.54-M-LI-1X3P
+Supplier Part
+C2937625
+Supplier Footprint
+插件
+Description
+
+Unique ID
+gge2
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I17
+Manufacturer
+
+Manufacturer Part
+
+Supplier
+
+Device
+HDR-M_2.54_1x3P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+J_TEMP
+FOOTPRINT
+HDR-TH_3P-P2.54-V-M
+PARTTYPE
+HDR-M_2.54_1x3P
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+HDR-TH_3P-P2.54-V-M
+Designator
+J_TEMP
+Name
+Header_1x03_M
+Add into BOM
+yes
+3D Model Title
+HDR-TH_3P-P2.54-M-LI-1X3P
+Supplier Part
+C2937625
+Supplier Footprint
+插件
+Description
+
+Unique ID
+gge3
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I15
+Manufacturer
+
+Manufacturer Part
+
+Supplier
+
+Device
+HDR-M_2.54_1x3P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+J_EC11
+FOOTPRINT
+HDR-TH_4P-P2.54-V-M
+PARTTYPE
+HDR-M_2.54_1x4P
+DESCRIPTION
+
+Component Kind
+Standard
+Name
+Header_1x04_M
+Designator
+J_EC11
+Footprint
+HDR-TH_4P-P2.54-V-M
+Add into BOM
+yes
+Supplier Part
+C492403
+Supplier Footprint
+插件
+3D Model Title
+HDR-TH_4P-P2.54-V-M_1
+Description
+
+Unique ID
+gge4
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I11
+Manufacturer
+
+Manufacturer Part
+
+Supplier
+
+Device
+HDR-M_2.54_1x4P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+J_MENC
+FOOTPRINT
+HDR-TH_6P-P2.54-V-M-1
+PARTTYPE
+HDR-M_2.54_1x6P
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+HDR-TH_6P-P2.54-V-M-1
+Designator
+J_MENC
+Add into BOM
+yes
+Supplier Part
+C37208
+Supplier Footprint
+插件
+3D Model Title
+HDR2.54-M-LI-1X6P
+Description
+
+Name
+Header_1x06_M
+Unique ID
+gge5
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I10
+Manufacturer
+
+Manufacturer Part
+
+Supplier
+
+Device
+HDR-M_2.54_1x6P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+J_BUZZER
+FOOTPRINT
+HDR-TH_3P-P2.54-V-M
+PARTTYPE
+HDR-M_2.54_1x3P
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+HDR-TH_3P-P2.54-V-M
+Designator
+J_BUZZER
+Name
+Header_1x03_M
+Add into BOM
+yes
+3D Model Title
+HDR-TH_3P-P2.54-M-LI-1X3P
+Supplier Part
+C2937625
+Supplier Footprint
+插件
+Description
+
+Unique ID
+gge7
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I19
+Manufacturer
+
+Manufacturer Part
+
+Supplier
+
+Device
+HDR-M_2.54_1x3P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+SW_PWR
+FOOTPRINT
+HDR-TH_2P-P2.54-V-M-1
+PARTTYPE
+HDR-M_2.54_1x2P
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+HDR-TH_2P-P2.54-V-M-1
+Designator
+SW_PWR
+Add into BOM
+yes
+Supplier Part
+C124375
+Supplier Footprint
+插件
+Name
+Header_1x02_M
+3D Model Title
+HDR-M-2.54_1x2
+Description
+
+Unique ID
+gge8
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I31
+Manufacturer
+
+Manufacturer Part
+
+Supplier
+
+Device
+HDR-M_2.54_1x2P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+JP1
+FOOTPRINT
+HDR-TH_3P-P2.54-V-M
+PARTTYPE
+HDR-M_2.54_1x3P
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+HDR-TH_3P-P2.54-V-M
+Designator
+JP1
+Name
+Servo_select
+Add into BOM
+yes
+3D Model Title
+HDR-TH_3P-P2.54-M-LI-1X3P
+Supplier Part
+C2937625
+Supplier Footprint
+插件
+Description
+
+Unique ID
+gge9
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I20
+Manufacturer
+
+Manufacturer Part
+
+Supplier
+
+Device
+HDR-M_2.54_1x3P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+JP_SLP
+FOOTPRINT
+HDR-TH_2P-P2.54-V-M-1
+PARTTYPE
+HDR-M_2.54_1x2P
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+HDR-TH_2P-P2.54-V-M-1
+Designator
+JP_SLP
+Add into BOM
+yes
+Supplier Part
+C124375
+Supplier Footprint
+插件
+Name
+Jumper_2P
+3D Model Title
+HDR-M-2.54_1x2
+Description
+
+Unique ID
+gge10
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I28
+Manufacturer
+
+Manufacturer Part
+
+Supplier
+
+Device
+HDR-M_2.54_1x2P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+JP_5V
+FOOTPRINT
+HDR-TH_2P-P2.54-V-M-1
+PARTTYPE
+HDR-M_2.54_1x2P
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+HDR-TH_2P-P2.54-V-M-1
+Designator
+JP_5V
+Add into BOM
+yes
+Supplier Part
+C124375
+Supplier Footprint
+插件
+Name
+Jumper_2P
+3D Model Title
+HDR-M-2.54_1x2
+Description
+
+Unique ID
+gge11
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I34
+Manufacturer
+
+Manufacturer Part
+
+Supplier
+
+Device
+HDR-M_2.54_1x2P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+J_MOTOR
+FOOTPRINT
+CONN-TH_2P-P5.00_WJ500V-5.08-2P
+PARTTYPE
+WJ500V-5.08-2P
+DESCRIPTION
+结构:1x2P;间距:5.08mm;颜色:绿色;安装类型:直插;排数:1;每排PIN数:2;额定电流:18A;额定电压:250V;线规 - AWG:14~30;线规 - 平方毫米:2.5;工作温度:-40℃~+105℃;
+Component Kind
+Standard
+Footprint
+CONN-TH_2P-P5.00_WJ500V-5.08-2P
+Designator
+J_MOTOR
+LCSC Part Name
+1x2P 5.08mm 直插 排数:1 每排P数:2
+Supplier Part
+C8465
+Manufacturer
+KANGNEX(康奈克斯电气)
+Manufacturer Part
+WJ500V-5.08-2P
+Supplier Footprint
+插件,P=5.08mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/WJ500V-5.08-2P/8959.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+CONN-TH_2P-P5.00_WJ500V-5.08-2P
+Number of Positions or Pins
+1x2P
+Pitch
+5.08mm
+Color
+绿色
+Mounting Type
+直插
+Number of Pins
+2P
+Number of Rows
+1
+Number of PINs Per Row
+2
+Screw Specification
+M2.5
+Current Rating
+18A
+Voltage Rating (Max)
+250V
+Wire Gauge - AWG
+14~30
+Wire Gauge - mm2
+2.5
+Operating Temperature
+-40℃~+105℃
+Height Above Board
+14.07mm
+Name
+Terminal_2P_5.08
+Description
+结构:1x2P;间距:5.08mm;颜色:绿色;安装类型:直插;排数:1;每排PIN数:2;额定电流:18A;额定电压:250V;线规 - AWG:14~30;线规 - 平方毫米:2.5;工作温度:-40℃~+105℃;
+Unique ID
+gge14
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I29
+Device
+WJ500V-5.08-2P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+D_ALM
+FOOTPRINT
+LED_THT_P2.54_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+MHL5013URDRT
+DESCRIPTION
+灯头类型:5mm圆形灯头;发光颜色:红色;正向压降(Vf):2.2V;正向压降(Vf):2.2V;功率:80mW;测试电流:20mA;波长:624nm;波长:624nm;二极管配置:-;透镜颜色:雾状红色透镜;色温:-;色温:-;发光强度:550mcd;发光强度:550mcd;发光角度:40°;载带方式:-;工作温度:-40℃~+85℃;工作温度:-40℃~+85℃;
+Component Kind
+Standard
+Footprint
+LED_THT_P2.54_D1.549_H0.899_UNVERIFIED
+Designator
+D_ALM
+LCSC Part Name
+红灯
+Supplier Part
+C417347
+Manufacturer
+MEIHUA(美华)
+Manufacturer Part
+MHL5013URDRT
+Supplier Footprint
+插件,D=5mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/MHL5013URDRT/410480.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+LED-TH_5mm_YG
+Lamp Holder Type
+5mm圆形灯头
+Illumination Color
+红色
+Voltage - Forward(Vf)
+2.2V
+Power(Watts)
+80mW
+Test Current
+20mA
+Wavelength - Dominant
+624nm
+Peak Wavelength
+632nm
+Diode Configuration
+-
+Lens Color
+雾状红色透镜
+Color Temperature
+-
+Luminous Intensity
+550mcd
+Viewing Angle
+40°
+Mounting Style
+-
+Operating Temperature
+-40℃~+85℃
+Half wave width
+-
+Emitting Material
+-
+Lumens
+-
+ESD Withstand Voltage
+-
+Name
+LED_RED_5mm
+Description
+灯头类型:5mm圆形灯头;发光颜色:红色;正向压降(Vf):2.2V;正向压降(Vf):2.2V;功率:80mW;测试电流:20mA;波长:624nm;波长:624nm;二极管配置:-;透镜颜色:雾状红色透镜;色温:-;色温:-;发光强度:550mcd;发光强度:550mcd;发光角度:40°;载带方式:-;工作温度:-40℃~+85℃;工作温度:-40℃~+85℃;
+Unique ID
+gge31
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I41
+Device
+MHL5013URDRT
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+D_OK
+FOOTPRINT
+LED_THT_P2.54_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+MHL5013UGTC
+DESCRIPTION
+灯头类型:4.9mm圆形灯头;发光颜色:绿色;正向压降(Vf):2.8V~3.4V;正向压降(Vf):2.8V~3.4V;功率:120mW;测试电流:20mA;波长:515nm~525nm;波长:515nm~525nm;二极管配置:独立二极管;透镜颜色:无色透明透镜;色温:-;色温:-;发光强度:26cd;发光强度:26cd;发光角度:30°;载带方式:-;工作温度:-40℃~+85℃;工作温度:-40℃~+85℃;
+Component Kind
+Standard
+Footprint
+LED_THT_P2.54_D1.549_H0.899_UNVERIFIED
+Designator
+D_OK
+LCSC Part Name
+LED直插LAMPΦ5mm透明超高亮翠绿色光
+Supplier Part
+C7470870
+Manufacturer
+MEIHUA(美华)
+Manufacturer Part
+MHL5013UGTC
+Supplier Footprint
+插件,D=4.9mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/MHL5013UGTC/8521975.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+LED-TH_BD5.0-P2.54-FD
+Lamp Holder Type
+4.9mm圆形灯头
+Illumination Color
+绿色
+Voltage - Forward(Vf)
+2.8V~3.4V
+Power(Watts)
+120mW
+Test Current
+20mA
+Wavelength - Dominant
+515nm~525nm
+Diode Configuration
+独立二极管
+Lens Color
+无色透明透镜
+Color Temperature
+-
+Luminous Intensity
+26cd
+Viewing Angle
+30°
+Mounting Style
+-
+Operating Temperature
+-40℃~+85℃
+Half wave width
+30nm
+Emitting Material
+InGaN
+Name
+LED_GREEN_5mm
+Description
+灯头类型:4.9mm圆形灯头;发光颜色:绿色;正向压降(Vf):2.8V~3.4V;正向压降(Vf):2.8V~3.4V;功率:120mW;测试电流:20mA;波长:515nm~525nm;波长:515nm~525nm;二极管配置:独立二极管;透镜颜色:无色透明透镜;色温:-;色温:-;发光强度:26cd;发光强度:26cd;发光角度:30°;载带方式:-;工作温度:-40℃~+85℃;工作温度:-40℃~+85℃;
+Unique ID
+gge32
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I39
+Device
+MHL5013UGTC
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+BZ1
+FOOTPRINT
+BZ_THT_BD12_P7.62_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+HYT-1205 IC
+DESCRIPTION
+驱动方式:-;构造类型:-;额定电压:5V;频率:2.7kHz;声压(SPL):85dB;
+Component Kind
+Standard
+Footprint
+BZ_THT_BD12_P7.62_D1.549_H0.899_UNVERIFIED
+Designator
+BZ1
+LCSC Part Name
+有源蜂鸣器
+Supplier Part
+C7544833
+Manufacturer
+HYDZ(华宇)
+Manufacturer Part
+HYT-1205 IC
+Supplier Footprint
+DIP
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/HYT-1205%2520IC/8653407.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+BUZ-TH_D12.0-H9.5-P7.60
+Driver Circuitry
+-
+Technology
+-
+Voltage Rating
+5V
+Voltage - Supply
+3V~7V
+Value
+2.7kHz
+Current Consumption
+30mA
+Sound Pressure Level(SPL)
+85dB
+Diameter(φD)
+12mm
+Length
+-
+Width
+-
+Height
+9.5mm
+Operating Temperature
+-20℃~+70℃
+Mounting Type
+插件
+Lead Pitch
+7.6mm
+Continuous Operating Time
+-
+Name
+BUZZER_5V_THT
+Description
+驱动方式:-;构造类型:-;额定电压:5V;频率:2.7kHz;声压(SPL):85dB;
+Unique ID
+gge33
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I44
+Device
+HYT-1205 IC
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+C2
+FOOTPRINT
+CAP_THT_BD8_P3.50_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+GR477M016F12RR0VH4FP0
+DESCRIPTION
+容值:470uF;精度:±20%;精度:±20%;额定电压:16V;纹波电流:640mA@100kHz;等效串联电阻(ESR):130mΩ@100kHz;
+Component Kind
+Standard
+Footprint
+CAP_THT_BD8_P3.50_D1.549_H0.899_UNVERIFIED
+Designator
+C2
+LCSC Part Name
+黑 470uF ±20% 16V
+Supplier Part
+C47861
+Manufacturer
+Chengx(承兴)
+Manufacturer Part
+GR477M016F12RR0VH4FP0
+Supplier Footprint
+插件,D8xL12mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/GR477M016F12RR0VH4FP0/48867.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+CAP-TH_BD8.0-P3.50-D0.6-FD-H12.0
+Value
+470uF
+Tolerance
+±20%
+Voltage Rating
+16V
+Ripple Current
+640mA@100kHz
+Equivalent Series Resistance(ESR)
+130mΩ@100kHz
+Pin Spacing
+3.5mm
+Diameter
+8mm
+Height - Seated (Max)
+12mm
+Lifetime
+3000hrs@105℃
+Operating Temperature
+-40℃~+105℃
+Polarity type
+有极性
+Name
+470uF/16V
+Description
+容值:470uF;精度:±20%;精度:±20%;额定电压:16V;纹波电流:640mA@100kHz;等效串联电阻(ESR):130mΩ@100kHz;
+Unique ID
+gge15
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I35
+Device
+GR477M016F12RR0VH4FP0
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+C8
+FOOTPRINT
+CAP_THT_BD8_P3.50_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+GR477M016F12RR0VH4FP0
+DESCRIPTION
+容值:470uF;精度:±20%;精度:±20%;额定电压:16V;纹波电流:640mA@100kHz;等效串联电阻(ESR):130mΩ@100kHz;
+Component Kind
+Standard
+Footprint
+CAP_THT_BD8_P3.50_D1.549_H0.899_UNVERIFIED
+Designator
+C8
+LCSC Part Name
+黑 470uF ±20% 16V
+Supplier Part
+C47861
+Manufacturer
+Chengx(承兴)
+Manufacturer Part
+GR477M016F12RR0VH4FP0
+Supplier Footprint
+插件,D8xL12mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/GR477M016F12RR0VH4FP0/48867.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+CAP-TH_BD8.0-P3.50-D0.6-FD-H12.0
+Value
+470uF
+Tolerance
+±20%
+Voltage Rating
+16V
+Ripple Current
+640mA@100kHz
+Equivalent Series Resistance(ESR)
+130mΩ@100kHz
+Pin Spacing
+3.5mm
+Diameter
+8mm
+Height - Seated (Max)
+12mm
+Lifetime
+3000hrs@105℃
+Operating Temperature
+-40℃~+105℃
+Polarity type
+有极性
+Name
+470uF/16V
+Description
+容值:470uF;精度:±20%;精度:±20%;额定电压:16V;纹波电流:640mA@100kHz;等效串联电阻(ESR):130mΩ@100kHz;
+Unique ID
+gge17
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I47
+Device
+GR477M016F12RR0VH4FP0
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+C1
+FOOTPRINT
+CAP_THT_BD8_P3.50_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+CD2884771EM0812VFL
+DESCRIPTION
+容值:470uF;精度:±20%;精度:±20%;额定电压:25V;纹波电流:905mA@100kHz;等效串联电阻(ESR):69mΩ@100kHz;
+Component Kind
+Standard
+Footprint
+CAP_THT_BD8_P3.50_D1.549_H0.899_UNVERIFIED
+Designator
+C1
+LCSC Part Name
+470uF ±20% 25V
+Supplier Part
+C2960233
+Manufacturer
+HRK(鸿瑞凯电子)
+Manufacturer Part
+CD2884771EM0812VFL
+Supplier Footprint
+插件,D8xL12mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/CD2884771EM0812VFL/3346945.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+CAP-TH_BD8.0-P3.50-D0.6-FD-H12.0
+Value
+470uF
+Tolerance
+±20%
+Voltage Rating
+25V
+Ripple Current
+905mA@100kHz
+Equivalent Series Resistance(ESR)
+69mΩ@100kHz
+Pin Spacing
+3.5mm
+Diameter
+8mm
+Height - Seated (Max)
+12mm
+Lifetime
+3000hrs@105℃
+Operating Temperature
+-40℃~+105℃
+Polarity type
+有极性
+Name
+470uF/25V
+Description
+容值:470uF;精度:±20%;精度:±20%;额定电压:25V;纹波电流:905mA@100kHz;等效串联电阻(ESR):69mΩ@100kHz;
+Unique ID
+gge16
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I33
+Device
+CD2884771EM0812VFL
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+F1
+FOOTPRINT
+F1_PAIR_P3.50_D2.6_H1.4_UNVERIFIED
+PARTTYPE
+HDR-M_2.54_1x2P
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+F1_PAIR_P3.50_D2.6_H1.4_UNVERIFIED
+Designator
+F1
+Add into BOM
+yes
+Supplier Part
+
+Supplier Footprint
+插件
+Name
+FUSE_SPEC_TBD
+3D Model Title
+HDR-M-2.54_1x2
+Description
+
+Unique ID
+gge36
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I45
+Manufacturer
+
+Manufacturer Part
+
+Supplier
+
+Device
+HDR-M_2.54_1x2P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+TP1
+FOOTPRINT
+TP_THT_D1.45_H0.8_UNVERIFIED
+PARTTYPE
+TS-101-T-B
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+TP_THT_D1.45_H0.8_UNVERIFIED
+Designator
+TP1
+LCSC Part Name
+TS-101-T-B
+Supplier Part
+C20381529
+Manufacturer
+SAMTEC
+Manufacturer Part
+TS-101-T-B
+Supplier Footprint
+-
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/TS-101-T-B/21707087.html
+Supplier
+LCSC
+Add into BOM
+no
+Name
+TP
+3D Model Title
+HDR-TH_1P-P2.54-V-M_TS-101
+Description
+
+Unique ID
+gge37
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I49
+Device
+TS-101-T-B
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+TP2
+FOOTPRINT
+TP_THT_D1.45_H0.8_UNVERIFIED
+PARTTYPE
+TS-101-T-B
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+TP_THT_D1.45_H0.8_UNVERIFIED
+Designator
+TP2
+LCSC Part Name
+TS-101-T-B
+Supplier Part
+C20381529
+Manufacturer
+SAMTEC
+Manufacturer Part
+TS-101-T-B
+Supplier Footprint
+-
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/TS-101-T-B/21707087.html
+Supplier
+LCSC
+Add into BOM
+no
+Name
+TP
+3D Model Title
+HDR-TH_1P-P2.54-V-M_TS-101
+Description
+
+Unique ID
+gge38
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I50
+Device
+TS-101-T-B
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+TP3
+FOOTPRINT
+TP_THT_D1.45_H0.8_UNVERIFIED
+PARTTYPE
+TS-101-T-B
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+TP_THT_D1.45_H0.8_UNVERIFIED
+Designator
+TP3
+LCSC Part Name
+TS-101-T-B
+Supplier Part
+C20381529
+Manufacturer
+SAMTEC
+Manufacturer Part
+TS-101-T-B
+Supplier Footprint
+-
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/TS-101-T-B/21707087.html
+Supplier
+LCSC
+Add into BOM
+no
+Name
+TP
+3D Model Title
+HDR-TH_1P-P2.54-V-M_TS-101
+Description
+
+Unique ID
+gge39
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I51
+Device
+TS-101-T-B
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+TP4
+FOOTPRINT
+TP_THT_D1.45_H0.8_UNVERIFIED
+PARTTYPE
+TS-101-T-B
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+TP_THT_D1.45_H0.8_UNVERIFIED
+Designator
+TP4
+LCSC Part Name
+TS-101-T-B
+Supplier Part
+C20381529
+Manufacturer
+SAMTEC
+Manufacturer Part
+TS-101-T-B
+Supplier Footprint
+-
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/TS-101-T-B/21707087.html
+Supplier
+LCSC
+Add into BOM
+no
+Name
+TP
+3D Model Title
+HDR-TH_1P-P2.54-V-M_TS-101
+Description
+
+Unique ID
+gge40
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I52
+Device
+TS-101-T-B
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+TP5
+FOOTPRINT
+TP_THT_D1.45_H0.8_UNVERIFIED
+PARTTYPE
+TS-101-T-B
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+TP_THT_D1.45_H0.8_UNVERIFIED
+Designator
+TP5
+LCSC Part Name
+TS-101-T-B
+Supplier Part
+C20381529
+Manufacturer
+SAMTEC
+Manufacturer Part
+TS-101-T-B
+Supplier Footprint
+-
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/TS-101-T-B/21707087.html
+Supplier
+LCSC
+Add into BOM
+no
+Name
+TP
+3D Model Title
+HDR-TH_1P-P2.54-V-M_TS-101
+Description
+
+Unique ID
+gge41
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I53
+Device
+TS-101-T-B
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+TP6
+FOOTPRINT
+TP_THT_D1.45_H0.8_UNVERIFIED
+PARTTYPE
+TS-101-T-B
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+TP_THT_D1.45_H0.8_UNVERIFIED
+Designator
+TP6
+LCSC Part Name
+TS-101-T-B
+Supplier Part
+C20381529
+Manufacturer
+SAMTEC
+Manufacturer Part
+TS-101-T-B
+Supplier Footprint
+-
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/TS-101-T-B/21707087.html
+Supplier
+LCSC
+Add into BOM
+no
+Name
+TP
+3D Model Title
+HDR-TH_1P-P2.54-V-M_TS-101
+Description
+
+Unique ID
+gge42
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I54
+Device
+TS-101-T-B
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+U_BUCK
+FOOTPRINT
+U_BUCK_8PAD_D1.651_H1.0_UNVERIFIED
+PARTTYPE
+HDR-M_2.54_1x8P
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+U_BUCK_8PAD_D1.651_H1.0_UNVERIFIED
+Designator
+U_BUCK
+Add into BOM
+yes
+Supplier Part
+
+Supplier Footprint
+插件
+3D Model Title
+HDR-TH_8P-P2.54-V-M
+Description
+
+Name
+XL63070_5V
+Unique ID
+gge43
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I8
+Manufacturer
+
+Manufacturer Part
+
+Supplier
+
+Device
+HDR-M_2.54_1x8P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+U_DRV_L
+FOOTPRINT
+U_DRV_8PAD_P2.54_D1.651_H1.0_UNVERIFIED
+PARTTYPE
+PM254V-11-08-H85
+DESCRIPTION
+插孔结构:1x8P;间距:2.54mm;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:8P;额定电流:3A;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;工作温度:-40℃~+105℃;
+Component Kind
+Standard
+Footprint
+U_DRV_8PAD_P2.54_D1.651_H1.0_UNVERIFIED
+Designator
+U_DRV_L
+LCSC Part Name
+1x8P 间距:2.54mm 直插
+Supplier Part
+C46595973
+Manufacturer
+XFCN(兴飞)
+Manufacturer Part
+PM254V-11-08-H85
+Supplier Footprint
+插件,P=2.54mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/PM254V-11-08-H85/48735254.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+HDR-TH_8P-P2.54-V-F
+Holes Structure
+1x8P
+Pitch
+2.54mm
+Circular Hole / Square Hole
+方孔
+Mounting Type
+直插
+Number of Rows
+单排
+Number of Positions
+8P
+Current Rating
+3A
+Holes Direction
+顶部
+Insulation Height
+8.5mm
+Contact Material
+黄铜
+Operating Temperature
+-40℃~+105℃
+PIN Length
+3.2mm
+Name
+Socket_1x08_F
+Description
+插孔结构:1x8P;间距:2.54mm;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:8P;额定电流:3A;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;工作温度:-40℃~+105℃;
+Unique ID
+gge44
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I6
+Device
+PM254V-11-08-H85
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+U_S3_L
+FOOTPRINT
+U_S3_22PAD_P2.54_D1.651_H1.0_UNVERIFIED
+PARTTYPE
+BX-PM2.54-1-22PY
+DESCRIPTION
+插孔结构:1x22P;间距:2.54mm;行距:-;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:22P;额定电流:3A;额定电压:-;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;
+Component Kind
+Standard
+Footprint
+U_S3_22PAD_P2.54_D1.651_H1.0_UNVERIFIED
+Designator
+U_S3_L
+LCSC Part Name
+1x22P 间距:2.54mm 直插
+Supplier Part
+C18078140
+Manufacturer
+Bossie(博锡)
+Manufacturer Part
+BX-PM2.54-1-22PY
+Supplier Footprint
+插件,P=2.54mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/BX-PM2.54-1-22PY/19218541.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+HDR-TH_22P-P2.54-V-F
+Holes Structure
+1x22P
+Pitch
+2.54mm
+Row Spacing
+-
+Circular Hole / Square Hole
+方孔
+Mounting Type
+直插
+Number of Rows
+单排
+Number of Positions
+22P
+Current Rating
+3A
+Voltage Rating (Max)
+-
+Holes Direction
+顶部
+Insulation Height
+8.5mm
+Contact Material
+黄铜
+Contact Plating
+金
+Operating Temperature
+-40℃~+105℃
+PIN Length
+3.2mm
+Name
+Socket_1x22_F
+Description
+插孔结构:1x22P;间距:2.54mm;行距:-;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:22P;额定电流:3A;额定电压:-;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;
+Unique ID
+gge45
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I2
+Device
+BX-PM2.54-1-22PY
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+U_S3_R
+FOOTPRINT
+U_S3_22PAD_P2.54_D1.651_H1.0_UNVERIFIED
+PARTTYPE
+BX-PM2.54-1-22PY
+DESCRIPTION
+插孔结构:1x22P;间距:2.54mm;行距:-;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:22P;额定电流:3A;额定电压:-;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;
+Component Kind
+Standard
+Footprint
+U_S3_22PAD_P2.54_D1.651_H1.0_UNVERIFIED
+Designator
+U_S3_R
+LCSC Part Name
+1x22P 间距:2.54mm 直插
+Supplier Part
+C18078140
+Manufacturer
+Bossie(博锡)
+Manufacturer Part
+BX-PM2.54-1-22PY
+Supplier Footprint
+插件,P=2.54mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/BX-PM2.54-1-22PY/19218541.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+HDR-TH_22P-P2.54-V-F
+Holes Structure
+1x22P
+Pitch
+2.54mm
+Row Spacing
+-
+Circular Hole / Square Hole
+方孔
+Mounting Type
+直插
+Number of Rows
+单排
+Number of Positions
+22P
+Current Rating
+3A
+Voltage Rating (Max)
+-
+Holes Direction
+顶部
+Insulation Height
+8.5mm
+Contact Material
+黄铜
+Contact Plating
+金
+Operating Temperature
+-40℃~+105℃
+PIN Length
+3.2mm
+Name
+Socket_1x22_F
+Description
+插孔结构:1x22P;间距:2.54mm;行距:-;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:22P;额定电流:3A;额定电压:-;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;触头镀层:金;工作温度:-40℃~+105℃;
+Unique ID
+gge46
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I3
+Device
+BX-PM2.54-1-22PY
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+J_LCD
+FOOTPRINT
+J_LCD_20PAD_P2.54_D1.65_H1_UNVERIFIED
+PARTTYPE
+XDM254-1-20-Z-8.5-G0
+DESCRIPTION
+插孔结构:1x20P;间距:2.54mm;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:20P;额定电流:3A;插孔方向:顶部;塑高:8.5mm;触头材质:铜合金;工作温度:-40℃~+105℃;
+Component Kind
+Standard
+Footprint
+J_LCD_20PAD_P2.54_D1.65_H1_UNVERIFIED
+Designator
+J_LCD
+LCSC Part Name
+1x20P 间距:2.54mm 直插
+Supplier Part
+C19268713
+Manufacturer
+XUNDA(讯答)
+Manufacturer Part
+XDM254-1-20-Z-8.5-G0
+Supplier Footprint
+插件,P=2.54mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/XDM254-1-20-Z-8.5-G0/20528605.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+HDR-TH_20P-P2.54-V-F-2
+Holes Structure
+1x20P
+Pitch
+2.54mm
+Circular Hole / Square Hole
+方孔
+Mounting Type
+直插
+Number of Rows
+单排
+Number of Positions
+20P
+Current Rating
+3A
+Holes Direction
+顶部
+Insulation Height
+8.5mm
+Contact Material
+铜合金
+Operating Temperature
+-40℃~+105℃
+PIN Length
+3.2mm
+Name
+Socket_1x20_F
+Description
+插孔结构:1x20P;间距:2.54mm;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:20P;额定电流:3A;插孔方向:顶部;塑高:8.5mm;触头材质:铜合金;工作温度:-40℃~+105℃;
+Unique ID
+gge47
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I4
+Device
+XDM254-1-20-Z-8.5-G0
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+J1
+FOOTPRINT
+J1_PAIR_P2.54_D1.65_H1_UNVERIFIED
+PARTTYPE
+HDR-M_2.54_1x2P
+DESCRIPTION
+
+Component Kind
+Standard
+Footprint
+J1_PAIR_P2.54_D1.65_H1_UNVERIFIED
+Designator
+J1
+Add into BOM
+yes
+Supplier Part
+C124375
+Supplier Footprint
+插件
+Name
+UBEC_5V_IN
+3D Model Title
+HDR-M-2.54_1x2
+Description
+
+Unique ID
+gge50
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I48
+Manufacturer
+
+Manufacturer Part
+
+Supplier
+
+Device
+HDR-M_2.54_1x2P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+J_MPU
+FOOTPRINT
+J_MPU_8PAD_P2.54_D1.651_H1.0_UNVERIFIED
+PARTTYPE
+PM254V-11-08-H85
+DESCRIPTION
+插孔结构:1x8P;间距:2.54mm;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:8P;额定电流:3A;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;工作温度:-40℃~+105℃;
+Component Kind
+Standard
+Footprint
+J_MPU_8PAD_P2.54_D1.651_H1.0_UNVERIFIED
+Designator
+J_MPU
+LCSC Part Name
+1x8P 间距:2.54mm 直插
+Supplier Part
+C46595973
+Manufacturer
+XFCN(兴飞)
+Manufacturer Part
+PM254V-11-08-H85
+Supplier Footprint
+插件,P=2.54mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/PM254V-11-08-H85/48735254.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+HDR-TH_8P-P2.54-V-F
+Holes Structure
+1x8P
+Pitch
+2.54mm
+Circular Hole / Square Hole
+方孔
+Mounting Type
+直插
+Number of Rows
+单排
+Number of Positions
+8P
+Current Rating
+3A
+Holes Direction
+顶部
+Insulation Height
+8.5mm
+Contact Material
+黄铜
+Operating Temperature
+-40℃~+105℃
+PIN Length
+3.2mm
+Name
+Socket_1x08_F
+Description
+插孔结构:1x8P;间距:2.54mm;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:8P;额定电流:3A;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;工作温度:-40℃~+105℃;
+Unique ID
+gge49
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I9
+Device
+PM254V-11-08-H85
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+C3
+FOOTPRINT
+CAP_THT_L5_W2.5_P2.54_D1.45_H0.8_UNVERIFIED
+PARTTYPE
+K104K10X7RF5UL2
+DESCRIPTION
+容值:100nF;精度:±10%;精度:±10%;额定电压:50V;温度系数:X7R;
+Component Kind
+Standard
+Footprint
+CAP_THT_L5_W2.5_P2.54_D1.45_H0.8_UNVERIFIED
+Designator
+C3
+LCSC Part Name
+100nF ±10% 50V
+Supplier Part
+C1620058
+Manufacturer
+VISHAY(威世)
+Manufacturer Part
+K104K10X7RF5UL2
+Supplier Footprint
+插件,P=2.5mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/K104K10X7RF5UL2/1710903.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+CAP-TH_L3.6-W2.3-P2.50-D0.5
+Value
+100nF
+Tolerance
+±10%
+Voltage Rating
+50V
+Temperature Coefficient
+X7R
+Pin Spacing
+2.5mm
+Name
+100nF
+Description
+容值:100nF;精度:±10%;精度:±10%;额定电压:50V;温度系数:X7R;
+Unique ID
+gge20
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I36
+Device
+K104K10X7RF5UL2
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+C4
+FOOTPRINT
+CAP_THT_L5_W2.5_P2.54_D1.45_H0.8_UNVERIFIED
+PARTTYPE
+K104K10X7RF5UL2
+DESCRIPTION
+容值:100nF;精度:±10%;精度:±10%;额定电压:50V;温度系数:X7R;
+Component Kind
+Standard
+Footprint
+CAP_THT_L5_W2.5_P2.54_D1.45_H0.8_UNVERIFIED
+Designator
+C4
+LCSC Part Name
+100nF ±10% 50V
+Supplier Part
+C1620058
+Manufacturer
+VISHAY(威世)
+Manufacturer Part
+K104K10X7RF5UL2
+Supplier Footprint
+插件,P=2.5mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/K104K10X7RF5UL2/1710903.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+CAP-TH_L3.6-W2.3-P2.50-D0.5
+Value
+100nF
+Tolerance
+±10%
+Voltage Rating
+50V
+Temperature Coefficient
+X7R
+Pin Spacing
+2.5mm
+Name
+100nF
+Description
+容值:100nF;精度:±10%;精度:±10%;额定电压:50V;温度系数:X7R;
+Unique ID
+gge21
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I37
+Device
+K104K10X7RF5UL2
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+C5
+FOOTPRINT
+CAP_THT_L5_W2.5_P2.54_D1.45_H0.8_UNVERIFIED
+PARTTYPE
+K104K10X7RF5UL2
+DESCRIPTION
+容值:100nF;精度:±10%;精度:±10%;额定电压:50V;温度系数:X7R;
+Component Kind
+Standard
+Footprint
+CAP_THT_L5_W2.5_P2.54_D1.45_H0.8_UNVERIFIED
+Designator
+C5
+LCSC Part Name
+100nF ±10% 50V
+Supplier Part
+C1620058
+Manufacturer
+VISHAY(威世)
+Manufacturer Part
+K104K10X7RF5UL2
+Supplier Footprint
+插件,P=2.5mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/K104K10X7RF5UL2/1710903.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+CAP-TH_L3.6-W2.3-P2.50-D0.5
+Value
+100nF
+Tolerance
+±10%
+Voltage Rating
+50V
+Temperature Coefficient
+X7R
+Pin Spacing
+2.5mm
+Name
+100nF
+Description
+容值:100nF;精度:±10%;精度:±10%;额定电压:50V;温度系数:X7R;
+Unique ID
+gge19
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I26
+Device
+K104K10X7RF5UL2
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+C6
+FOOTPRINT
+CAP_THT_L5_W2.5_P2.54_D1.45_H0.8_UNVERIFIED
+PARTTYPE
+K104K10X7RF5UL2
+DESCRIPTION
+容值:100nF;精度:±10%;精度:±10%;额定电压:50V;温度系数:X7R;
+Component Kind
+Standard
+Footprint
+CAP_THT_L5_W2.5_P2.54_D1.45_H0.8_UNVERIFIED
+Designator
+C6
+LCSC Part Name
+100nF ±10% 50V
+Supplier Part
+C1620058
+Manufacturer
+VISHAY(威世)
+Manufacturer Part
+K104K10X7RF5UL2
+Supplier Footprint
+插件,P=2.5mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/K104K10X7RF5UL2/1710903.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+CAP-TH_L3.6-W2.3-P2.50-D0.5
+Value
+100nF
+Tolerance
+±10%
+Voltage Rating
+50V
+Temperature Coefficient
+X7R
+Pin Spacing
+2.5mm
+Name
+100nF
+Description
+容值:100nF;精度:±10%;精度:±10%;额定电压:50V;温度系数:X7R;
+Unique ID
+gge18
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I21
+Device
+K104K10X7RF5UL2
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+C7
+FOOTPRINT
+CAP_THT_L5_W2.5_P2.54_D1.45_H0.8_UNVERIFIED
+PARTTYPE
+K104K10X7RF5UL2
+DESCRIPTION
+容值:100nF;精度:±10%;精度:±10%;额定电压:50V;温度系数:X7R;
+Component Kind
+Standard
+Footprint
+CAP_THT_L5_W2.5_P2.54_D1.45_H0.8_UNVERIFIED
+Designator
+C7
+LCSC Part Name
+100nF ±10% 50V
+Supplier Part
+C1620058
+Manufacturer
+VISHAY(威世)
+Manufacturer Part
+K104K10X7RF5UL2
+Supplier Footprint
+插件,P=2.5mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/K104K10X7RF5UL2/1710903.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+CAP-TH_L3.6-W2.3-P2.50-D0.5
+Value
+100nF
+Tolerance
+±10%
+Voltage Rating
+50V
+Temperature Coefficient
+X7R
+Pin Spacing
+2.5mm
+Name
+100nF
+Description
+容值:100nF;精度:±10%;精度:±10%;额定电压:50V;温度系数:X7R;
+Unique ID
+gge22
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I46
+Device
+K104K10X7RF5UL2
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+RV1
+FOOTPRINT
+RES-ADJ-TH_3362P
+PARTTYPE
+3362P-1-103
+DESCRIPTION
+阻值:10kΩ;精度:±10%;功率:500mW;
+Component Kind
+Standard
+Footprint
+RES-ADJ-TH_3362P
+Designator
+RV1
+LCSC Part Name
+10kΩ ±10%
+Supplier Part
+C118956
+Manufacturer
+BOCHEN(博晨)
+Manufacturer Part
+3362P-1-103
+Supplier Footprint
+插件
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/3362P-1-103/120225.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+3362P
+Value
+10kΩ
+Tolerance
+±10%
+Power(Watts)
+500mW
+Name
+10k_3362P
+Description
+阻值:10kΩ;精度:±10%;功率:500mW;
+Unique ID
+gge51
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I13
+Device
+3362P-1-103
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+U_DRV_R
+FOOTPRINT
+HDR-TH_8P-P2.54-V-F
+PARTTYPE
+PM254V-11-08-H85
+DESCRIPTION
+插孔结构:1x8P;间距:2.54mm;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:8P;额定电流:3A;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;工作温度:-40℃~+105℃;
+Component Kind
+Standard
+Footprint
+HDR-TH_8P-P2.54-V-F
+Designator
+U_DRV_R
+LCSC Part Name
+1x8P 间距:2.54mm 直插
+Supplier Part
+C46595973
+Manufacturer
+XFCN(兴飞)
+Manufacturer Part
+PM254V-11-08-H85
+Supplier Footprint
+插件,P=2.54mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/PM254V-11-08-H85/48735254.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+HDR-TH_8P-P2.54-V-F
+Holes Structure
+1x8P
+Pitch
+2.54mm
+Circular Hole / Square Hole
+方孔
+Mounting Type
+直插
+Number of Rows
+单排
+Number of Positions
+8P
+Current Rating
+3A
+Holes Direction
+顶部
+Insulation Height
+8.5mm
+Contact Material
+黄铜
+Operating Temperature
+-40℃~+105℃
+PIN Length
+3.2mm
+Name
+Socket_1x08_F
+Description
+插孔结构:1x8P;间距:2.54mm;圆孔/方孔:方孔;安装方式:直插;排数:单排;总孔位数:8P;额定电流:3A;插孔方向:顶部;塑高:8.5mm;触头材质:黄铜;工作温度:-40℃~+105℃;
+Unique ID
+gge52
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I7
+Device
+PM254V-11-08-H85
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+J_WATER
+FOOTPRINT
+RES-ADJ-TH_3362P
+PARTTYPE
+3362P-1-103
+DESCRIPTION
+阻值:10kΩ;精度:±10%;功率:500mW;
+Component Kind
+Standard
+Footprint
+RES-ADJ-TH_3362P
+Designator
+J_WATER
+LCSC Part Name
+10kΩ ±10%
+Supplier Part
+C118956
+Manufacturer
+BOCHEN(博晨)
+Manufacturer Part
+3362P-1-103
+Supplier Footprint
+插件
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/3362P-1-103/120225.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+3362P
+Value
+10kΩ
+Tolerance
+±10%
+Power(Watts)
+500mW
+Name
+10k_3362P
+Description
+阻值:10kΩ;精度:±10%;功率:500mW;
+Unique ID
+gge53
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I14
+Device
+3362P-1-103
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+R12
+FOOTPRINT
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+RN 1/8W 4K7 F T/B A1
+DESCRIPTION
+电阻类型:金属膜电阻;阻值:4.7kΩ;精度:±1%;功率:125mW;温度系数:±50ppm/℃;
+Component Kind
+Standard
+Footprint
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+Designator
+R12
+LCSC Part Name
+4.7kΩ ±1% 125mW 金属膜电阻
+Supplier Part
+C433477
+Manufacturer
+Tyohm(幸亚电阻)
+Manufacturer Part
+RN 1/8W 4K7 F T/B A1
+Supplier Footprint
+插件,D1.7xL3.5mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/RN%25201%252F8W%25204K7%2520F%2520T%252FB%2520A1/430482.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+RES-TH_BD1.7-L3.5-P7.50-D0.5
+Type
+金属膜电阻
+Value
+4.7kΩ
+Tolerance
+±1%
+Voltage-Supply(Max)
+150V
+Power(Watts)
+125mW
+Temperature Coefficient
+±50ppm/℃
+Operating Temperature
+-55℃~+125℃
+Name
+4.7kΩ
+Description
+电阻类型:金属膜电阻;阻值:4.7kΩ;精度:±1%;功率:125mW;温度系数:±50ppm/℃;
+Unique ID
+gge6
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I23
+Device
+RN 1/8W 4K7 F T/B A1
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+R2
+FOOTPRINT
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+MF1/8W-2.2KΩ±1% T
+DESCRIPTION
+电阻类型:金属膜电阻;阻值:2.2kΩ;精度:±1%;功率:125mW;温度系数:±100ppm/℃;
+Component Kind
+Standard
+Footprint
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+Designator
+R2
+LCSC Part Name
+2.2kΩ ±1% 125mW 金属膜电阻 圆柱状直插
+Supplier Part
+C119186
+Manufacturer
+CCO(千志电子)
+Manufacturer Part
+MF1/8W-2.2KΩ±1% T
+Supplier Footprint
+插件,D1.8xL3.2mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/MF1%252F8W-2.2K%25CE%25A9%25C2%25B11%2525%2520T/120455.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+RES-TH_BD1.8-L3.2-P7.20-D0.4
+Type
+金属膜电阻
+Value
+2.2kΩ
+Tolerance
+±1%
+Voltage-Supply(Max)
+150V
+Power(Watts)
+125mW
+Temperature Coefficient
+±100ppm/℃
+Operating Temperature
+-55℃~+155℃
+Name
+2.2kΩ
+Description
+电阻类型:金属膜电阻;阻值:2.2kΩ;精度:±1%;功率:125mW;温度系数:±100ppm/℃;
+Unique ID
+gge23
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I25
+Device
+MF1/8W-2.2KΩ±1% T
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+R1
+FOOTPRINT
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+MF1/8W-10KΩ±1% T
+DESCRIPTION
+电阻类型:金属膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;温度系数:±100ppm/℃;
+Component Kind
+Standard
+Footprint
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+Designator
+R1
+LCSC Part Name
+10kΩ ±1% 125mW 金属膜电阻 圆柱状直插
+Supplier Part
+C119202
+Manufacturer
+CCO(千志电子)
+Manufacturer Part
+MF1/8W-10KΩ±1% T
+Supplier Footprint
+插件,D1.8xL3.2mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/MF1%252F8W-10K%25CE%25A9%25C2%25B11%2525%2520T/120471.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+RES-TH_BD1.8-L3.2-P7.20-D0.4
+Type
+金属膜电阻
+Value
+10kΩ
+Tolerance
+±1%
+Voltage-Supply(Max)
+150V
+Power(Watts)
+125mW
+Temperature Coefficient
+±100ppm/℃
+Operating Temperature
+-55℃~+155℃
+Name
+10kΩ
+Description
+电阻类型:金属膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;温度系数:±100ppm/℃;
+Unique ID
+gge30
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I24
+Device
+MF1/8W-10KΩ±1% T
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+R3
+FOOTPRINT
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+RN 1/8W 470R F T/B
+DESCRIPTION
+电阻类型:金属膜电阻;阻值:470Ω;精度:±1%;功率:125mW;
+Component Kind
+Standard
+Footprint
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+Designator
+R3
+LCSC Part Name
+金属膜电阻 470Ω ±1% 125mW
+Supplier Part
+C5200431
+Manufacturer
+Tyohm(幸亚电阻)
+Manufacturer Part
+RN 1/8W 470R F T/B
+Supplier Footprint
+插件,D1.7xL3.5mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/RN%25201%252F8W%2520470R%2520F%2520T%252FB/5887766.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+RES-TH_BD1.7-L3.5-P7.50-D0.5
+Type
+金属膜电阻
+Value
+470Ω
+Tolerance
+±1%
+Power(Watts)
+125mW
+Operating Temperature
+-65℃~+175℃
+Name
+470Ω
+Description
+电阻类型:金属膜电阻;阻值:470Ω;精度:±1%;功率:125mW;
+Unique ID
+gge24
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I40
+Temperature Coefficient
+±100ppm/℃
+Voltage-Supply(Max)
+
+Device
+RN 1/8W 470R F T/B
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+R4
+FOOTPRINT
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+RN 1/8W 470R F T/B
+DESCRIPTION
+电阻类型:金属膜电阻;阻值:470Ω;精度:±1%;功率:125mW;
+Component Kind
+Standard
+Footprint
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+Designator
+R4
+LCSC Part Name
+金属膜电阻 470Ω ±1% 125mW
+Supplier Part
+C5200431
+Manufacturer
+Tyohm(幸亚电阻)
+Manufacturer Part
+RN 1/8W 470R F T/B
+Supplier Footprint
+插件,D1.7xL3.5mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/RN%25201%252F8W%2520470R%2520F%2520T%252FB/5887766.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+RES-TH_BD1.7-L3.5-P7.50-D0.5
+Type
+金属膜电阻
+Value
+470Ω
+Tolerance
+±1%
+Power(Watts)
+125mW
+Operating Temperature
+-65℃~+175℃
+Name
+470Ω
+Description
+电阻类型:金属膜电阻;阻值:470Ω;精度:±1%;功率:125mW;
+Unique ID
+gge25
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I38
+Temperature Coefficient
+±100ppm/℃
+Voltage-Supply(Max)
+
+Device
+RN 1/8W 470R F T/B
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+R5
+FOOTPRINT
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+RN 1/8W 1K F T/B A1
+DESCRIPTION
+电阻类型:金属膜电阻;阻值:1kΩ;精度:±1%;功率:125mW;温度系数:±50ppm/℃;
+Component Kind
+Standard
+Footprint
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+Designator
+R5
+LCSC Part Name
+1kΩ ±1% 125mW 金属膜电阻
+Supplier Part
+C433503
+Manufacturer
+Tyohm(幸亚电阻)
+Manufacturer Part
+RN 1/8W 1K F T/B A1
+Supplier Footprint
+插件,D1.7xL3.5mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/RN%25201%252F8W%25201K%2520F%2520T%252FB%2520A1/430508.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+RES-TH_BD1.7-L3.5-P7.50-D0.5
+Type
+金属膜电阻
+Value
+1kΩ
+Tolerance
+±1%
+Voltage-Supply(Max)
+150V
+Power(Watts)
+125mW
+Temperature Coefficient
+±50ppm/℃
+Operating Temperature
+-55℃~+125℃
+Name
+1kΩ
+Description
+电阻类型:金属膜电阻;阻值:1kΩ;精度:±1%;功率:125mW;温度系数:±50ppm/℃;
+Unique ID
+gge26
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I42
+Device
+RN 1/8W 1K F T/B A1
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+R6
+FOOTPRINT
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+MF1/8W-10KΩ±1% T
+DESCRIPTION
+电阻类型:金属膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;温度系数:±100ppm/℃;
+Component Kind
+Standard
+Footprint
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+Designator
+R6
+LCSC Part Name
+10kΩ ±1% 125mW 金属膜电阻 圆柱状直插
+Supplier Part
+C119202
+Manufacturer
+CCO(千志电子)
+Manufacturer Part
+MF1/8W-10KΩ±1% T
+Supplier Footprint
+插件,D1.8xL3.2mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/MF1%252F8W-10K%25CE%25A9%25C2%25B11%2525%2520T/120471.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+RES-TH_BD1.8-L3.2-P7.20-D0.4
+Type
+金属膜电阻
+Value
+10kΩ
+Tolerance
+±1%
+Voltage-Supply(Max)
+150V
+Power(Watts)
+125mW
+Temperature Coefficient
+±100ppm/℃
+Operating Temperature
+-55℃~+155℃
+Name
+10kΩ
+Description
+电阻类型:金属膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;温度系数:±100ppm/℃;
+Unique ID
+gge27
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I43
+Device
+MF1/8W-10KΩ±1% T
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+R9
+FOOTPRINT
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+MF1/8W-10KΩ±1% T
+DESCRIPTION
+电阻类型:金属膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;温度系数:±100ppm/℃;
+Component Kind
+Standard
+Footprint
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+Designator
+R9
+LCSC Part Name
+10kΩ ±1% 125mW 金属膜电阻 圆柱状直插
+Supplier Part
+C119202
+Manufacturer
+CCO(千志电子)
+Manufacturer Part
+MF1/8W-10KΩ±1% T
+Supplier Footprint
+插件,D1.8xL3.2mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/MF1%252F8W-10K%25CE%25A9%25C2%25B11%2525%2520T/120471.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+RES-TH_BD1.8-L3.2-P7.20-D0.4
+Type
+金属膜电阻
+Value
+10kΩ
+Tolerance
+±1%
+Voltage-Supply(Max)
+150V
+Power(Watts)
+125mW
+Temperature Coefficient
+±100ppm/℃
+Operating Temperature
+-55℃~+155℃
+Name
+10kΩ
+Description
+电阻类型:金属膜电阻;阻值:10kΩ;精度:±1%;功率:125mW;温度系数:±100ppm/℃;
+Unique ID
+gge29
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I27
+Device
+MF1/8W-10KΩ±1% T
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+D1
+FOOTPRINT
+D1_DO201_P15.24_DRAFT_UNVERIFIED
+PARTTYPE
+1N5822_C2476
+DESCRIPTION
+二极管配置:1个独立式;正向压降(Vf):525mV@3A;直流反向耐压(Vr):40V;整流电流:3A;
+Component Kind
+Standard
+Footprint
+D1_DO201_P15.24_DRAFT_UNVERIFIED
+Designator
+D1
+LCSC Part Name
+电压:40V 电流:3A
+Supplier Part
+C2476
+Manufacturer
+MDD(辰达半导体)
+Manufacturer Part
+1N5822
+Supplier Footprint
+DO-201AD
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/1N5822/2853.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+DO-201AD_D5.3-L8.4-P15.24
+Diode Configuration
+1个独立式
+Voltage - Forward(Vf@If)
+525mV@3A
+Voltage - DC Reverse(Vr)
+40V
+Current - Rectified
+3A
+Reverse Leakage Current (Ir)
+500uA@40V
+Operating Junction Temperature Range
+-65℃~+125℃
+Non-Repetitive Peak Forward Surge Current
+80A
+Power Dissipation
+-
+Name
+1N5822
+Description
+二极管配置:1个独立式;正向压降(Vf):525mV@3A;直流反向耐压(Vr):40V;整流电流:3A;
+Unique ID
+gge35
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I55
+Device
+1N5822_C2476
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+R7
+FOOTPRINT
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+PARTTYPE
+RNS14F47R0A520NH
+DESCRIPTION
+电阻类型:金属膜电阻;阻值:47Ω;精度:±1%;功率:250mW;温度系数:±100ppm/℃;
+Component Kind
+Standard
+Footprint
+R2_THT_P7.62_D1.549_H0.899_UNVERIFIED
+Designator
+R7
+LCSC Part Name
+金属膜电阻 47Ω ±1% 250mW
+Supplier Part
+C274462
+Manufacturer
+双羽
+Manufacturer Part
+RNS14F47R0A520NH
+Supplier Footprint
+插件,D1.7xL3.5mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://atta.szlcsc.com/upload/public/pdf/source/20181008/C275112_61B57CF4FECD9E771366D1DDFC695024.pdf
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+RES-TH_BD1.7-L3.5-P7.50-D0.5
+Type
+金属膜电阻
+Value
+47Ω
+Tolerance
+±1%
+Voltage-Supply(Max)
+250V
+Power(Watts)
+250mW
+Temperature Coefficient
+±100ppm/℃
+Name
+47Ω
+Description
+电阻类型:金属膜电阻;阻值:47Ω;精度:±1%;功率:250mW;温度系数:±100ppm/℃;
+Unique ID
+gge28
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I22
+Device
+RNS14F47R0A520NH
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+Q1
+FOOTPRINT
+Q1_TO92_P2.54_D1.7_H1.0_DRAFT_UNVERIFIED
+PARTTYPE
+S9013-TA(RANGE:190-300)
+DESCRIPTION
+晶体管类型:NPN;集电极电流(Ic):500mA;集射极击穿电压(Vceo):25V;耗散功率(Pd):625mW;直流电流增益(hFE):190;
+Component Kind
+Standard
+Footprint
+Q1_TO92_P2.54_D1.7_H1.0_DRAFT_UNVERIFIED
+Designator
+Q1
+LCSC Part Name
+I档(190-300) NPN 电流:500mA 电压:25V
+Supplier Part
+C33097
+Manufacturer
+CJ(江苏长电/长晶)
+Manufacturer Part
+S9013-TA(RANGE:190-300)
+Supplier Footprint
+TO-92-2.54mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/S9013-TA(RANGE%253A190-300)/34062.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+TO-92-3_L4.9-W3.7-P2.54-L
+type
+NPN
+Current - Collector(Ic)
+500mA
+Collector - Emitter Voltage VCEO
+25V
+Pd - Power Dissipation
+625mW
+DC Current Gain
+190
+Transition frequency(fT)
+150MHz
+Current - Collector Cutoff
+100nA
+Vce Saturation(VCE(sat))
+600mV
+Operating Temperature
+-55℃~+150℃
+Emitter-Base Voltage(Vebo)
+5V
+Number
+1个NPN
+Configuration
+-
+Name
+S9013-TA(RANGE:190-300)
+Description
+晶体管类型:NPN;集电极电流(Ic):500mA;集射极击穿电压(Vceo):25V;耗散功率(Pd):625mW;直流电流增益(hFE):190;
+Unique ID
+gge34
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I18
+Device
+S9013-TA(RANGE:190-300)
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+J_BAT
+FOOTPRINT
+J_BAT_WJ500V_P5.08_D2.6_H1.5_DRAFT_UNVERIFIED
+PARTTYPE
+WJ500V-5.08-2P
+DESCRIPTION
+结构:1x2P;间距:5.08mm;颜色:绿色;安装类型:直插;排数:1;每排PIN数:2;额定电流:18A;额定电压:250V;线规 - AWG:14~30;线规 - 平方毫米:2.5;工作温度:-40℃~+105℃;
+Component Kind
+Standard
+Footprint
+J_BAT_WJ500V_P5.08_D2.6_H1.5_DRAFT_UNVERIFIED
+Designator
+J_BAT
+LCSC Part Name
+1x2P 5.08mm 直插 排数:1 每排P数:2
+Supplier Part
+C8465
+Manufacturer
+KANGNEX(康奈克斯电气)
+Manufacturer Part
+WJ500V-5.08-2P
+Supplier Footprint
+插件,P=5.08mm
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://item.szlcsc.com/datasheet/WJ500V-5.08-2P/8959.html
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+CONN-TH_2P-P5.00_WJ500V-5.08-2P
+Number of Positions or Pins
+1x2P
+Pitch
+5.08mm
+Color
+绿色
+Mounting Type
+直插
+Number of Pins
+2P
+Number of Rows
+1
+Number of PINs Per Row
+2
+Screw Specification
+M2.5
+Current Rating
+18A
+Voltage Rating (Max)
+250V
+Wire Gauge - AWG
+14~30
+Wire Gauge - mm2
+2.5
+Operating Temperature
+-40℃~+105℃
+Height Above Board
+14.07mm
+Name
+Terminal_2P_5.08
+Description
+结构:1x2P;间距:5.08mm;颜色:绿色;安装类型:直插;排数:1;每排PIN数:2;额定电流:18A;额定电压:250V;线规 - AWG:14~30;线规 - 平方毫米:2.5;工作温度:-40℃~+105℃;
+Unique ID
+gge13
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I30
+Device
+WJ500V-5.08-2P
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+[
+DESIGNATOR
+U_LVL
+FOOTPRINT
+U_LVL_PDIP14_P2.54_S7.62_SILK_DRAFT_UNVERIFIED
+PARTTYPE
+SN74AHCT125N
+DESCRIPTION
+输入类型:-;工作电压:4.5V~5.5V;元件数:4;每个元件位数:1;灌电流(IOL):8mA;拉电流(IOH):8mA;
+Component Kind
+Standard
+Footprint
+U_LVL_PDIP14_P2.54_S7.62_SILK_DRAFT_UNVERIFIED
+Designator
+U_LVL
+LCSC Part Name
+三态输出，四路总线缓冲门
+Supplier Part
+C354152
+Manufacturer
+TI(德州仪器)
+Manufacturer Part
+SN74AHCT125N
+Supplier Footprint
+DIP-14
+JLCPCB Part Class
+Extended Part
+Datasheet
+https://www.ti.com/cn/lit/ds/symlink/sn74ahct125.pdf
+Supplier
+LCSC
+Add into BOM
+yes
+3D Model Title
+PDIP-14_L19.3-W6.4-P2.54-LS7.6-BL
+Input type
+-
+output type
+三态
+Voltage - Supply
+4.5V~5.5V
+Number of Elements
+4
+Number of Bits per Element
+1
+Channel Type
+单向
+Current - Output Low(IOL)
+8mA
+Current - Output High(IOH)
+8mA
+Logic Family
+74AHCT
+Operating Temperature
+-40℃~+85℃
+Quiescent Current
+20uA
+Propagation Delay
+-
+Features
+输出使能
+Name
+SN74AHCT125N
+Description
+输入类型:-;工作电压:4.5V~5.5V;元件数:4;每个元件位数:1;灌电流(IOL):8mA;拉电流(IOH):8mA;
+Unique ID
+gge48
+Reuse Block
+
+Group ID
+
+Channel ID
+$1I5
+Device
+SN74AHCT125N
+PCB Layer
+TopLayer
+Convert to PCB
+yes
+
+*
+]
+(
+GND 
+J_FIN-1 HDR-M_2.54_1x3P-1 Passive 
+J_RUDDER-1 HDR-M_2.54_1x3P-1 Passive 
+J_TEMP-3 HDR-M_2.54_1x3P-3 Passive 
+J_EC11-2 HDR-M_2.54_1x4P-2 Passive 
+J_MENC-5 HDR-M_2.54_1x6P-5 Passive 
+J_BUZZER-1 HDR-M_2.54_1x3P-1 Passive 
+D_ALM-2 MHL5013URDRT-2 Passive 
+D_OK-2 MHL5013UGTC-2 Passive 
+C2-2 GR477M016F12RR0VH4FP0-2 Passive 
+C8-2 GR477M016F12RR0VH4FP0-2 Passive 
+C1-2 CD2884771EM0812VFL-2 Passive 
+TP4-1 TS-101-T-B-1 Passive 
+U_BUCK-3 HDR-M_2.54_1x8P-3 Passive 
+U_BUCK-4 HDR-M_2.54_1x8P-4 Passive 
+U_BUCK-7 HDR-M_2.54_1x8P-7 Passive 
+U_BUCK-8 HDR-M_2.54_1x8P-8 Passive 
+U_DRV_L-3 PM254V-11-08-H85-3 Passive 
+U_DRV_L-8 PM254V-11-08-H85-8 Passive 
+U_S3_L-22 BX-PM2.54-1-22PY-22 Passive 
+U_S3_R-1 BX-PM2.54-1-22PY-1 Passive 
+U_S3_R-21 BX-PM2.54-1-22PY-21 Passive 
+U_S3_R-22 BX-PM2.54-1-22PY-22 Passive 
+J_LCD-1 XDM254-1-20-Z-8.5-G0-1 Passive 
+J_LCD-15 XDM254-1-20-Z-8.5-G0-15 Passive 
+J_LCD-20 XDM254-1-20-Z-8.5-G0-20 Passive 
+J1-2 HDR-M_2.54_1x2P-2 Passive 
+J_MPU-2 PM254V-11-08-H85-2 Passive 
+J_MPU-7 PM254V-11-08-H85-7 Passive 
+C3-2 K104K10X7RF5UL2-2 Passive 
+C4-2 K104K10X7RF5UL2-2 Passive 
+C5-2 K104K10X7RF5UL2-2 Passive 
+C6-2 K104K10X7RF5UL2-2 Passive 
+C7-2 K104K10X7RF5UL2-2 Passive 
+RV1-3 3362P-1-103-3 Passive 
+U_DRV_R-8 PM254V-11-08-H85-8 Passive 
+J_WATER-3 3362P-1-103-3 Passive 
+R2-2 MF1/8W-2.2KΩ±1% T-2 Passive 
+R6-2 MF1/8W-10KΩ±1% T-2 Passive 
+R9-2 MF1/8W-10KΩ±1% T-2 Passive 
+Q1-1 S9013-TA(RANGE:190-300)-1 Passive 
+J_BAT-2 WJ500V-5.08-2P-2 Passive 
+U_LVL-1 SN74AHCT125N-1 Passive 
+U_LVL-4 SN74AHCT125N-4 Passive 
+U_LVL-7 SN74AHCT125N-7 Passive 
+U_LVL-10 SN74AHCT125N-10 Passive 
+U_LVL-13 SN74AHCT125N-13 Passive 
+)
+(
+SERVO_5V 
+J_FIN-2 HDR-M_2.54_1x3P-2 Passive 
+J_RUDDER-2 HDR-M_2.54_1x3P-2 Passive 
+JP1-2 HDR-M_2.54_1x3P-2 Passive 
+C8-1 GR477M016F12RR0VH4FP0-1 Passive 
+)
+(
+FIN_PWM 
+J_FIN-3 HDR-M_2.54_1x3P-3 Passive 
+U_S3_L-11 BX-PM2.54-1-22PY-11 Passive 
+)
+(
+SERVO_PWM 
+J_RUDDER-3 HDR-M_2.54_1x3P-3 Passive 
+U_S3_L-10 BX-PM2.54-1-22PY-10 Passive 
+)
+(
++3V3 
+J_TEMP-1 HDR-M_2.54_1x3P-1 Passive 
+J_EC11-1 HDR-M_2.54_1x4P-1 Passive 
+J_MENC-2 HDR-M_2.54_1x6P-2 Passive 
+TP3-1 TS-101-T-B-1 Passive 
+U_S3_L-1 BX-PM2.54-1-22PY-1 Passive 
+U_S3_L-2 BX-PM2.54-1-22PY-2 Passive 
+J_MPU-1 PM254V-11-08-H85-1 Passive 
+C4-1 K104K10X7RF5UL2-1 Passive 
+J_WATER-1 3362P-1-103-1 Passive 
+R12-1 RN 1/8W 4K7 F T/B A1-1 Passive 
+)
+(
+TEMP_DQ 
+J_TEMP-2 HDR-M_2.54_1x3P-2 Passive 
+U_S3_L-8 BX-PM2.54-1-22PY-8 Passive 
+R12-2 RN 1/8W 4K7 F T/B A1-2 Passive 
+)
+(
+EC11_A 
+J_EC11-3 HDR-M_2.54_1x4P-3 Passive 
+U_S3_L-16 BX-PM2.54-1-22PY-16 Passive 
+)
+(
+EC11_B 
+J_EC11-4 HDR-M_2.54_1x4P-4 Passive 
+U_S3_L-17 BX-PM2.54-1-22PY-17 Passive 
+)
+(
+MOT_A+ 
+J_MENC-1 HDR-M_2.54_1x6P-1 Passive 
+J_MOTOR-1 WJ500V-5.08-2P-1 Passive 
+U_DRV_L-4 PM254V-11-08-H85-4 Passive 
+U_DRV_L-7 PM254V-11-08-H85-7 Passive 
+)
+(
+ENC_A 
+J_MENC-3 HDR-M_2.54_1x6P-3 Passive 
+U_S3_R-6 BX-PM2.54-1-22PY-6 Passive 
+)
+(
+ENC_B 
+J_MENC-4 HDR-M_2.54_1x6P-4 Passive 
+U_S3_R-7 BX-PM2.54-1-22PY-7 Passive 
+)
+(
+MOT_A- 
+J_MENC-6 HDR-M_2.54_1x6P-6 Passive 
+J_MOTOR-2 WJ500V-5.08-2P-2 Passive 
+U_DRV_L-5 PM254V-11-08-H85-5 Passive 
+U_DRV_L-6 PM254V-11-08-H85-6 Passive 
+)
+(
+BZ_NEG 
+J_BUZZER-2 HDR-M_2.54_1x3P-2 Passive 
+BZ1-2 HYT-1205 IC-2 Passive 
+Q1-3 S9013-TA(RANGE:190-300)-3 Passive 
+)
+(
++5V_BUCK 
+J_BUZZER-3 HDR-M_2.54_1x3P-3 Passive 
+JP1-1 HDR-M_2.54_1x3P-1 Passive 
+JP_5V-1 HDR-M_2.54_1x2P-1 Passive 
+BZ1-1 HYT-1205 IC-1 Passive 
+C2-1 GR477M016F12RR0VH4FP0-1 Passive 
+TP2-1 TS-101-T-B-1 Passive 
+U_BUCK-5 HDR-M_2.54_1x8P-5 Passive 
+U_BUCK-6 HDR-M_2.54_1x8P-6 Passive 
+J_LCD-2 XDM254-1-20-Z-8.5-G0-2 Passive 
+C3-1 K104K10X7RF5UL2-1 Passive 
+C6-1 K104K10X7RF5UL2-1 Passive 
+R7-1 RNS14F47R0A520NH-1 Passive 
+U_LVL-14 SN74AHCT125N-14 Passive 
+)
+(
+VBAT_FUSED 
+SW_PWR-1 HDR-M_2.54_1x2P-1 Passive 
+F1-1 HDR-M_2.54_1x2P-1 Passive 
+)
+(
+VBAT 
+SW_PWR-2 HDR-M_2.54_1x2P-2 Passive 
+D1-1 1N5822_C2476-1 Passive 
+)
+(
+UBEC_5V 
+JP1-3 HDR-M_2.54_1x3P-3 Passive 
+J1-1 HDR-M_2.54_1x2P-1 Passive 
+)
+(
+DRV_SLP_MCU 
+JP_SLP-1 HDR-M_2.54_1x2P-1 Passive 
+U_S3_L-9 BX-PM2.54-1-22PY-9 Passive 
+)
+(
+DRV_SLP 
+JP_SLP-2 HDR-M_2.54_1x2P-2 Passive 
+TP5-1 TS-101-T-B-1 Passive 
+U_DRV_R-4 PM254V-11-08-H85-4 Passive 
+R9-1 MF1/8W-10KΩ±1% T-1 Passive 
+)
+(
++5V_ESP 
+JP_5V-2 HDR-M_2.54_1x2P-2 Passive 
+U_S3_L-21 BX-PM2.54-1-22PY-21 Passive 
+)
+(
+LED_ALM_A 
+D_ALM-1 MHL5013URDRT-1 Passive 
+R3-2 RN 1/8W 470R F T/B-2 Passive 
+)
+(
+LED_OK_A 
+D_OK-1 MHL5013UGTC-1 Passive 
+R4-2 RN 1/8W 470R F T/B-2 Passive 
+)
+(
+VBAT_PROT 
+C1-1 CD2884771EM0812VFL-1 Passive 
+TP1-1 TS-101-T-B-1 Passive 
+U_BUCK-1 HDR-M_2.54_1x8P-1 Passive 
+U_BUCK-2 HDR-M_2.54_1x8P-2 Passive 
+U_DRV_L-1 PM254V-11-08-H85-1 Passive 
+C7-1 K104K10X7RF5UL2-1 Passive 
+R1-1 MF1/8W-10KΩ±1% T-1 Passive 
+D1-2 1N5822_C2476-2 Passive 
+)
+(
+VBAT_RAW 
+F1-2 HDR-M_2.54_1x2P-2 Passive 
+J_BAT-1 WJ500V-5.08-2P-1 Passive 
+)
+(
+VOLT_ADC 
+TP6-1 TS-101-T-B-1 Passive 
+U_S3_L-5 BX-PM2.54-1-22PY-5 Passive 
+C5-1 K104K10X7RF5UL2-1 Passive 
+R2-1 MF1/8W-2.2KΩ±1% T-1 Passive 
+R1-2 MF1/8W-10KΩ±1% T-2 Passive 
+)
+(
+WATER_ADC 
+U_S3_L-4 BX-PM2.54-1-22PY-4 Passive 
+J_WATER-2 3362P-1-103-2 Passive 
+)
+(
+DRV_IN1 
+U_S3_L-6 BX-PM2.54-1-22PY-6 Passive 
+U_DRV_R-3 PM254V-11-08-H85-3 Passive 
+U_DRV_R-5 PM254V-11-08-H85-5 Passive 
+)
+(
+DRV_IN2 
+U_S3_L-7 BX-PM2.54-1-22PY-7 Passive 
+U_DRV_R-2 PM254V-11-08-H85-2 Passive 
+U_DRV_R-6 PM254V-11-08-H85-6 Passive 
+)
+(
+I2C_SDA 
+U_S3_L-12 BX-PM2.54-1-22PY-12 Passive 
+J_MPU-4 PM254V-11-08-H85-4 Passive 
+)
+(
+I2C_SCL 
+U_S3_L-15 BX-PM2.54-1-22PY-15 Passive 
+J_MPU-3 PM254V-11-08-H85-3 Passive 
+)
+(
+BUZZER_CTRL 
+U_S3_L-20 BX-PM2.54-1-22PY-20 Passive 
+R5-1 RN 1/8W 1K F T/B A1-1 Passive 
+R6-1 MF1/8W-10KΩ±1% T-1 Passive 
+)
+(
+LED_OK 
+U_S3_R-4 BX-PM2.54-1-22PY-4 Passive 
+R4-1 RN 1/8W 470R F T/B-1 Passive 
+)
+(
+LED_ALARM 
+U_S3_R-5 BX-PM2.54-1-22PY-5 Passive 
+R3-1 RN 1/8W 470R F T/B-1 Passive 
+)
+(
+LCD_CS_3V 
+U_S3_R-8 BX-PM2.54-1-22PY-8 Passive 
+U_LVL-2 SN74AHCT125N-2 Passive 
+)
+(
+LCD_SID_3V 
+U_S3_R-9 BX-PM2.54-1-22PY-9 Passive 
+U_LVL-5 SN74AHCT125N-5 Passive 
+)
+(
+LCD_SCLK_3V 
+U_S3_R-10 BX-PM2.54-1-22PY-10 Passive 
+U_LVL-9 SN74AHCT125N-9 Passive 
+)
+(
+LCD_RST_3V 
+U_S3_R-18 BX-PM2.54-1-22PY-18 Passive 
+U_LVL-12 SN74AHCT125N-12 Passive 
+)
+(
+LCD_V0 
+J_LCD-3 XDM254-1-20-Z-8.5-G0-3 Passive 
+RV1-2 3362P-1-103-2 Passive 
+)
+(
+LCD_CS 
+J_LCD-4 XDM254-1-20-Z-8.5-G0-4 Passive 
+U_LVL-3 SN74AHCT125N-3 Passive 
+)
+(
+LCD_SID 
+J_LCD-5 XDM254-1-20-Z-8.5-G0-5 Passive 
+U_LVL-6 SN74AHCT125N-6 Passive 
+)
+(
+LCD_SCLK 
+J_LCD-6 XDM254-1-20-Z-8.5-G0-6 Passive 
+U_LVL-8 SN74AHCT125N-8 Passive 
+)
+(
+LCD_RST 
+J_LCD-17 XDM254-1-20-Z-8.5-G0-17 Passive 
+U_LVL-11 SN74AHCT125N-11 Passive 
+)
+(
+LCD_VOUT 
+J_LCD-18 XDM254-1-20-Z-8.5-G0-18 Passive 
+RV1-1 3362P-1-103-1 Passive 
+)
+(
+LCD_BLA 
+J_LCD-19 XDM254-1-20-Z-8.5-G0-19 Passive 
+R7-2 RNS14F47R0A520NH-2 Passive 
+)
+(
+Q1_B 
+R5-2 RN 1/8W 1K F T/B A1-2 Passive 
+Q1-2 S9013-TA(RANGE:190-300)-2 Passive 
+)
