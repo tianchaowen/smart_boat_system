@@ -44,8 +44,10 @@ pip install -r requirements.txt
 # 2. 运行单元与集成测试
 python3 -m unittest discover -s tests -v
 
-# 3. 启动监控平台（默认监听 http://0.0.0.0:5050）
+# 3. 启动监控平台（默认监听 http://127.0.0.1:5050）
 python3 -m backend.app
 ```
 
 浏览器访问 `http://127.0.0.1:5050/` 即可体验内置物理仿真模式，或通过右上角连接 `STM32 / ESP32` 真实硬件。
+
+默认仅允许本机访问。若需局域网控制，可在可信隔离网络中显式指定上位机的网卡地址，例如 `BOAT_HOST=192.168.1.20 python3 -m backend.app`。控制接口无需登录，能访问服务的设备可发送控制指令。请勿暴露到公网，详见[部署说明](docs/DEPLOYMENT_HANDOFF.md)。

@@ -106,7 +106,10 @@ python3 -m unittest discover -s tests -v
 ```bash
 python3 -m backend.app
 ```
-- 默认监听 `http://0.0.0.0:5050`（若 5050 端口被占用，Linux/macOS 可用 `PORT=5060 python3 -m backend.app`，Windows PowerShell 可用 `$env:PORT=5060; python -m backend.app`）。
+- 默认监听 `http://127.0.0.1:5050`（若 5050 端口被占用，Linux/macOS 可用 `PORT=5060 python3 -m backend.app`，Windows PowerShell 可用 `$env:PORT=5060; python -m backend.app`）。
+- 旧部署若依赖局域网访问，需显式设置 `BOAT_HOST`。例如上位机网卡地址为 `192.168.1.20` 时，Linux/macOS 使用 `BOAT_HOST=192.168.1.20 python3 -m backend.app`，PowerShell 使用 `$env:BOAT_HOST="192.168.1.20"; python -m backend.app`。浏览器访问 `http://192.168.1.20:5050/`。
+- **安全提示**：`BOAT_HOST=0.0.0.0` 会监听所有 IPv4 接口。控制接口未经身份验证，任何可达设备都能发出控制指令。仅在可信隔离网络使用，并用防火墙限制来源，禁止公网暴露。
+- 未设置 `BOAT_HOST` 时仅监听本机，空值或无效 IPv4 格式会中止启动。PowerShell 在停止服务后用 `Remove-Item Env:BOAT_HOST` 清除设置，再重新启动即可恢复默认。
 - 本机浏览器打开 **`http://127.0.0.1:5050/`**：
   - 无需接任何硬件，页面默认处于 `内置仿真模式`（右上角显示绿色 `● 数据流正常`，刷新率约 `10.0 Hz`）。
   - 同一局域网其他电脑/平板可通过 `http://<本机局域网IP>:5050/` 访问（需防火墙放行 5050 端口且网络未开启 AP 隔离）。
