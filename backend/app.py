@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import queue
+from ipaddress import IPv4Address
 from pathlib import Path
 from typing import Any, Dict
 
@@ -325,10 +326,16 @@ def clear_alarm_log() -> Any:
 
 
 def main() -> None:
+    try:
+        host = IPv4Address(os.environ.get("BOAT_HOST", "127.0.0.1"))
+    except ValueError as exc:
+        raise SystemExit("BOAT_HOST 必须是有效的 IPv4 地址") from exc
     port = int(os.environ.get("PORT", "5050"))
     manager.start()
-    print(f"船体控制与多路故障监测报警平台已启动: http://127.0.0.1:{port}")
-    app.run(host="0.0.0.0", port=port, threaded=True)
+    print(f"控制服务准备监听 {host}:{port}")
+    if not host.is_loopback:
+        print("警告：控制接口未设置身份验证，仅限可信隔离网络使用。")
+    app.run(host=str(host), port=port, threaded=True)
 
 
 if __name__ == "__main__":
