@@ -481,7 +481,7 @@ class TestShipControlPlatform(unittest.TestCase):
 
     def test_a6_firmware_matches_pcb_netlist_and_bom(self) -> None:
         root = Path(__file__).resolve().parent.parent
-        a6_dir = root / "hardware" / "A6_最终版" / "04_核对"
+        a6_dir = root / "hardware" / "esp32_carrier_pcb_a6" / "04_核对"
         ino_path = root / "firmware" / "ship_mcu_controller" / "ship_mcu_controller.ino"
 
         self.assertTrue((a6_dir / "A6_引脚网络.csv").exists())

@@ -1,6 +1,6 @@
 # 微型智能船体硬件架构与接线调试方案（Smart Boat A6 最终装配版）
 
-本指南严格对应最新硬件工程 **[hardware/A6_最终版/](../hardware/A6_%E6%9C%80%E7%BB%88%E7%89%88/%E5%85%88%E8%AF%BB%E6%88%91.md)**（`100 × 100 mm` 双层板，嘉立创 EDA 专业版）与下位机固件 **[ship_mcu_controller.ino](../firmware/ship_mcu_controller/ship_mcu_controller.ino)**。
+本指南严格对应最新硬件工程 **[hardware/esp32_carrier_pcb_a6/](../hardware/esp32_carrier_pcb_a6/%E5%85%88%E8%AF%BB%E6%88%91.md)**（`100 × 100 mm` 双层板，嘉立创 EDA 专业版）与下位机固件 **[ship_mcu_controller.ino](../firmware/ship_mcu_controller/ship_mcu_controller.ino)**。
 
 > [!IMPORTANT]
 > **A6 载板核心红线**：

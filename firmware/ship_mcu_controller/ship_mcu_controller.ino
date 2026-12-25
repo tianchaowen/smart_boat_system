@@ -1,6 +1,6 @@
 /**
  * 微型船体控制系统 - 单片机下位机固件 (ESP32-S3-N16R8 专属版，适配 Smart Boat A6 最终装配版)
- * 对应硬件工程：hardware/A6_最终版/ (100 × 100 mm 双层板，嘉立创 EDA 专业版)
+ * 对应硬件工程：hardware/esp32_carrier_pcb_a6/ (100 × 100 mm 双层板，嘉立创 EDA 专业版)
  *
  * 核心安全与硬件适配特性：
  *  1. 主控 (U2)：YD-ESP32-S3-N16R8 双 Type-C 44Pin（严禁占用 GPIO35/36/37 OPI PSRAM、GPIO0/45/46 Strapping、GPIO19/20 USB）

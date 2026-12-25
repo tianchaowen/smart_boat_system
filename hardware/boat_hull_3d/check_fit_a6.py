@@ -22,7 +22,7 @@ import trimesh
 
 M = md.Manifold
 ROOT = Path(__file__).resolve().parent
-A6_GERBER_ZIP = ROOT.parent / "A6_最终版" / "01_PCB打板" / "A6_Gerber.zip"
+A6_GERBER_ZIP = ROOT.parent / "esp32_carrier_pcb_a6" / "01_PCB打板" / "A6_Gerber.zip"
 
 # 与 smart_boat_hull_a6.scad 严格一致的 4 颗板外 M3 压板螺柱坐标
 A6_BOSSES = {

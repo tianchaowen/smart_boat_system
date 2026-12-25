@@ -2,7 +2,7 @@
 
 本版保留 100 × 80 mm 板框和 4 个 Ø3.2 mm 安装孔（孔距 90 × 70 mm），新增 J1 外接 UBEC 接口和 JP1 舵机电源选择。仅适用于 2S 7.4 V 电池。首样设计采用双层 FR-4、板厚 1.6 mm、外层铜厚 1 oz，尚未完成带载验证。
 
-[方案 A v3.0 全直插](../archive/v3.0/A/README.md) · [方案 B v3.0 原 KiCad 工程和生产文件](../archive/v3.0/B/README.md)
+[方案 A v3.0 全直插](../archive/v3.0/esp32_carrier_pcb_v30_dip/README.md) · [方案 B v3.0 原 KiCad 工程和生产文件](../archive/v3.0/esp32_carrier_pcb_v30_smt/README.md)
 
 仓库主推的 A6 使用 100 × 100 mm 无孔载板。此处 v3.1 的生产文件、固定方式和接线说明仅适用于方案 B。旧装配动画中的混装板不展示本版新增的接口位置。
 

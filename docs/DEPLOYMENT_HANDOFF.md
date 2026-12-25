@@ -26,7 +26,7 @@
 - **推进动力**：**不带编码器的直流马达** × 1 + `TB6612FNG` 电机驱动模块 × 1
 - **声光与阻容辅材**：红/绿 LED、蜂鸣器、杜邦线、电阻电容若干（电池 `7.4V` 或 `12V` 暂定，固件已做无电池/7.4V/12V 自适应）
 
-*(注：仓库主推 PCB 载板方案已升级为 **Smart Boat A6 最终装配版** `hardware/A6_最终版/`，对应 ESP32-S3 固件 `firmware/ship_mcu_controller/ship_mcu_controller.ino` 已完整适配 A6 的双路 5V 电源、`10k/1.8k` 隔离开关电池分压、`22k+W103` 水位分压与 50Hz 硬件 LEDC 舵机 PWM，详参 `docs/HARDWARE_GUIDE.md` 与 `hardware/A6_最终版/先读我.md`。)*
+*(注：仓库主推 PCB 载板方案已升级为 **Smart Boat A6 最终装配版** `hardware/esp32_carrier_pcb_a6/`，对应 ESP32-S3 固件 `firmware/ship_mcu_controller/ship_mcu_controller.ino` 已完整适配 A6 的双路 5V 电源、`10k/1.8k` 隔离开关电池分压、`22k+W103` 水位分压与 50Hz 硬件 LEDC 舵机 PWM，详参 `docs/HARDWARE_GUIDE.md` 与 `hardware/esp32_carrier_pcb_a6/先读我.md`。)*
 
 ---
 
@@ -56,9 +56,9 @@ smart_boat_system/
 │   └── ship_mcu_controller/
 │       └── ship_mcu_controller.ino          # 【A6 载板主用】ESP32-S3-N16R8 Wi-Fi UDP + 串口双模固件（适配 Smart Boat A6）
 ├── hardware/
-│   ├── A6_最终版/                           # 【最新】Smart Boat A6 100×100mm 嘉立创 EDA 工程、Gerber、SMT BOM/坐标与引脚网表
+│   ├── esp32_carrier_pcb_a6/                           # 【最新】Smart Boat A6 100×100mm 嘉立创 EDA 工程、Gerber、SMT BOM/坐标与引脚网表
 │   ├── archive/v3.0/                        # 历史归档：A 全直插、B 混装，各自独立的 KiCad 工程
-│   ├── esp32_carrier_pcb_smt/               # 方案 B v3.1 混装载板，支持外接 UBEC
+│   ├── esp32_carrier_pcb_v31_smt/               # 方案 B v3.1 混装载板，支持外接 UBEC
 │   └── boat_hull_3d/                        # 3D 打印船壳 v3.2 (按历史 100×80mm 载板设计)
 ├── docs/                                    # 配套工程文档
 │   ├── DEPLOYMENT_HANDOFF.md                # 本文档（跨智能体完整部署交接指南）

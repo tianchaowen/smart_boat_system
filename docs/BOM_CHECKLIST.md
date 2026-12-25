@@ -1,8 +1,8 @@
 # 微型船体控制系统 — Smart Boat A6 元器件准备清单
 
-本清单严格同步 **[hardware/A6_最终版/](../hardware/A6_%E6%9C%80%E7%BB%88%E7%89%88/%E5%85%88%E8%AF%BB%E6%88%91.md)**（全板共 **81 个位号**：40 个嘉立创 SMT 代焊位 + 10 个另购转自焊位 + 18 个自备/学校直插位 + 4 个预留 DNP 位 + 9 个测试点）与 **[ship_mcu_controller.ino](../firmware/ship_mcu_controller/ship_mcu_controller.ino)**。
+本清单严格同步 **[hardware/esp32_carrier_pcb_a6/](../hardware/esp32_carrier_pcb_a6/%E5%85%88%E8%AF%BB%E6%88%91.md)**（全板共 **81 个位号**：40 个嘉立创 SMT 代焊位 + 10 个另购转自焊位 + 18 个自备/学校直插位 + 4 个预留 DNP 位 + 9 个测试点）与 **[ship_mcu_controller.ino](../firmware/ship_mcu_controller/ship_mcu_controller.ino)**。
 
-> 精确下单与贴片请直接以 `hardware/A6_最终版/` 内的原始 CSV 为准：
+> 精确下单与贴片请直接以 `hardware/esp32_carrier_pcb_a6/` 内的原始 CSV 为准：
 > - 贴片代焊：`02_SMT代焊/A6_BOM.csv` + `02_SMT代焊/A6_坐标.csv`
 > - 商城采购：`03_自焊采购/A6_商城采购_1板.csv`（或 `_2板.csv`）及 `03_自焊采购/A6_自焊及预留.csv`
 > - 全板与网表核对：`04_核对/A6_全板清单.csv` + `04_核对/A6_引脚网络.csv`

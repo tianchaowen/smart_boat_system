@@ -1,6 +1,6 @@
-# Preserve the rules previously inherited from esp32_carrier_pcb_smt.
-B/**/*.pdf binary
-B/**/*.zip binary
-B/**/*.csv -text whitespace=cr-at-eol
-B/**/*.kicad_pro text eol=lf
-B/**/*.eprj2 binary
+# Preserve the rules previously inherited from esp32_carrier_pcb_v31_smt.
+esp32_carrier_pcb_v30_smt/**/*.pdf binary
+esp32_carrier_pcb_v30_smt/**/*.zip binary
+esp32_carrier_pcb_v30_smt/**/*.csv -text whitespace=cr-at-eol
+esp32_carrier_pcb_v30_smt/**/*.kicad_pro text eol=lf
+esp32_carrier_pcb_v30_smt/**/*.eprj2 binary

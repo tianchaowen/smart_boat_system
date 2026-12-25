@@ -1,6 +1,6 @@
 # Smart Boat A6 专用宽体船壳与无孔载板固定结构说明
 
-专为 **[Smart Boat A6 最终装配版载板](../A6_最终版/先读我.md)**（`100 × 100 × 1.6 mm`、**0 颗安装孔**、`J5` GY-521 向左舷悬伸约 `13.5 mm`）设计的参数化 3D 打印宽体船壳与免打孔压板结构（源码：[smart_boat_hull_a6.scad](smart_boat_hull_a6.scad)）。
+专为 **[Smart Boat A6 最终装配版载板](../esp32_carrier_pcb_a6/先读我.md)**（`100 × 100 × 1.6 mm`、**0 颗安装孔**、`J5` GY-521 向左舷悬伸约 `13.5 mm`）设计的参数化 3D 打印宽体船壳与免打孔压板结构（源码：[smart_boat_hull_a6.scad](smart_boat_hull_a6.scad)）。
 
 ## 核心设计特点
 

@@ -185,7 +185,7 @@ def compute_servo_pulse_us(angle_deg: float, cal: Dict[str, Any], hard_max: floa
     return int(round(max(500.0, min(2500.0, pulse_us))))
 
 
-# Smart Boat A6 硬件关键电气与机械参数（严格对应 hardware/A6_最终版/04_核对/A6_全板清单.csv）
+# Smart Boat A6 硬件关键电气与机械参数（严格对应 hardware/esp32_carrier_pcb_a6/04_核对/A6_全板清单.csv）
 A6_PCB_PROFILE: Dict[str, Any] = {
     "board_rev": "A6",
     "board_size_mm": (100.0, 100.0),

@@ -1,6 +1,6 @@
 # 微型智能船体硬件组装与联调指南（Smart Boat A6 最终装配版）
 
-> 本指南对应 **[hardware/A6_最终版/](../hardware/A6_%E6%9C%80%E7%BB%88%E7%89%88/%E5%85%88%E8%AF%BB%E6%88%91.md)**、**[ship_mcu_controller.ino](../firmware/ship_mcu_controller/ship_mcu_controller.ino)** 与 **[BOM_CHECKLIST.md](BOM_CHECKLIST.md)**，采用**“SMT 代焊 → 转自焊与自备直插焊接 → 三层台架安全验收”**的装配流程。
+> 本指南对应 **[hardware/esp32_carrier_pcb_a6/](../hardware/esp32_carrier_pcb_a6/%E5%85%88%E8%AF%BB%E6%88%91.md)**、**[ship_mcu_controller.ino](../firmware/ship_mcu_controller/ship_mcu_controller.ino)** 与 **[BOM_CHECKLIST.md](BOM_CHECKLIST.md)**，采用**“SMT 代焊 → 转自焊与自备直插焊接 → 三层台架安全验收”**的装配流程。
 
 ---
 
