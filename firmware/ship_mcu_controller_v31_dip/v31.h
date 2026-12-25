@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-// 0: published PCB. 1: only after electrically separating J_EC11 from J_MENC.
+// Closeout: 0 = J_WATER ADC, 1 = independent J_EC11. Legacy shared header: ADC only.
 #ifndef V31_SPLIT_EC11
 #define V31_SPLIT_EC11 0
 #endif

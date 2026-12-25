@@ -1,6 +1,9 @@
 // Smart Boat V3.1-DIP, ESP32-S3 N16R8. Derived from ship_mcu_controller.
 // See README.md for the two mutually exclusive EC11 wiring configurations.
 #include "v31.h"
+#include "commands.h"
+bool buzzerMuted = false;
+uint32_t udpHeartbeats = 0;
 struct ServoCal;
 
 #include <Wire.h>
@@ -55,9 +58,10 @@ const uint32_t MOTOR_PWM_MAX_DUTY = (1UL << MOTOR_PWM_RES_BITS) - 1UL;
   #include <WiFi.h>
   #include <WiFiUdp.h>
 
-  const char* WIFI_SSID     = "YOUR_WIFI_SSID";      // 修改为你的路由器或手机热点名称
-  const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";  // 修改为 Wi-Fi 密码
-  const char* PC_HOST_IP    = "192.168.1.100";       // 修改为电脑上位机所在局域网 IP
+  #include <boat_wifi.h>
+  const char* WIFI_SSID = BOAT_SSID;
+  const char* WIFI_PASSWORD = BOAT_PASSWORD;
+  const char* PC_HOST_IP = BOAT_HOST;
   const uint16_t PC_UDP_PORT    = 8888;              // 上位机 UDP 监听端口
   const uint16_t LOCAL_UDP_PORT = 8889;              // 单片机本地接收端口
 
@@ -917,46 +921,28 @@ void checkLocalAlarms() {
   localFaultMsg = reason;
 
   localAlarm = fault || remoteAlarm;
-  digitalWrite(PIN_BUZZER, localAlarm ? HIGH : LOW);
+  digitalWrite(PIN_BUZZER, localAlarm && !buzzerMuted ? HIGH : LOW);
   digitalWrite(PIN_LED_ALARM, localAlarm ? HIGH : LOW);
   digitalWrite(PIN_LED_OK, localAlarm ? LOW : HIGH);
 }
 
-float extractJsonFloat(const String& json, const String& key, float fallback) {
-  String pattern = "\"" + key + "\":";
-  int idx = json.indexOf(pattern);
-  if (idx < 0) return fallback;
-  return json.substring(idx + pattern.length()).toFloat();
-}
-
-String extractJsonString(const String& json, const String& key, const String& fallback) {
-  String pattern = "\"" + key + "\":\"";
-  int idx = json.indexOf(pattern);
-  if (idx < 0) return fallback;
-  int start = idx + pattern.length();
-  int end = json.indexOf('\"', start);
-  if (end < 0) return fallback;
-  return json.substring(start, end);
-}
-
-bool extractJsonBool(const String& json, const String& key, bool fallback) {
-  String patTrue  = "\"" + key + "\":true";
-  String patFalse = "\"" + key + "\":false";
-  if (json.indexOf(patTrue) >= 0)  return true;
-  if (json.indexOf(patFalse) >= 0) return false;
-  return fallback;
-}
-
-void handleCommand(const String& line) {
-  // 任何合法指令均刷新通信看门狗
-  lastHostLinkMs = millis();
-  hostLinkSeen   = true;
-  linkLost       = false;
-
-  if (line.indexOf("\"heartbeat\"") >= 0) {
+void handleCommand(const String& line, bool fromUdp) {
+  JsonDocument doc;
+  if (!decodeCommand(line.c_str(), line.length(), doc)) return;
+  const char* cmd = doc["cmd"];
+  if (refreshesLink(cmd)) {
+    lastHostLinkMs = millis();
+    hostLinkSeen = true;
+    linkLost = false;
+  }
+  if (doc["cmd"] == "set_buzzer") {
+    buzzerMuted = doc["muted"];
+    digitalWrite(PIN_BUZZER, localAlarm && !buzzerMuted ? HIGH : LOW);
+  } else if (doc["cmd"] == "heartbeat") {
+    if (fromUdp) ++udpHeartbeats;
     return;
-  } else if (line.indexOf("\"estop\"") >= 0) {
-    bool active = extractJsonBool(line, "active", true);
+  } else if (doc["cmd"] == "estop") {
+    bool active = (doc["active"] | true);
     if (active) {
       triggerEstop("REMOTE ESTOP");
     } else {
@@ -967,62 +953,62 @@ void handleCommand(const String& line) {
       motorArmed  = false;
       lcdRowPhase = 0;
     }
-  } else if (line.indexOf("\"motor_arm\"") >= 0) {
-    bool reqArm = extractJsonBool(line, "armed", false);
+  } else if (doc["cmd"] == "motor_arm") {
+    bool reqArm = (doc["armed"] | false);
     if (!reqArm) {
       disarmMotor();
     } else if (!estopActive && mpuOnline && !mpuFault && !servoTestMode && driveVoltageOK(rawBatteryV)) {
       motorArmed = true;
     }
     lcdRowPhase = 0;
-  } else if (line.indexOf("\"servo_test\"") >= 0) {
-    bool active = extractJsonBool(line, "active", false);
+  } else if (doc["cmd"] == "servo_test") {
+    bool active = (doc["active"] | false);
     if (active && !estopActive) {
       if (!servoTestMode) {
         disarmMotor();  // 进入舵机独立调试自动锁电机
       }
       servoTestMode   = true;
-      servoTestRudder = constrainFloat(extractJsonFloat(line, "rudder", servoTestRudder), -RUDDER_MECH_MAX_DEG, RUDDER_MECH_MAX_DEG);
-      servoTestFin    = constrainFloat(extractJsonFloat(line, "fin", servoTestFin), -FIN_MECH_MAX_DEG, FIN_MECH_MAX_DEG);
+      servoTestRudder = constrainFloat((doc["rudder"] | servoTestRudder), -RUDDER_MECH_MAX_DEG, RUDDER_MECH_MAX_DEG);
+      servoTestFin    = constrainFloat((doc["fin"] | servoTestFin), -FIN_MECH_MAX_DEG, FIN_MECH_MAX_DEG);
     } else {
       servoTestMode = false;
       headingPID.reset();
       rollPID.reset();
     }
     lcdRowPhase = 0;
-  } else if (line.indexOf("\"servo_cal\"") >= 0) {
-    String ch = extractJsonString(line, "channel", "");
+  } else if (doc["cmd"] == "servo_cal") {
+    String ch = (doc["channel"] | "");
     if (ch == "rudder") {
-      rudderCal.centerUs = extractJsonFloat(line, "center_us", rudderCal.centerUs);
-      rudderCal.trimDeg  = extractJsonFloat(line, "trim_deg", rudderCal.trimDeg);
-      rudderCal.minDeg   = extractJsonFloat(line, "min_deg", rudderCal.minDeg);
-      rudderCal.maxDeg   = extractJsonFloat(line, "max_deg", rudderCal.maxDeg);
-      rudderCal.reversed = extractJsonBool(line, "reversed", rudderCal.reversed);
+      rudderCal.centerUs = (doc["center_us"] | rudderCal.centerUs);
+      rudderCal.trimDeg  = (doc["trim_deg"] | rudderCal.trimDeg);
+      rudderCal.minDeg   = (doc["min_deg"] | rudderCal.minDeg);
+      rudderCal.maxDeg   = (doc["max_deg"] | rudderCal.maxDeg);
+      rudderCal.reversed = (doc["reversed"] | rudderCal.reversed);
       sanitizeServoCal(rudderCal, RUDDER_MECH_MAX_DEG);
-      if (extractJsonBool(line, "save", false)) saveConfigToNvs();
+      if ((doc["save"] | false)) saveConfigToNvs();
     } else if (ch == "fin") {
-      finCal.centerUs = extractJsonFloat(line, "center_us", finCal.centerUs);
-      finCal.trimDeg  = extractJsonFloat(line, "trim_deg", finCal.trimDeg);
-      finCal.minDeg   = extractJsonFloat(line, "min_deg", finCal.minDeg);
-      finCal.maxDeg   = extractJsonFloat(line, "max_deg", finCal.maxDeg);
-      finCal.reversed = extractJsonBool(line, "reversed", finCal.reversed);
+      finCal.centerUs = (doc["center_us"] | finCal.centerUs);
+      finCal.trimDeg  = (doc["trim_deg"] | finCal.trimDeg);
+      finCal.minDeg   = (doc["min_deg"] | finCal.minDeg);
+      finCal.maxDeg   = (doc["max_deg"] | finCal.maxDeg);
+      finCal.reversed = (doc["reversed"] | finCal.reversed);
       sanitizeServoCal(finCal, FIN_MECH_MAX_DEG);
-      if (extractJsonBool(line, "save", false)) saveConfigToNvs();
+      if ((doc["save"] | false)) saveConfigToNvs();
     }
-  } else if (line.indexOf("\"save_config\"") >= 0) {
+  } else if (doc["cmd"] == "save_config") {
     saveConfigToNvs();
-  } else if (line.indexOf("\"reset_config\"") >= 0) {
+  } else if (doc["cmd"] == "reset_config") {
     resetConfigToDefaults();
-  } else if (line.indexOf("\"set_targets\"") >= 0) {
-    float h = extractJsonFloat(line, "heading", targetHeading);
-    while (h >= 360.0f) h -= 360.0f;
+  } else if (doc["cmd"] == "set_targets") {
+    float h = (doc["heading"] | targetHeading);
+    h = fmodf(h, 360.0f);
     while (h < 0.0f)    h += 360.0f;
     targetHeading = h;
 
-    float r = constrainFloat(extractJsonFloat(line, "rpm", targetRpm), 0.0f, 3200.0f);
+    float r = constrainFloat((doc["rpm"] | targetRpm), 0.0f, 3200.0f);
     targetRpm = (estopActive || !motorArmed) ? 0.0f : r;
 
-    targetRoll = constrainFloat(extractJsonFloat(line, "roll", targetRoll), -25.0f, 25.0f);
+    targetRoll = constrainFloat((doc["roll"] | targetRoll), -25.0f, 25.0f);
 
     if (targetRpm <= 50.0f || !motorArmed || estopActive) {
       motorEnabled = false;
@@ -1030,36 +1016,30 @@ void handleCommand(const String& line) {
     } else {
       motorEnabled = true;
     }
-    if (line.indexOf("\"fin_enabled\":false") >= 0) {
+    if (doc["fin_enabled"] == false) {
       finEnabled = false;
       rollPID.reset();
-    } else if (line.indexOf("\"fin_enabled\":true") >= 0) {
+    } else if (doc["fin_enabled"] == true) {
       finEnabled = true;
     }
-  } else if (line.indexOf("\"set_pid\"") >= 0) {
-    if (line.indexOf("\"loop\":\"heading\"") >= 0 || line.indexOf("\"heading\"") >= 0) {
-      headingPID.kp = extractJsonFloat(line, "kp", headingPID.kp);
-      headingPID.ki = extractJsonFloat(line, "ki", headingPID.ki);
-      headingPID.kd = extractJsonFloat(line, "kd", headingPID.kd);
-    } else if (line.indexOf("\"loop\":\"rpm\"") >= 0 || line.indexOf("\"rpm\"") >= 0) {
-      rpmPID.kp = extractJsonFloat(line, "kp", rpmPID.kp);
-      rpmPID.ki = extractJsonFloat(line, "ki", rpmPID.ki);
-      rpmPID.kd = extractJsonFloat(line, "kd", rpmPID.kd);
-    } else if (line.indexOf("\"loop\":\"roll\"") >= 0 || line.indexOf("\"roll\"") >= 0) {
-      rollPID.kp = extractJsonFloat(line, "kp", rollPID.kp);
-      rollPID.ki = extractJsonFloat(line, "ki", rollPID.ki);
-      rollPID.kd = extractJsonFloat(line, "kd", rollPID.kd);
+  } else if (doc["cmd"] == "set_pid") {
+    if (doc["loop"] == "heading") {
+      headingPID.kp = (doc["kp"] | headingPID.kp);
+      headingPID.ki = (doc["ki"] | headingPID.ki);
+      headingPID.kd = (doc["kd"] | headingPID.kd);
+    } else if (doc["loop"] == "rpm") {
+      rpmPID.kp = (doc["kp"] | rpmPID.kp);
+      rpmPID.ki = (doc["ki"] | rpmPID.ki);
+      rpmPID.kd = (doc["kd"] | rpmPID.kd);
+    } else if (doc["loop"] == "roll") {
+      rollPID.kp = (doc["kp"] | rollPID.kp);
+      rollPID.ki = (doc["ki"] | rollPID.ki);
+      rollPID.kd = (doc["kd"] | rollPID.kd);
     }
-    if (extractJsonBool(line, "save", false)) saveConfigToNvs();
-  } else if (line.indexOf("\"set_alarm\"") >= 0) {
-    if (line.indexOf("\"active\":true") >= 0) {
-      remoteAlarm = true;
-    } else if (line.indexOf("\"active\":false") >= 0) {
-      remoteAlarm = false;
-    } else {
-      remoteAlarm = (line.indexOf("true") >= 0);
-    }
-    remoteFaultMsg = remoteAlarm ? extractJsonString(line, "msg", "REMOTE ALARM") : "NONE";
+    if ((doc["save"] | false)) saveConfigToNvs();
+  } else if (doc["cmd"] == "set_alarm") {
+    remoteAlarm = doc["active"];
+    remoteFaultMsg = remoteAlarm ? doc["msg"].as<String>() : "NONE";
     lcdRowPhase = 0;
   }
 }
@@ -1070,6 +1050,11 @@ String buildTelemetryJson() {
   String tempStr  = !ds18b20Online ? "null" : String(curTemp, 2);
   String json = "{\"type\":\"telemetry\",\"ts\":";
   json += String(millis());
+  json += ",\"buzzer_muted\":" + String(buzzerMuted ? "true" : "false");
+  json += ",\"udp_heartbeats\":" + String(udpHeartbeats);
+#if USE_WIFI
+  json += ",\"wifi_ip\":\"" + WiFi.localIP().toString() + "\"";
+#endif
   json += ",\"board_rev\":\"" PCB_REVISION "\"";
   json += V31_SPLIT_EC11 ? ",\"water_source\":\"ec11\"" : ",\"water_source\":\"adc\"";
   json += ",\"sensors\":{\"heading\":" + String(curHeading, 2);
@@ -1197,15 +1182,8 @@ void setup() {
 
 #if defined(ESP32) && USE_WIFI
   WiFi.mode(WIFI_STA);
+  WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  unsigned long wifiStart = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - wifiStart < 8000) {
-    delay(250);
-  }
-  if (WiFi.status() == WL_CONNECTED) {
-    wifiConnected = true;
-    udp.begin(LOCAL_UDP_PORT);
-  }
 #endif
 
   lastControlMs = millis();
@@ -1214,26 +1192,40 @@ void setup() {
 }
 
 void loop() {
-  while (Serial.available() > 0) {
-    char c = (char)Serial.read();
+  static bool overflow = false;
+  for (int budget = 512; budget && Serial.available(); --budget) {
+    char c = Serial.read();
     if (c == '\n') {
       rxBuffer.trim();
-      if (rxBuffer.length() > 0) handleCommand(rxBuffer);
+      if (!overflow) handleCommand(rxBuffer, false);
       rxBuffer = "";
-    } else if (rxBuffer.length() < 384) {
-      rxBuffer += c;
-    }
+      overflow = false;
+    } else if (!c || rxBuffer.length() >= 384) overflow = true;
+    else rxBuffer += c;
   }
-
-#if defined(ESP32) && USE_WIFI
-  int pktSize = udp.parsePacket();
-  if (pktSize > 0) {
-    String udpCmd = udp.readStringUntil('\n');
-    udpCmd.trim();
-    if (udpCmd.length() > 0) handleCommand(udpCmd);
+#if USE_WIFI
+  static unsigned long lastRetry = millis();
+  if (WiFi.status() != WL_CONNECTED) {
+    if (wifiConnected) udp.stop();
+    wifiConnected = false;
+    if (millis() - lastRetry >= 15000) {
+      lastRetry = millis();
+      WiFi.reconnect();
+    }
+  } else if (!wifiConnected) wifiConnected = udp.begin(LOCAL_UDP_PORT);
+  int size = wifiConnected ? udp.parsePacket() : 0;
+  if (size > 0) {
+    char packet[386];
+    if (size <= 385 && udp.remoteIP().toString() == PC_HOST_IP &&
+        udp.read((uint8_t*)packet, size) == size && !memchr(packet, 0, size)) {
+      packet[size] = 0;
+      String frame(packet);
+      frame.trim();
+      handleCommand(frame, true);
+    }
+    udp.clear();
   }
 #endif
-
   unsigned long now = millis();
   checkLinkWatchdog(now);
 
