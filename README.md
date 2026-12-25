@@ -1,9 +1,5 @@
 # 船舶多系统数字孪生控制与故障监测报警平台
 
-[硬件目录](hardware/)
-
-## 原平台与 A6 资料
-
 面向《自动控制原理 / 自动控制系统设计实践》开发的**微型智能船体三路 PID 控制、多系统故障监测与网页 3D 数字孪生平台**，配套 **Smart Boat A6 最终装配版载板**（`100 × 100 mm` 双路独立 5V 供电）与历史 **ESP32-S3 Carrier PCB A v3.0、B v3.1 / 240 mm 一体 3D 打印船壳 v3.2**。
 
 [**打开 v3.2 交互装配手册**](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html?v=3.2) · [播放 52 秒安装视频](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.mp4?v=3.2) · [查看安装剖面图](hardware/boat_hull_3d/assembly_v3.pdf)
