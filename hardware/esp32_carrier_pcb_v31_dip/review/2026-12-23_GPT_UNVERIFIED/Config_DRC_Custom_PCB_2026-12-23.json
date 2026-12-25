@@ -1,0 +1,556 @@
+{
+  "distanceTrack": {
+    "track": {
+      "level": -999999,
+      "enforce": true
+    },
+    "SMDPad": {
+      "level": -999999,
+      "enforce": true
+    },
+    "THPad": {
+      "level": -999999,
+      "enforce": true
+    },
+    "SMDTestPoint": {
+      "level": -999999,
+      "enforce": true
+    },
+    "THTestPoint": {
+      "level": -999999,
+      "enforce": true
+    },
+    "via": {
+      "level": -999999,
+      "enforce": true
+    },
+    "fillRegion": {
+      "level": -999999,
+      "enforce": true
+    },
+    "slot": {
+      "level": -999999,
+      "enforce": true
+    },
+    "line": {
+      "level": -999999,
+      "enforce": true
+    },
+    "textAndImage": {
+      "level": -999999,
+      "enforce": true
+    },
+    "outline": {
+      "level": -999999,
+      "enforce": true
+    },
+    "hole": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distanceSMDPad": {
+    "SMDPad": {
+      "level": -999999,
+      "enforce": true
+    },
+    "THPad": {
+      "level": -999999,
+      "enforce": true
+    },
+    "SMDTestPoint": {
+      "level": -999999,
+      "enforce": true
+    },
+    "THTestPoint": {
+      "level": -999999,
+      "enforce": true
+    },
+    "via": {
+      "level": -999999,
+      "enforce": true
+    },
+    "fillRegion": {
+      "level": -999999,
+      "enforce": true
+    },
+    "slot": {
+      "level": -999999,
+      "enforce": true
+    },
+    "line": {
+      "level": -999999,
+      "enforce": true
+    },
+    "textAndImage": {
+      "level": -999999,
+      "enforce": true
+    },
+    "outline": {
+      "level": -999999,
+      "enforce": true
+    },
+    "hole": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distanceTHPad": {
+    "THPad": {
+      "level": -999999,
+      "enforce": true
+    },
+    "SMDTestPoint": {
+      "level": -999999,
+      "enforce": true
+    },
+    "THTestPoint": {
+      "level": -999999,
+      "enforce": true
+    },
+    "via": {
+      "level": -999999,
+      "enforce": true
+    },
+    "fillRegion": {
+      "level": -999999,
+      "enforce": true
+    },
+    "slot": {
+      "level": -999999,
+      "enforce": true
+    },
+    "line": {
+      "level": -999999,
+      "enforce": true
+    },
+    "textAndImage": {
+      "level": -999999,
+      "enforce": true
+    },
+    "outline": {
+      "level": -999999,
+      "enforce": true
+    },
+    "hole": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distanceSMD_Test_Point": {
+    "SMDTestPoint": {
+      "level": -999999,
+      "enforce": true
+    },
+    "THTestPoint": {
+      "level": -999999,
+      "enforce": true
+    },
+    "via": {
+      "level": -999999,
+      "enforce": true
+    },
+    "fillRegion": {
+      "level": -999999,
+      "enforce": true
+    },
+    "slot": {
+      "level": -999999,
+      "enforce": true
+    },
+    "line": {
+      "level": -999999,
+      "enforce": true
+    },
+    "textAndImage": {
+      "level": -999999,
+      "enforce": true
+    },
+    "outline": {
+      "level": -999999,
+      "enforce": true
+    },
+    "hole": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distanceTH_Test_Point": {
+    "THTestPoint": {
+      "level": -999999,
+      "enforce": true
+    },
+    "via": {
+      "level": -999999,
+      "enforce": true
+    },
+    "fillRegion": {
+      "level": -999999,
+      "enforce": true
+    },
+    "slot": {
+      "level": -999999,
+      "enforce": true
+    },
+    "line": {
+      "level": -999999,
+      "enforce": true
+    },
+    "textAndImage": {
+      "level": -999999,
+      "enforce": true
+    },
+    "outline": {
+      "level": -999999,
+      "enforce": true
+    },
+    "hole": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distanceVia": {
+    "via": {
+      "level": -999999,
+      "enforce": true
+    },
+    "fillRegion": {
+      "level": -999999,
+      "enforce": true
+    },
+    "slot": {
+      "level": -999999,
+      "enforce": true
+    },
+    "line": {
+      "level": -999999,
+      "enforce": true
+    },
+    "textAndImage": {
+      "level": -999999,
+      "enforce": true
+    },
+    "outline": {
+      "level": -999999,
+      "enforce": true
+    },
+    "hole": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distanceFillRegion": {
+    "fillRegion": {
+      "level": -999999,
+      "enforce": true
+    },
+    "slot": {
+      "level": -999999,
+      "enforce": true
+    },
+    "line": {
+      "level": -999999,
+      "enforce": true
+    },
+    "textAndImage": {
+      "level": -999999,
+      "enforce": true
+    },
+    "outline": {
+      "level": -999999,
+      "enforce": true
+    },
+    "hole": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distanceSlot": {
+    "slot": {
+      "level": -999999,
+      "enforce": true
+    },
+    "line": {
+      "level": -999999,
+      "enforce": true
+    },
+    "textAndImage": {
+      "level": -999999,
+      "enforce": true
+    },
+    "outline": {
+      "level": -999999,
+      "enforce": true
+    },
+    "hole": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distanceLine": {
+    "line": {
+      "level": -999999,
+      "enforce": true
+    },
+    "textAndImage": {
+      "level": -999999,
+      "enforce": true
+    },
+    "outline": {
+      "level": -999999,
+      "enforce": true
+    },
+    "hole": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distanceTextImage": {
+    "textAndImage": {
+      "level": -999999,
+      "enforce": true
+    },
+    "outline": {
+      "level": -999999,
+      "enforce": true
+    },
+    "hole": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distanceHole": {
+    "outline": {
+      "level": -999999,
+      "enforce": true
+    },
+    "hole": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distanceComponent": {
+    "component": {
+      "level": -999999,
+      "enforce": true
+    },
+    "SMDPad": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distancePlaneZone": {
+    "track": {
+      "level": -999999,
+      "enforce": true
+    },
+    "SMDPad": {
+      "level": -999999,
+      "enforce": true
+    },
+    "THPad": {
+      "level": -999999,
+      "enforce": true
+    },
+    "SMDTestPoint": {
+      "level": -999999,
+      "enforce": true
+    },
+    "THTestPoint": {
+      "level": -999999,
+      "enforce": true
+    },
+    "via": {
+      "level": -999999,
+      "enforce": true
+    },
+    "fillRegion": {
+      "level": -999999,
+      "enforce": true
+    },
+    "planeZone": {
+      "level": -999999,
+      "enforce": true
+    },
+    "slot": {
+      "level": -999999,
+      "enforce": true
+    },
+    "line": {
+      "level": -999999,
+      "enforce": true
+    },
+    "textAndImage": {
+      "level": -999999,
+      "enforce": true
+    },
+    "outline": {
+      "level": -999999,
+      "enforce": true
+    },
+    "hole": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distanceCopper": {
+    "track": {
+      "level": -999999,
+      "enforce": true
+    },
+    "SMDPad": {
+      "level": -999999,
+      "enforce": true
+    },
+    "THPad": {
+      "level": -999999,
+      "enforce": true
+    },
+    "SMDTestPoint": {
+      "level": -999999,
+      "enforce": true
+    },
+    "THTestPoint": {
+      "level": -999999,
+      "enforce": true
+    },
+    "via": {
+      "level": -999999,
+      "enforce": true
+    },
+    "fillRegion": {
+      "level": -999999,
+      "enforce": true
+    },
+    "copper": {
+      "level": -999999,
+      "enforce": true
+    },
+    "slot": {
+      "level": -999999,
+      "enforce": true
+    },
+    "line": {
+      "level": -999999,
+      "enforce": true
+    },
+    "textAndImage": {
+      "level": -999999,
+      "enforce": true
+    },
+    "outline": {
+      "level": -999999,
+      "enforce": true
+    },
+    "hole": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "distanceSameComponentItem": {
+    "distanceSameComponentItem": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "prohibitRegionRule": {
+    "overlapWithOtherObject": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "trackRule": {
+    "minTrackWidth": {
+      "level": -999999,
+      "enforce": true
+    },
+    "maxTrackWidth": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "netLength": {
+    "minLength": {
+      "level": -999999,
+      "enforce": true
+    },
+    "maxLength": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "netLengthTolerance": {
+    "tolerance": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "maximumHeight": {
+    "maximumHeight": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "holeSize": {
+    "minViaSize": {
+      "level": -999999,
+      "enforce": true
+    },
+    "maxViaSize": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "connect": {
+    "sameNetNotConnect": {
+      "level": -999999,
+      "enforce": true
+    },
+    "checkFreeCopper": {
+      "level": -999999,
+      "enforce": true
+    },
+    "checkFreeTrack": {
+      "level": -999999,
+      "enforce": true
+    },
+    "checkFreeLine": {
+      "level": -999999,
+      "enforce": true
+    },
+    "checkFreeFillRegion": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "diff": {
+    "minWidth": {
+      "level": -999999,
+      "enforce": true
+    },
+    "maxWidth": {
+      "level": -999999,
+      "enforce": true
+    },
+    "minGap": {
+      "level": -999999,
+      "enforce": true
+    },
+    "maxLengthTolerance": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "panelInterference": {
+    "panelInterference": {
+      "level": -999999,
+      "enforce": true
+    }
+  },
+  "schematicNetlist": {
+    "netList": {
+      "level": -999999,
+      "enforce": true
+    }
+  }
+}
