@@ -57,8 +57,8 @@ smart_boat_system/
 │       └── ship_mcu_controller.ino          # 【A6 载板主用】ESP32-S3-N16R8 Wi-Fi UDP + 串口双模固件（适配 Smart Boat A6）
 ├── hardware/
 │   ├── A6_最终版/                           # 【最新】Smart Boat A6 100×100mm 嘉立创 EDA 工程、Gerber、SMT BOM/坐标与引脚网表
-│   ├── esp32_carrier_pcb/                   # 历史归档：v3.0 方案 A 全直插 KiCad 工程 (100×80mm)
-│   ├── esp32_carrier_pcb_smt/               # 历史归档：v3.0 方案 B SMT KiCad 工程 (100×80mm)
+│   ├── archive/v3.0/                        # 历史归档：A 全直插、B 混装，各自独立的 KiCad 工程
+│   ├── esp32_carrier_pcb_smt/               # 方案 B v3.1 混装载板，支持外接 UBEC
 │   └── boat_hull_3d/                        # 3D 打印船壳 v3.2 (按历史 100×80mm 载板设计)
 ├── docs/                                    # 配套工程文档
 │   ├── DEPLOYMENT_HANDOFF.md                # 本文档（跨智能体完整部署交接指南）

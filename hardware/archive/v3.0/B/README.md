@@ -1,10 +1,10 @@
 # 智能小船载板 • 方案 B v3.0（归档）
 
-此目录仅用于复现 v3.0。新制板请查看 [方案 B v3.1](../README.md)，两版的工程、生产文件和清单须分别使用。
+此目录仅用于复现 v3.0。新制板请查看 [方案 B v3.1](../../../esp32_carrier_pcb_smt/README.md)，两版的工程、生产文件和清单须分别使用。
 
 ESP32-S3-N16R8 双 Type-C 44 针开发板，双层 100 × 80 mm，板厚按 1.6 mm 验算。四个 Ø3.2 mm 非金属化孔，中心距 90 × 70 mm。保留原固件引脚和原模块排距。方案 A 单独保留。
 
-先看 [1:1 安装及走线图](smart_boat_esp32_smt_pcb.pdf) 和 [原理图](smart_boat_esp32_smt_sch.pdf)。装船参见 [v3 船壳](../../boat_hull_3d/README.md)。
+先看 [1:1 安装及走线图](smart_boat_esp32_smt_pcb.pdf) 和 [原理图](smart_boat_esp32_smt_sch.pdf)。装船参见 [v3 船壳](../../../boat_hull_3d/README.md)。
 
 ## 交付及验证
 

@@ -11,7 +11,7 @@
 | [嘉立创 Gerber](smart_boat_esp32_jlcpcb_gerber.zip) | 空板打样只上传此 ZIP。含双面铜、阻焊、丝印、板框及合并钻孔文件。无需钢网、贴片或 CPL |
 | [BOM](BOM.csv) | 45 个手焊位置，含选装件。6 个测试点不采购。原有器件中未锁定料号的按规格和尺寸选型 |
 | [KiCad 工程](smart_boat_esp32.kicad_pro) | 保留工程同目录下的符号库、BoatA3.pretty 和两个库表，用 KiCad 9 打开 |
-| [打印船壳 v3.0](../boat_hull_3d/README.md) | 沿用 v3 支柱和线束固定耳，板上元件位置以本目录的 PDF 为准 |
+| [打印船壳 v3.0](../../../boat_hull_3d/README.md) | 沿用 v3 支柱和线束固定耳，板上元件位置以本目录的 PDF 为准 |
 
 方案 A 保留 1N5822、DIP-14 芯片座、TO-92 三极管、轴向电阻和直插电容。请勿拿方案 B 的贴片物料和坐标给本板下单。两块板的 D1、Q1、F1 焊盘编号有差别。
 

@@ -391,7 +391,7 @@ function sync(){
  for(let el of ['pcb','lid','prev','next','repeat'])$(el).hidden=steer||mode==='fins';
  for(let m of ['fins','steer','tour','explode','bench'])$(m).classList.toggle('on',m===mode);
  $('play').textContent=run?'Ⅱ 暂停':'▶ 播放';$('labels').classList.toggle('on',labs);$('xray').classList.toggle('on',ghost);$('xray').disabled=mode==='bench';$('lid').disabled=mode==='bench';
- $('pdf').href=isA6()?'A6_HULL.md':($('pcb').value==='A'?'../esp32_carrier_pcb/smart_boat_esp32_pcb.pdf':'../esp32_carrier_pcb_smt/smart_boat_esp32_smt_pcb.pdf');
+ $('pdf').href=isA6()?'A6_HULL.md':($('pcb').value==='A'?'../archive/v3.0/A/smart_boat_esp32_pcb.pdf':'../archive/v3.0/B/smart_boat_esp32_smt_pcb.pdf');
  $('pdf').textContent=isA6()?'A6 船壳与压板说明 ↗':'PCB 安装图 ↗';
  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',+b.dataset.v===vi));dirty=true
 }
