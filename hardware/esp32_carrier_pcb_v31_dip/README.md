@@ -1,4 +1,4 @@
-> **打样选定版（UNVERIFIED）：** 请使用 [Closeout_UNVERIFIED](./Closeout_UNVERIFIED/) 中的工程和收尾资料。下方文件为旧版历史参考，不要混用。实物、功能和载流仍待验证；Gerber 与制造提交文件尚未逐字节比对。
+> **打样选定版（UNVERIFIED）：** 请使用 [Closeout_UNVERIFIED](./Closeout_UNVERIFIED/) 中的工程和收尾资料。[交互装配图](Assembly.html) 对应选定版，支持离线查位号、焊孔和网络。打印选实际大小，量取 100 mm 校准线。下方表格文件为旧版历史参考，不要混用。实物、功能和载流仍待验证；Gerber 与制造提交文件尚未逐字节比对。
 >
 # 智能船 ESP32-S3 载板 V3.1-DIP
 
@@ -10,7 +10,6 @@
 |---|---|
 | [BoatV31_DIP.eprj2](BoatV31_DIP.eprj2) | 嘉立创 EDA 专业版可编辑原理图和 PCB，已在 4.1.128 保存、重开并检查 |
 | [BoatV31_DIP_Gerber.zip](BoatV31_DIP_Gerber.zip) | **打样只上传这个压缩包**。双层 FR-4，100 × 80 mm，板厚 1.6 mm，外层 1 oz。选择普通 PCB，无 SMT、无钢网 |
-| [Assembly.html](Assembly.html) | 用浏览器离线打开。点击焊孔或搜索位号、阻值和网络。打印选 100%，关闭缩放，校验 100 mm 标尺 |
 | [BoatV31_DIP_BOM.csv](BoatV31_DIP_BOM.csv) | 47 个装配位置，按单板列出含选装件的用量。短路帽、芯片座与部分线束需按说明另备。未重新询价 |
 | [Pinout.csv](Pinout.csv) | 209 个焊孔的网络、编号、坐标、孔径，包含 6 个测试点。斜杠为网络名前缀 |
 | [Top.png](Top.png) · [Bottom.png](Bottom.png) | 由制板层绘制的定位示意。背面从焊接面看，左右已翻转。孔和铜的色彩仅示意 |
