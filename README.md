@@ -31,6 +31,7 @@
 5. **完整开源硬件（A6 载板 + A6 专用宽体船壳与无孔压板 + 历史载板 A v3.0、B v3.1 与船模 v3.2）**
    - **最新主推 · Smart Boat A6 最终装配版**：[`hardware/esp32_carrier_pcb_a6/`](hardware/esp32_carrier_pcb_a6/%E5%85%88%E8%AF%BB%E6%88%91.md)（`100 × 100 mm` 无安装孔，含 Gerber/SMT BOM/81 器件清单/引脚网络；**仅限 2S 7.4V 锂电池**）。
    - **A6 专用宽体船壳与无孔载板固定结构**：[`hardware/boat_hull_3d/A6_HULL.md`](hardware/boat_hull_3d/A6_HULL.md)（`240 × 160 × 65 mm` 宽体船壳 + 4 组避让 421 焊盘的机内承托台与平打无孔压板 `pcb_a6_clamp.stl` + `pcb_fit_jig_a6.stl` 试装框 + `check_fit_a6.py` 全行程零干涉校验，100% 复用 v3.1 船艉转向与 v3.2 船艏减摇鳍附件）。
+   - **V3.1 DIP 四孔直插板**（100 × 80 mm）使用 [CopperFix 铺铜修复版](hardware/esp32_carrier_pcb_v31_dip/CopperFix_UNVERIFIED/)，保留 [旧版归档](hardware/esp32_carrier_pcb_v31_dip/archive/)。本版尚未完成实物验证，不能据此投产。
    - **历史四孔载板（100 × 80 mm）**：[方案 A v3.0 全直插](hardware/archive/v3.0/esp32_carrier_pcb_v30_dip/README.md) · [方案 B v3.1 混装，支持外接 UBEC](hardware/esp32_carrier_pcb_v31_smt/README.md) · [方案 B v3.0 归档](hardware/archive/v3.0/esp32_carrier_pcb_v30_smt/README.md) · [3D 船模 v3.2](hardware/boat_hull_3d/README.md)。
 
 ---

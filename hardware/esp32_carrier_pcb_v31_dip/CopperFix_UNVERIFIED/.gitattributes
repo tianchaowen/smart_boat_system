@@ -1,0 +1,4 @@
+*.epro2 binary
+*.png binary
+*.zip binary
+SHA256SUMS.txt text eol=lf
