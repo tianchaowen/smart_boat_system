@@ -1,0 +1,2 @@
+# Preserve original EDA exports and unverified snapshot bytes across checkouts.
+2026-12-23_GPT_UNVERIFIED/** -text -whitespace

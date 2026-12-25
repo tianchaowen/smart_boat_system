@@ -1,6 +1,14 @@
 # 船舶多系统数字孪生控制与故障监测报警平台
 
-面向《自动控制原理 / 自动控制系统设计实践》开发的**微型智能船体三路 PID 控制、多系统故障监测与网页 3D 数字孪生平台**，配套最新 **Smart Boat A6 最终装配版载板**（`100 × 100 mm` 双路独立 5V 供电）与历史 **ESP32-S3 Carrier PCB A v3.0、B v3.1 / 240 mm 一体 3D 打印船壳 v3.2**。
+## v3.1-dip 集成入口
+
+- [选定打样版 Closeout](hardware/esp32_carrier_pcb_v31_dip/Closeout_UNVERIFIED/) 为 100×80 mm 双层 DIP 载板。父目录旧工程与 [12 月 23 日复核快照](hardware/esp32_carrier_pcb_v31_dip/review/) 仅供历史追溯，禁止混用或据此制板。选定版仍未完成实物、功能、载流、温升和订单光绘比对。
+- [独立固件与配置](firmware/ship_mcu_controller_v31_dip/) 使用 ESP32-S3 N16R8、Arduino-ESP32 3.2.1 和 ArduinoJson 7.4.2。默认串口 115200、GPIO4 模拟水位。Closeout 可选 GPIO10/11 旋钮，与 GPIO42/41 电机反馈独立。按文档准备本地 include/boat_wifi.h 后用 PowerShell 运行 `./firmware/build-v31.ps1` 编译水位和 Wi-Fi 四组合。根目录 PlatformIO 仍构建 [A6 原固件](firmware/ship_mcu_controller/)。
+- [后端](backend/) 和 [网页](frontend/) 沿用主线。运行 `python -m pip install -r requirements.txt` 和 `python -m unittest discover -s tests -v` 进行离线检查。[硬件目录](hardware/) 还保留其他板型和船壳，以下 A6 装配、接线与供电说明仅适用于相应版本。
+
+## 原平台与 A6 资料
+
+面向《自动控制原理 / 自动控制系统设计实践》开发的**微型智能船体三路 PID 控制、多系统故障监测与网页 3D 数字孪生平台**，配套 **Smart Boat A6 最终装配版载板**（`100 × 100 mm` 双路独立 5V 供电）与历史 **ESP32-S3 Carrier PCB A v3.0、B v3.1 / 240 mm 一体 3D 打印船壳 v3.2**。
 
 [**打开 v3.2 交互装配手册**](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.html?v=3.2) · [播放 52 秒安装视频](https://tianchaowen.github.io/smart_boat_system/hardware/boat_hull_3d/assembly_demo.mp4?v=3.2) · [查看安装剖面图](hardware/boat_hull_3d/assembly_v3.pdf)
 

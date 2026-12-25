@@ -2,20 +2,77 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, v3.1-dip]
   pull_request:
-    branches: [main]
+    branches: [main, v3.1-dip]
+
+permissions:
+  contents: read
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-      - name: Run unit & integration tests
-        run: python3 -m unittest discover -s tests -v
+      - run: python -m pip install -r requirements.txt
+      - name: Python platform and Closeout GPIO tests
+        run: python -m unittest discover -s tests -v
+
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: bblanchon/ArduinoJson
+          ref: 733bc4ee82630c88c0a619a883cd3a206efae977 # 7.4.2
+          path: ArduinoJson
+          persist-credentials: false
+      - name: Run v31_logic and v31_safety with simulated hardware
+        run: python3 tests/run_v31.py ArduinoJson --compiler g++
+
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        wifi: [0, 1]
+        ec11: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Arduino CLI and pinned ESP32 toolchain
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --retry 3 -fsSL https://github.com/arduino/arduino-cli/releases/download/v1.6.1/arduino-cli_1.6.1_Linux_64bit.tar.gz -o cli.tar.gz
+          echo "dfc19ec8da960ac5ab8b527a8964ce1ba9252b29bf025971c496efc3294f24c4  cli.tar.gz" | sha256sum -c -
+          tar xzf cli.tar.gz arduino-cli
+          export ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          ./arduino-cli core update-index
+          ./arduino-cli core install esp32:esp32@3.2.1
+          ./arduino-cli lib install ArduinoJson@7.4.2
+      - name: Compile and link V3.1 DIP with dummy network settings
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/config"
+          cat > "$RUNNER_TEMP/config/boat_wifi.h" <<'EOF'
+          #define BOAT_SSID "example"
+          #define BOAT_PASSWORD "test-only"
+          #define BOAT_HOST "192.0.2.10"
+          EOF
+          "$RUNNER_TEMP/arduino-cli" compile --jobs 2 \
+            --fqbn esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi \
+            --build-property "compiler.cpp.extra_flags=-DUSE_WIFI=${{ matrix.wifi }} -DV31_SPLIT_EC11=${{ matrix.ec11 }} -I$RUNNER_TEMP/config" \
+            firmware/ship_mcu_controller_v31_dip
